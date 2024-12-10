@@ -9,16 +9,14 @@
   ],
   "scripts": {
     "dev:frontend": "npm -w frontend run dev",
-    "dev:backend": "npm -w backend run start:dev",
+    "dev:backend": "cd backend && ./gradlew bootRun",
     "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
     "build:frontend": "npm -w frontend run build",
-    "build:backend": "npm -w backend run build",
+    "build:backend": "cd backend && ./gradlew build",
     "build": "npm run build:frontend && npm run build:backend",
     "start:frontend": "npm -w frontend run start",
-    "start:backend": "npm -w backend run start",
-    "start": "concurrently \"npm run start:frontend\" \"npm run start:backend\"",
-    "migration:create": "npm -w backend run migration:create",
-    "migration:up": "npm -w backend run migration:up"
+    "start:backend": "cd backend && java -jar build/libs/backend-0.0.1-SNAPSHOT.jar",
+    "start": "concurrently \"npm run start:frontend\" \"npm run start:backend\""
   },
   "devDependencies": {
     "typescript": "^5.5.3",
