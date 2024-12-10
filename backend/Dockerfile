@@ -1,23 +1,14 @@
-# Use the official Node.js 18 image.
-FROM node:18
+# Use the official OpenJDK 17 image for Java applications.
+FROM openjdk:17-jdk-slim
 
 # Set the working directory.
 WORKDIR /app
 
-# Copy package.json and package-lock.json.
-COPY package.json package-lock.json ./
-
-# Install dependencies.
-RUN npm install
-
-# Copy the rest of the application code.
-COPY . .
-
-# Build the Nest.js application.
-RUN npm run build
+# Copy the Spring Boot JAR file into the Docker image.
+COPY target/*.jar app.jar
 
 # Expose the port the app runs on.
-EXPOSE 3001
+EXPOSE 8080
 
-# Start the application.
-CMD ["npm", "run", "start"]
+# Start the Spring Boot application.
+CMD ["java", "-jar", "app.jar"]
