@@ -4,8 +4,14 @@ FROM openjdk:21-jdk-slim
 # Set the working directory.
 WORKDIR /app
 
+# Copy the Gradle wrapper and build files
+COPY . .
+
+# Build the application
+RUN ./gradlew build --no-daemon
+
 # Copy the Spring Boot JAR file into the Docker image.
-COPY target/*.jar app.jar
+COPY build/libs/*.jar app.jar
 
 # Expose the port the app runs on.
 EXPOSE 8080
