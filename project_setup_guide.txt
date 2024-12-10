@@ -1,0 +1,114 @@
+# Project Setup Guide
+
+## Overview
+
+This project is a full-stack application using a monorepo structure. It leverages Next.js for the frontend and NestJS for the backend, organized using npm workspaces to manage dependencies efficiently.
+
+## Technologies Used
+
+- **Next.js**: A React framework for building server-side rendered and statically generated web applications.
+- **NestJS**: A progressive Node.js framework for building efficient, reliable, and scalable server-side applications.
+- **npm Workspaces**: A feature in npm that allows managing multiple packages within a single repository.
+
+## Project Structure
+
+The project is organized into two main directories: `frontend` and `backend`, each serving a distinct purpose.
+
+### Monorepo Setup
+
+- **Root Directory**: Contains the `package.json` file that defines the workspaces for both the frontend and backend.
+- **Workspaces**: The `frontend` and `backend` directories are defined as workspaces in the root `package.json`.
+
+### Frontend (Next.js)
+
+- **Directory**: `frontend/`
+- **Purpose**: Handles the user interface and client-side logic.
+- **Key Files**:
+  - `package.json`: Defines scripts for development, building, and starting the Next.js application.
+  - `tsconfig.json`: TypeScript configuration for the frontend.
+  - `pages/`: Contains the page components for routing and rendering.
+  - `components/`: Reusable React components.
+  - `styles/`: CSS modules for styling components.
+
+### Backend (NestJS)
+
+- **Directory**: `backend/`
+- **Purpose**: Manages server-side logic, API endpoints, and data processing.
+- **Key Files**:
+  - `package.json`: Defines scripts for building and starting the NestJS application.
+  - `tsconfig.json`: TypeScript configuration for the backend.
+  - `src/`: Contains the source code for the NestJS application.
+    - `main.ts`: Entry point of the application.
+    - `app.module.ts`: Root module of the application.
+    - `modules/`: Directory for feature modules (e.g., controllers, services).
+    - `common/`: Shared utilities and components.
+    - `config/`: Configuration files.
+
+## Setting Up the Project
+
+1. **Initialize Git Repository**: Ensure your project directory is a git repository.
+   ```bash
+   git init
+   ```
+
+2. **Create Directory Structure**:
+   ```bash
+   mkdir -p frontend/{pages,components,styles} backend/src/{modules,common,config}
+   touch backend/src/main.ts backend/src/app.module.ts
+   ```
+
+3. **Initialize npm Workspaces**:
+   - Create a `package.json` in the root directory with the following content:
+     ```json
+     {
+       "name": "project-name",
+       "version": "1.0.0",
+       "private": true,
+       "workspaces": ["frontend", "backend"],
+       "scripts": {
+         "dev:frontend": "npm --workspace frontend run dev",
+         "dev:backend": "npm --workspace backend run start:dev",
+         "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+         "build": "npm --workspace frontend run build",
+         "start": "npm --workspace frontend run start"
+       },
+       "dependencies": {
+         "concurrently": "^7.6.0"
+       }
+     }
+     ```
+
+4. **Set Up Frontend**:
+   - Navigate to the `frontend` directory and initialize a new Next.js app:
+     ```bash
+     cd frontend
+     npm init -y
+     npm install next react react-dom
+     ```
+
+5. **Set Up Backend**:
+   - Navigate to the `backend` directory and initialize a new NestJS app:
+     ```bash
+     cd backend
+     npm init -y
+     npm install @nestjs/common @nestjs/core reflect-metadata rxjs
+     npm install --save-dev @nestjs/cli typescript
+     ```
+
+6. **Install Dependencies**: Run the following command from the root directory to install all dependencies for both workspaces:
+   ```bash
+   npm install
+   ```
+
+7. **Development**: Use `npm run dev` to start both the frontend and backend development servers concurrently.
+
+8. **Build**: Use `npm run build` to build the frontend application for production.
+
+9. **Start**: Use `npm run start` to start the frontend application in production mode.
+
+## Additional Notes
+
+- **Port Configuration**: The frontend runs on port 3000 by default, while the backend is configured to run on port 3001 to avoid conflicts.
+- **Modular Architecture**: The backend uses a modular architecture to organize code into feature-specific modules, promoting scalability and maintainability.
+
+This guide provides a comprehensive overview of the project setup and structure, enabling you to replicate the setup for similar projects in the future.

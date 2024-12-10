@@ -1,0 +1,217 @@
+.container {
+    background: #ffffff;
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+}
+
+.container::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background:
+        radial-gradient(ellipse at center,
+            rgba(59, 130, 246, 0.2),
+            rgba(236, 72, 153, 0.2) 70%,
+            rgba(59, 130, 246, 0.2) 100%);
+    transform: rotate(-12deg);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.main {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8rem 2rem 4rem;
+}
+
+.counterSection {
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+.counter {
+    font-family: 'Inter var', sans-serif;
+    font-size: 6rem;
+    font-weight: 600;
+    color: #6c55ec;
+    margin: 0;
+    line-height: 1;
+}
+
+.counterSubtitle {
+    font-family: 'Inter var', sans-serif;
+    font-size: 1.5rem;
+    color: #0f172a;
+    margin: 1rem 0 0;
+    font-weight: 500;
+}
+
+.section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4rem;
+    margin-bottom: 6rem;
+}
+
+.contentSide {
+    flex: 1;
+    max-width: 600px;
+    text-align: center;
+}
+
+.sectionTitle {
+    font-family: 'Inter var', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+.explanation {
+    font-family: 'Inter var', sans-serif;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    color: #475569;
+}
+
+.card {
+    flex: 1;
+    max-width: 400px;
+    background: rgba(15, 23, 42, 0.03);
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+.card:hover {
+    background: rgba(15, 23, 42, 0.05);
+}
+
+.cardTitle {
+    font-family: 'Inter var', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+.price {
+    font-family: 'Inter var', sans-serif;
+    font-size: 3.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    color: #0f172a;
+}
+
+.dollarSign {
+    font-size: 2rem;
+    color: #475569;
+}
+
+.amount {
+    font-weight: 600;
+    margin: 0 0.2rem;
+}
+
+.period {
+    font-size: 1.25rem;
+    color: #475569;
+}
+
+.features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+}
+
+.features li {
+    font-family: 'Inter var', sans-serif;
+    margin: 1rem 0;
+    color: #475569;
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+
+.signupButton {
+    font-family: 'Inter var', sans-serif;
+    background: #6c55ec;
+    color: white;
+    border: none;
+    padding: 0.875rem 1.5rem;
+    border-radius: 8px;
+    font-size: 1.125rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+}
+
+.signupButton:hover {
+    background: #5544d4;
+}
+
+@media (max-width: 1024px) {
+    .section {
+        flex-direction: column;
+        gap: 2rem;
+        padding: 0 1rem;
+    }
+
+    .contentSide,
+    .card {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .main {
+        padding: 6rem 1.5rem 3rem;
+    }
+
+    .counter {
+        font-size: 4rem;
+    }
+
+    .counterSubtitle {
+        font-size: 1.25rem;
+    }
+
+    .sectionTitle {
+        font-size: 2rem;
+    }
+
+    .explanation {
+        font-size: 1.125rem;
+    }
+
+    .cardTitle {
+        font-size: 1.25rem;
+    }
+
+    .features li {
+        font-size: 1rem;
+    }
+} 

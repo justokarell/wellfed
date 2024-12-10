@@ -1,0 +1,69 @@
+backend/HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+# Node.js dependencies
+/node_modules
+/frontend/node_modules
+/frontend/.next
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+/out-tsc
+/backend/dist
+
+# TypeScript
+tsconfig.tsbuildinfo
+
+# Environment variables
+*.env
+
+# Miscellaneous
+.shelf/
+.httpRequests/
+.aider*
+.pnp
+.pnp.js
+.DS_Store
+*.map
+
+# Uncomment if needed
+#/backend/Exempt_Org_Docs

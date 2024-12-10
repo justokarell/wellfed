@@ -1,0 +1,27 @@
+freefare/
+│
+├── .gitignore
+├── package.json
+│
+├── frontend/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── .next/                # Next.js build output directory
+│   └── src/                  # Source code for the frontend
+│       ├── components/       # React components
+│       ├── pages/            # Next.js pages
+│       ├── styles/           # CSS or styled-components
+│       └── ...               # Other frontend-specific directories
+│
+├── backend/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── dist/                 # Compiled output directory
+│   └── src/                  # Source code for the backend
+│       ├── app.module.ts     # Main application module
+│       ├── main.ts           # Entry point for the NestJS application
+│       ├── entities/         # Database entities
+│       ├── scripts/          # Scripts for data import or other tasks
+│       └── ...               # Other backend-specific directories
+│
+└── node_modules/             # Shared node modules for the monorepo

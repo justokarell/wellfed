@@ -1,0 +1,27 @@
+{
+  "name": "freefare",
+  "version": "1.0.0",
+  "description": "",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:frontend": "npm -w frontend run dev",
+    "dev:backend": "npm -w backend run start:dev",
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "build:frontend": "npm -w frontend run build",
+    "build:backend": "npm -w backend run build",
+    "build": "npm run build:frontend && npm run build:backend",
+    "start:frontend": "npm -w frontend run start",
+    "start:backend": "npm -w backend run start",
+    "start": "concurrently \"npm run start:frontend\" \"npm run start:backend\"",
+    "migration:create": "npm -w backend run migration:create",
+    "migration:up": "npm -w backend run migration:up"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.3",
+    "concurrently": "^7.6.0"
+  }
+}

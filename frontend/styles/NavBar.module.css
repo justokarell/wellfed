@@ -1,0 +1,392 @@
+.navbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom: none;
+  z-index: 1000;
+  padding: 1rem 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logoContainer {
+  text-decoration: none;
+}
+
+.logo {
+  font-family: 'Inter var', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.navLinks {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+.link {
+  font-family: 'Inter var', sans-serif;
+  font-size: 0.9375rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.link:hover {
+  color: #fff;
+}
+
+.authButtons {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.loginButton {
+  font-family: 'Inter var', sans-serif;
+  font-size: 0.9375rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+}
+
+.loginButton:hover {
+  color: #fff;
+}
+
+.signupButton {
+  font-family: 'Inter var', sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #fff;
+  background-color: #0EA5E9;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.signupButton:hover {
+  background-color: #0284c7;
+}
+
+.dropdownContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.dropdownArrow {
+  margin-left: 6px;
+  transition: transform 0.2s ease;
+}
+
+.dropdownArrowOpen {
+  transform: rotate(180deg);
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: -12px;
+  background: #0a0f1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 0.5rem;
+  min-width: 200px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  backdrop-filter: blur(32px);
+}
+
+.dropdownItem {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-family: 'Inter var', sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border-radius: 4px;
+}
+
+.dropdownItem:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.dropdownContainer::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 0.5rem;
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  .navLinks {
+    display: none;
+  }
+
+  .container {
+    padding: 0 1rem;
+  }
+
+  .dropdownMenu {
+    position: static;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin-top: 0;
+    padding: 0;
+  }
+
+  .dropdownItem {
+    padding: 0.5rem 0;
+  }
+
+  .dropdownContainer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .authButtons {
+    gap: 0.5rem;
+  }
+
+  .loginButton,
+  .signupButton {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
+.separator {
+  width: 1px;
+  height: 24px;
+  background-color: rgba(203, 213, 225, 0.2);
+  margin: 0 1rem;
+}
+
+.themeButtons {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.themeToggle {
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  opacity: 0.5;
+}
+
+.themeToggle:hover {
+  opacity: 0.5;
+  background: none;
+}
+
+.themeToggle.active {
+  opacity: 1;
+  background: none;
+}
+
+.themeIcon {
+  filter: invert(1);
+}
+
+.darkModeIcon {
+  filter: invert(0);
+}
+
+@media (max-width: 480px) {
+  .authButtons {
+    gap: 0.5rem;
+  }
+
+  .separator {
+    margin: 0 0.5rem;
+  }
+
+  .themeToggle {
+    padding: 0.4rem;
+  }
+
+  .themeIcon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Light mode styles */
+:global(.light-mode) .logo {
+  color: #0f172a;
+  /* Dark text for light mode */
+}
+
+:global(.light-mode) .link {
+  color: #475569;
+  /* Gray text for light mode */
+}
+
+:global(.light-mode) .link:hover {
+  color: #0f172a;
+  /* Darker text on hover */
+}
+
+:global(.light-mode) .loginButton {
+  color: #475569;
+}
+
+:global(.light-mode) .loginButton:hover {
+  color: #0f172a;
+}
+
+:global(.light-mode) .dropdownMenu {
+  background: #ffffff;
+  background: radial-gradient(ellipse at center,
+      rgba(139, 92, 246, 0.12),
+      rgba(34, 211, 238, 0.12) 70%,
+      rgba(139, 92, 246, 0.12) 100%);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+:global(.light-mode) .dropdownItem {
+  color: #475569;
+}
+
+:global(.light-mode) .dropdownItem:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #0f172a;
+}
+
+:global(.light-mode) .separator {
+  background-color: rgba(15, 23, 42, 0.2);
+}
+
+:global(.light-mode) .themeToggle:hover {
+  background: none;
+}
+
+:global(.light-mode) .themeToggle.active {
+  background: none;
+}
+
+:global(.light-mode) .themeIcon {
+  filter: invert(0);
+  /* Don't invert icons in light mode */
+}
+
+:global(.light-mode) .darkModeIcon {
+  filter: invert(0);
+}
+
+:global(.light-mode) .darkModeIcon path {
+  stroke: #0f172a !important;
+  /* Force dark stroke in light mode */
+  stroke-width: 1.5px !important;
+}
+
+/* Light mode Footer styles */
+:global(.light-mode) .footer {
+  background: transparent;
+  /* Remove solid background */
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+  /* Subtle border for separation */
+}
+
+:global(.light-mode) .footerContent {
+  color: #475569;
+  /* Softer text color */
+}
+
+:global(.light-mode) .footerLogo {
+  color: #0f172a;
+  /* Dark text for logo */
+}
+
+:global(.light-mode) .footerLinks a {
+  color: #475569;
+  /* Softer text color for links */
+}
+
+:global(.light-mode) .footerLinks a:hover {
+  color: #0f172a;
+  /* Darker on hover */
+}
+
+:global(.light-mode) .footerSocialLinks img {
+  filter: invert(0.7);
+  /* Make social icons slightly darker */
+  opacity: 0.7;
+}
+
+:global(.light-mode) .footerSocialLinks img:hover {
+  opacity: 1;
+}
+
+:global(.light-mode) .footerBottom {
+  color: #64748b;
+  /* Lighter text for bottom section */
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+  /* Subtle border */
+}
+
+/* Dark mode icon styles */
+.themeToggle.active .darkModeIcon {
+  filter: none;
+}
+
+/* Target all paths in the dark mode icon when active */
+.themeToggle.active .darkModeIcon .b {
+  stroke: #facc15 !important;
+  /* Bright yellow outline */
+  stroke-width: 2px !important;
+  /* Make the outline thicker */
+}
+
+/* Light mode styles */
+:global(.light-mode) .darkModeIcon .b {
+  stroke: #0f172a !important;
+  /* Dark outline in light mode */
+  stroke-width: 1.5px !important;
+}
+
+/* Remove any background when hovering */
+.themeToggle.active:hover {
+  background: none;
+}
+
+/* Light mode styles */
+:global(.light-mode) .signupButton {
+  background-color: #6c55ec;
+}
+
+:global(.light-mode) .signupButton:hover {
+  background-color: #5544d4;
+}

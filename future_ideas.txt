@@ -1,0 +1,23 @@
+============================
+1. Verifying that the non-profit received the food:
+
+Have FreeFare generate a QR code that's tied to the donation that a restaurant is providing. It pulls the information from the form that they filled out
+
+The non-profit will scan this and then it will auto-generate an email from their phone that describes the food that was donated. The QR code is linked to the form that was filled out by the business so it can easily get the food that was donated. Then, the non-profit clicks send and it's sent to the restaurant's email (the email is also in the QR code)
+============================
+
+============================
+2. Have a basic calculator on the page as a marketing tool so that you can show how much money can be saved by doing this
+--> As an estimate
+============================
+
+
+============================
+3. Allow users to have a table with inventory costs. Then when they fill out the itemization form, there's a drop down (or they can type it in themselves) and the cost for that item will automatically populate. Then they only need to input the quantity
+
+Also have a way for them to be able to update their inventory costs.
+
+--> Note: When doing so, past reports should not change. This change in costs should only affect new reports
+
+--> Note: Ensure that the itemization report has the cost basis for those items. Also, allow editing to reports if needed for the item cost
+============================

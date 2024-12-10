@@ -1,0 +1,52 @@
+# Freefare
+
+Freefare is a web platform that connects food businesses with nonprofits and individuals to reduce food waste and fight hunger. The platform facilitates food donations while helping businesses maximize tax deductions.
+
+## Features
+
+- **Food Donation Matching**: Connects businesses with excess food to local nonprofits
+- **Donation Discovery**: Helps individuals find food donations in their area
+- **Tax Deduction Tools**: Assists businesses in maximizing tax benefits from food donations
+- **Real-time Notifications**: Alerts users when relevant food donations become available
+
+## Getting Started
+
+### Prerequisites
+
+- Docker and Docker Compose
+- PostgreSQL with `uuid-ossp` extension enabled (if running locally):
+  ```sql
+  CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+  ```
+
+### Installation
+
+1. Clone the repository:
+
+2. Navigate to the project directory:
+   ```bash
+   cd freefare
+   ```
+
+3. Build and start the application using Docker Compose:
+   ```bash
+   docker compose up --build
+   ```
+
+### Application Structure
+
+- **Frontend**: Built with Next.js, located in the `frontend` directory.
+- **Backend**: Built with Nest.js, located in the `backend` directory.
+- **Database**: PostgreSQL, configured in the `docker-compose.yml`.
+
+### Accessing the Application
+
+- **Frontend**: Access the Next.js application at `http://localhost:3000`.
+- **Backend**: The Nest.js API is available at `http://localhost:3001`.
+
+### Stopping the Application
+
+To stop the application, run:
+```bash
+docker compose down
+```
