@@ -1,5 +1,5 @@
-# Use the official OpenJDK 17 image for Java applications.
-FROM openjdk:17-jdk-slim
+# Use the official OpenJDK 21 image for Java applications.
+FROM openjdk:21-jdk-slim
 
 # Set the working directory.
 WORKDIR /app
