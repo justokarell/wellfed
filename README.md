@@ -36,13 +36,13 @@ Freefare is a web platform that connects food businesses with nonprofits and ind
 ### Application Structure
 
 - **Frontend**: Built with Next.js, located in the `frontend` directory.
-- **Backend**: Built with Nest.js, located in the `backend` directory.
+- **Backend**: Built with Spring Boot, located in the `backend` directory.
 - **Database**: PostgreSQL, configured in the `docker-compose.yml`.
 
 ### Accessing the Application
 
 - **Frontend**: Access the Next.js application at `http://localhost:3000`.
-- **Backend**: The Nest.js API is available at `http://localhost:3001`.
+- **Backend**: The Spring Boot API is available at `http://localhost:8080`.
 
 ### Stopping the Application
 
