@@ -7,7 +7,7 @@ import java.util.Date;
 
 @Entity
 @Table(name = "exempt_organizations")
-public class ExemptOrganization extends AbstractEntity {
+public class ExemptOrganizationEntity extends AbstractEntity {
 
     @Column(nullable = false)
     private String ein;
