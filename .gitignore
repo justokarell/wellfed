@@ -60,6 +60,7 @@ tsconfig.tsbuildinfo
 .shelf/
 .httpRequests/
 .aider*
+CONVENTIONS.md
 .pnp
 .pnp.js
 .DS_Store
