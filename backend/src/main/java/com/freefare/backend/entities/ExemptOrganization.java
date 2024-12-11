@@ -10,7 +10,7 @@ import java.util.Date;
 
 @Entity
 @Table(name = "exempt_organizations")
-public class ExemptOrganization {
+public class ExemptOrganization extends AbstractEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
