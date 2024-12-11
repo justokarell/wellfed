@@ -93,5 +93,11 @@ public class ExemptOrganizationEntity extends AbstractEntity {
     @Column
     private String sortName;
 
+    @Column
+    private double latitude;
+
+    @Column
+    private double longitude;
+
     // Getters and setters
 }
