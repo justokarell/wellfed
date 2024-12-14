@@ -66,5 +66,9 @@ CONVENTIONS.md
 .DS_Store
 *.map
 
+#Exempt Org Csvs
+backend/Exempt_Org_Docs
+
+
 # Uncomment if needed
 #/backend/Exempt_Org_Docs
