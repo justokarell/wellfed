@@ -3,10 +3,13 @@ package com.freefare.backend.entities;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import lombok.Data;
+
 import java.util.Date;
 
 @Entity
 @Table(name = "exempt_organizations")
+@Data
 public class ExemptOrganizationEntity extends AbstractEntity {
 
     @Column(nullable = false)
