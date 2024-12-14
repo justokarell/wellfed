@@ -42,7 +42,7 @@ public class ExemptOrgDataUploader {
             int count = 0;
 
             while ((record = reader.readNext()) != null) {
-                ExemptOrganizationEntity org = createExemptOrg(record);
+                ExemptOrganizationEntity org = createExemptOrg(record, headerMap);
                 entityManager.persist(org);
 
                 if (++count % BATCH_SIZE == 0) {
@@ -62,7 +62,7 @@ public class ExemptOrgDataUploader {
         }
     }
 
-    private ExemptOrganizationEntity createExemptOrg(String[] record) {
+    private ExemptOrganizationEntity createExemptOrg(String[] record, Map<String, Integer> headerMap) {
         ExemptOrganizationEntity org = new ExemptOrganizationEntity();
         
         org.setEin(record[headerMap.get("EIN")]);
