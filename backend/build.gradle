@@ -17,10 +17,14 @@ task generateChangelog(type: JavaExec) {
     ]
 
     systemProperties = System.getProperties()
-    systemProperty 'liquibase.url', 'jdbc:postgresql://localhost:5432/postgres'
-    systemProperty 'liquibase.username', 'postgres'
-    systemProperty 'liquibase.password', 'postgres'
-    systemProperty 'liquibase.driver', 'org.postgresql.Driver'
+    args = [
+        '--changeLogFile=src/main/resources/db/changelog/db.changelog-master.xml',
+        '--url=jdbc:postgresql://localhost:5432/postgres',
+        '--username=postgres',
+        '--password=postgres',
+        '--driver=org.postgresql.Driver',
+        'generateChangeLog'
+    ]
 }
 
 group = 'com.freefare'
