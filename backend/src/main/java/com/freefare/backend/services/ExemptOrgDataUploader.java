@@ -16,6 +16,8 @@ import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class ExemptOrgDataUploader {
@@ -31,7 +33,11 @@ public class ExemptOrgDataUploader {
     @Transactional
     public void importData() {
         try (CSVReader reader = new CSVReader(new FileReader(csvFilePath))) {
-            String[] headers = reader.readNext(); // Skip header row
+            String[] headers = reader.readNext();
+            Map<String, Integer> headerMap = new HashMap<>();
+            for (int i = 0; i < headers.length; i++) {
+                headerMap.put(headers[i], i);
+            }
             String[] record;
             int count = 0;
 
@@ -59,38 +65,36 @@ public class ExemptOrgDataUploader {
     private ExemptOrganizationEntity createExemptOrg(String[] record) {
         ExemptOrganizationEntity org = new ExemptOrganizationEntity();
         
-        org.setEin(record[0]);
-        org.setName(record[1]);
-        org.setIco(record[2]);
-        org.setStreet(record[3]);
-        org.setCity(record[4]);
-        org.setState(record[5]);
-        org.setZip(record[6]);
-        org.setGroupExemptionNumber(record[7]);
-        org.setSubsection(record[8]);
-        org.setAffiliation(record[9]);
-        org.setClassification(record[10]);
-        org.setRuling(parseDate(record[11]));
-        org.setDeductibility(record[12]);
-        org.setFoundation(record[13]);
-        org.setActivity(record[14]);
-        org.setOrganization(record[15]);
-        org.setStatus(record[16]);
-        org.setTaxPeriod(record[17]);
-        org.setAssetCd(record[18]);
-        org.setIncomeCd(record[19]);
-        org.setFilingReqCd(record[20]);
-        org.setPfFilingReqCd(record[21]);
-        org.setAcctPd(record[22]);
-        org.setAssetAmt(record[23]);
-        org.setIncomeAmt(record[24]);
-        org.setRevenueAmt(record[25]);
-        org.setNteeCd(record[26]);
-        org.setSortName(record[27]);
-        
-        // Set default values for latitude/longitude if not available
-        org.setLatitude(0.0);
-        org.setLongitude(0.0);
+        org.setEin(record[headerMap.get("EIN")]);
+        org.setName(record[headerMap.get("NAME")]);
+        org.setIco(record[headerMap.get("ICO")]);
+        org.setStreet(record[headerMap.get("STREET")]);
+        org.setCity(record[headerMap.get("CITY")]);
+        org.setState(record[headerMap.get("STATE")]);
+        org.setZip(record[headerMap.get("ZIP")]);
+        org.setGroupExemptionNumber(record[headerMap.get("GROUP_EXEMPTION_NUMBER")]);
+        org.setSubsection(record[headerMap.get("SUBSECTION")]);
+        org.setAffiliation(record[headerMap.get("AFFILIATION")]);
+        org.setClassification(record[headerMap.get("CLASSIFICATION")]);
+        org.setRuling(parseDate(record[headerMap.get("RULING")]));
+        org.setDeductibility(record[headerMap.get("DEDUCTIBILITY")]);
+        org.setFoundation(record[headerMap.get("FOUNDATION")]);
+        org.setActivity(record[headerMap.get("ACTIVITY")]);
+        org.setOrganization(record[headerMap.get("ORGANIZATION")]);
+        org.setStatus(record[headerMap.get("STATUS")]);
+        org.setTaxPeriod(record[headerMap.get("TAX_PERIOD")]);
+        org.setAssetCd(record[headerMap.get("ASSET_CD")]);
+        org.setIncomeCd(record[headerMap.get("INCOME_CD")]);
+        org.setFilingReqCd(record[headerMap.get("FILING_REQ_CD")]);
+        org.setPfFilingReqCd(record[headerMap.get("PF_FILING_REQ_CD")]);
+        org.setAcctPd(record[headerMap.get("ACCT_PD")]);
+        org.setAssetAmt(record[headerMap.get("ASSET_AMT")]);
+        org.setIncomeAmt(record[headerMap.get("INCOME_AMT")]);
+        org.setRevenueAmt(record[headerMap.get("REVENUE_AMT")]);
+        org.setNteeCd(record[headerMap.get("NTEE_CD")]);
+        org.setSortName(record[headerMap.get("SORT_NAME")]);
+        org.setLatitude(Double.parseDouble(record[headerMap.get("LATITUDE")]));
+        org.setLongitude(Double.parseDouble(record[headerMap.get("LONGITUDE")]));
         
         return org;
     }
