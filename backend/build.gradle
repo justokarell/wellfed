@@ -4,6 +4,56 @@ plugins {
 	id 'io.spring.dependency-management' version '1.1.6'
 }
 
+dependencies {
+	// Web application and REST endpoints
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+
+	// JPA for database integration with PostgreSQL
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	runtimeOnly 'org.postgresql:postgresql:42.7.4'
+
+	// Liquibase for database migrations
+	implementation 'org.liquibase:liquibase-core:4.29.0'
+
+	// CSV parsing
+	implementation 'com.opencsv:opencsv:5.9'
+
+	// Validation (e.g., for validating request payloads)
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// Developer utilities (optional, for hot reloading during development)
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+	// Lombok (optional, for reducing boilerplate code)
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// Testing
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+	// Optional: Enables debugging of tests when using JUnit
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+
+task diffChangeLog(type: JavaExec) {
+    group = 'liquibase'
+    description = 'Generates a Liquibase changelog capturing the differences between the Hibernate schema and the database.'
+
+    classpath = sourceSets.main.runtimeClasspath
+    main = 'liquibase.integration.commandline.Main'
+
+    args = [
+        '--changeLogFile=src/main/resources/db/changelog/db.diff-changelog.xml',
+        '--referenceUrl=hibernate:spring:backend',
+        '--url=jdbc:postgresql://localhost:5432/postgres',
+        '--username=postgres',
+        '--password=postgres',
+        '--driver=org.postgresql.Driver',
+        'diffChangeLog'
+    ]
+}
+
 task generateChangelog(type: JavaExec) {
     group = 'liquibase'
     description = 'Generates a Liquibase changelog from the current database schema.'
@@ -44,24 +94,6 @@ configurations {
 
 repositories {
 	mavenCentral()
-}
-
-dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-actuator'
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-mail'
-//	implementation 'org.springframework.boot:spring-boot-starter-security'
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	compileOnly 'org.projectlombok:lombok'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-	runtimeOnly 'org.postgresql:postgresql:42.7.4'
-	annotationProcessor 'org.projectlombok:lombok'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	implementation 'org.liquibase:liquibase-core:4.23.2'
-	implementation 'com.opencsv:opencsv:5.9'
-	testImplementation 'org.springframework.security:spring-security-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.named('test') {

@@ -1,6 +1,7 @@
 package com.freefare.backend.services;
 
 import com.freefare.backend.entities.ExemptOrganizationEntity;
+import com.freefare.backend.repositories.ExemptOrganizationRepository;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
 import jakarta.persistence.EntityManager;
@@ -8,6 +9,7 @@ import jakarta.persistence.PersistenceContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,8 +26,8 @@ public class ExemptOrgDataUploader {
     private static final Logger logger = LoggerFactory.getLogger(ExemptOrgDataUploader.class);
     private static final int BATCH_SIZE = 10000;
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    @Autowired
+    private ExemptOrganizationRepository exemptOrganizationRepository;
 
     @Value("${exempt.org.csv.path}")
     private String csvFilePath;
@@ -49,19 +51,13 @@ public class ExemptOrgDataUploader {
             // Iterate over each record in the CSV file.
             while ((record = reader.readNext()) != null) {
                 ExemptOrganizationEntity org = createExemptOrg(record, headerMap);
-                entityManager.persist(org);
+                exemptOrganizationRepository.save(org);
 
-                // Flush and clear the EntityManager every BATCH_SIZE records to manage memory.
+                // Log progress every BATCH_SIZE records.
                 if (++count % BATCH_SIZE == 0) {
-                    entityManager.flush();
-                    entityManager.clear();
                     logger.info("Processed {} records", count);
                 }
             }
-            
-            // Final flush and clear to ensure all records are persisted.
-            entityManager.flush();
-            entityManager.clear();
             logger.info("Import completed. Total records processed: {}", count); // Log the total number of processed records.
             
         } catch (IOException | CsvValidationException e) {
