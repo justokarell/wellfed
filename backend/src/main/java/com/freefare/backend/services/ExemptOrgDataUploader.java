@@ -30,21 +30,28 @@ public class ExemptOrgDataUploader {
     @Value("${exempt.org.csv.path}")
     private String csvFilePath;
 
+    // This method handles the import of data from a CSV file into the database.
+    // It uses batch processing to efficiently handle large datasets.
     @Transactional
     public void importData() {
+        // Initialize CSVReader to read the CSV file specified by the csvFilePath.
         try (CSVReader reader = new CSVReader(new FileReader(csvFilePath))) {
             String[] headers = reader.readNext();
             Map<String, Integer> headerMap = new HashMap<>();
             for (int i = 0; i < headers.length; i++) {
                 headerMap.put(headers[i], i);
             }
+            // Initialize a variable to hold each record from the CSV.
             String[] record;
+            // Counter to keep track of the number of processed records.
             int count = 0;
 
+            // Iterate over each record in the CSV file.
             while ((record = reader.readNext()) != null) {
                 ExemptOrganizationEntity org = createExemptOrg(record, headerMap);
                 entityManager.persist(org);
 
+                // Flush and clear the EntityManager every BATCH_SIZE records to manage memory.
                 if (++count % BATCH_SIZE == 0) {
                     entityManager.flush();
                     entityManager.clear();
@@ -52,12 +59,13 @@ public class ExemptOrgDataUploader {
                 }
             }
             
+            // Final flush and clear to ensure all records are persisted.
             entityManager.flush();
             entityManager.clear();
-            logger.info("Import completed. Total records processed: {}", count);
+            logger.info("Import completed. Total records processed: {}", count); // Log the total number of processed records.
             
         } catch (IOException | CsvValidationException e) {
-            logger.error("Error processing CSV file: ", e);
+            logger.error("Error processing CSV file: ", e); // Log any errors encountered during processing.
             throw new RuntimeException("Failed to process CSV file", e);
         }
     }
@@ -99,6 +107,7 @@ public class ExemptOrgDataUploader {
         return org;
     }
 
+    // Parses a date string in the format 'yyyyMM' into a Date object.
     private Date parseDate(String dateStr) {
         if (dateStr == null || dateStr.trim().isEmpty() || dateStr.equals("0")) {
             return null;
