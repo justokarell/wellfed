@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="001-create-exempt-organizations-table" author="maxmattappillil">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="exempt_organizations"/>
+            </not>
+        </preConditions>
+        <createTable tableName="exempt_organizations">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ein" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ico" type="VARCHAR(255)"/>
+            <column name="street" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="city" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="state" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="zip" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="group_exemption_number" type="VARCHAR(255)"/>
+            <column name="subsection" type="VARCHAR(255)"/>
+            <column name="affiliation" type="VARCHAR(255)"/>
+            <column name="classification" type="VARCHAR(255)"/>
+            <column name="ruling" type="DATE"/>
+            <column name="deductibility" type="VARCHAR(255)"/>
+            <column name="foundation" type="VARCHAR(255)"/>
+            <column name="activity" type="VARCHAR(255)"/>
+            <column name="organization" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="tax_period" type="VARCHAR(255)"/>
+            <column name="asset_cd" type="VARCHAR(255)"/>
+            <column name="income_cd" type="VARCHAR(255)"/>
+            <column name="filing_req_cd" type="VARCHAR(255)"/>
+            <column name="pf_filing_req_cd" type="VARCHAR(255)"/>
+            <column name="acct_pd" type="VARCHAR(255)"/>
+            <column name="asset_amt" type="VARCHAR(255)"/>
+            <column name="income_amt" type="VARCHAR(255)"/>
+            <column name="revenue_amt" type="VARCHAR(255)"/>
+            <column name="ntee_cd" type="VARCHAR(255)"/>
+            <column name="sort_name" type="VARCHAR(255)"/>
+            <column name="latitude" type="DOUBLE"/>
+            <column name="longitude" type="DOUBLE"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>
