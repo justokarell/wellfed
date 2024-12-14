@@ -15,6 +15,9 @@ dependencies {
 	// Liquibase for database migrations
 	implementation 'org.liquibase:liquibase-core:4.29.0'
 
+	// Hibernate
+	implementation 'org.liquibase.ext:liquibase-hibernate6:4.29.0'
+
 	// CSV parsing
 	implementation 'com.opencsv:opencsv:5.9'
 
@@ -30,6 +33,10 @@ dependencies {
 
 	// Testing
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	// Add this to exclude liquibase-hibernate6 during tests
+	testImplementation('org.liquibase.ext:liquibase-hibernate6:4.29.0') {
+		exclude group: 'org.liquibase.ext', module: 'liquibase-hibernate6'
+	}
 
 	// Optional: Enables debugging of tests when using JUnit
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -37,21 +44,21 @@ dependencies {
 
 
 task diffChangeLog(type: JavaExec) {
-    group = 'liquibase'
-    description = 'Generates a Liquibase changelog capturing the differences between the Hibernate schema and the database.'
+	group = 'liquibase'
+	description = 'Generates a Liquibase changelog for differences between Hibernate schema and database schema.'
 
-    classpath = sourceSets.main.runtimeClasspath
-    main = 'liquibase.integration.commandline.Main'
+	classpath = sourceSets.main.runtimeClasspath
+	main = 'liquibase.integration.commandline.Main'
 
-    args = [
-        '--changeLogFile=src/main/resources/db/changelog/db.diff-changelog.xml',
-        '--referenceUrl=hibernate:spring:backend',
-        '--url=jdbc:postgresql://localhost:5432/postgres',
-        '--username=postgres',
-        '--password=postgres',
-        '--driver=org.postgresql.Driver',
-        'diffChangeLog'
-    ]
+	args = [
+			'--changeLogFile=src/main/resources/db/changelog/db.diff-changelog.xml',
+			'--referenceUrl=hibernate:spring:com.freefare.backend.entities?dialect=org.hibernate.dialect.PostgreSQLDialect', // Add dialect here
+			'--url=jdbc:postgresql://localhost:5432/postgres',
+			'--username=postgres',
+			'--password=postgres',
+			'--driver=org.postgresql.Driver',
+			'diffChangeLog'
+	]
 }
 
 task generateChangelog(type: JavaExec) {
@@ -89,6 +96,9 @@ java {
 configurations {
 	compileOnly {
 		extendsFrom annotationProcessor
+	}
+	testImplementation {
+		exclude group: 'org.liquibase.ext', module: 'liquibase-hibernate6'
 	}
 }
 
