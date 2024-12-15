@@ -59,7 +59,7 @@ public class ExemptOrgDataUploaderService {
             // Iterate over each record in the CSV file.
             while ((record = reader.readNext()) != null) {
                 try {
-                    ExemptOrganizationEntity org = createExemptOrg(record, headerMap);
+                    ExemptOrganizationEntity org = createExemptOrg(record, headerMap, count);
                     batchList.add(org);
 
                     if (batchList.size() == BATCH_SIZE) {
@@ -136,7 +136,7 @@ public class ExemptOrgDataUploaderService {
         });
     }
 
-    private ExemptOrganizationEntity createExemptOrg(String[] record, Map<String, Integer> headerMap) {
+    private ExemptOrganizationEntity createExemptOrg(String[] record, Map<String, Integer> headerMap, Integer rowNumber) {
         ExemptOrganizationEntity org = new ExemptOrganizationEntity();
         
         org.setEin(record[headerMap.get("EIN")]);
@@ -170,14 +170,14 @@ public class ExemptOrgDataUploaderService {
         try {
             org.setLatitude(new BigDecimal(record[headerMap.get("LATITUDE")]));
         } catch (NumberFormatException e) {
-            log.error("Error processing LATITUDE at row {}: {}", headerMap.get("LATITUDE"), e.getMessage());
+            log.error("Error processing LATITUDE at row {}: {}", rowNumber + 1, e.getMessage());
             throw e;
         }
 
         try {
             org.setLongitude(new BigDecimal(record[headerMap.get("LONGITUDE")]));
         } catch (NumberFormatException e) {
-            log.error("Error processing LONGITUDE at row {}: {}", headerMap.get("LONGITUDE"), e.getMessage());
+            log.error("Error processing LONGITUDE at row {}: {}", rowNumber + 1, e.getMessage());
             throw e;
         }
         
