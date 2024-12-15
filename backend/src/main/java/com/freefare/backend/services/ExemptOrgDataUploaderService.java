@@ -167,29 +167,8 @@ public class ExemptOrgDataUploaderService {
         org.setRevenueAmt(record[headerMap.get("REVENUE_AMT")]);
         org.setNteeCd(record[headerMap.get("NTEE_CD")]);
         org.setSortName(record[headerMap.get("SORT_NAME")]);
-        try {
-            String latitudeStr = record[headerMap.get("LATITUDE")];
-            if (latitudeStr != null && !latitudeStr.trim().isEmpty()) {
-                org.setLatitude(new BigDecimal(latitudeStr));
-            } else {
-                org.setLatitude(null);
-            }
-        } catch (NumberFormatException e) {
-            log.error("Error processing LATITUDE at row {}: {}", rowNumber + 1, e.getMessage());
-            throw e;
-        }
-
-        try {
-            String longitudeStr = record[headerMap.get("LONGITUDE")];
-            if (longitudeStr != null && !longitudeStr.trim().isEmpty()) {
-                org.setLongitude(new BigDecimal(longitudeStr));
-            } else {
-                org.setLongitude(null);
-            }
-        } catch (NumberFormatException e) {
-            log.error("Error processing LONGITUDE at row {}: {}", rowNumber + 1, e.getMessage());
-            throw e;
-        }
+        org.setLatitude(parseBigDecimal(record, headerMap, "LATITUDE", rowNumber));
+        org.setLongitude(parseBigDecimal(record, headerMap, "LONGITUDE", rowNumber));
         
         return org;
     }
@@ -206,6 +185,20 @@ public class ExemptOrgDataUploaderService {
         } catch (ParseException e) {
             log.warn("Failed to parse date: {}", dateStr);
             return null;
+        }
+    }
+
+    private BigDecimal parseBigDecimal(String[] record, Map<String, Integer> headerMap, String columnName, Integer rowNumber) {
+        try {
+            String valueStr = record[headerMap.get(columnName)];
+            if (valueStr != null && !valueStr.trim().isEmpty()) {
+                return new BigDecimal(valueStr);
+            } else {
+                return null;
+            }
+        } catch (NumberFormatException e) {
+            log.error("Error processing {} at row {}: {}", columnName, rowNumber + 1, e.getMessage());
+            throw e;
         }
     }
 }
