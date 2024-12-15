@@ -55,10 +55,10 @@ public class ExemptOrgDataUploaderService {
                     log.info("Processed {} records", count);
                 }
             }
-            logger.info("Import completed. Total records processed: {}", count); // Log the total number of processed records.
+            log.info("Import completed. Total records processed: {}", count); // Log the total number of processed records.
             
         } catch (IOException | CsvValidationException e) {
-            logger.error("Error processing CSV file: ", e); // Log any errors encountered during processing.
+            log.error("Error processing CSV file: ", e); // Log any errors encountered during processing.
             throw new RuntimeException("Failed to process CSV file", e);
         }
     }
