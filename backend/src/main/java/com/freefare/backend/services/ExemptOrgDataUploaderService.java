@@ -89,49 +89,49 @@ public class ExemptOrgDataUploaderService {
     }
 
     private void batchInsert(List<ExemptOrganizationEntity> batchList) {
-        String sql = "INSERT INTO exempt_organizations (ein, name, ico, street, city, state, zip, group_exemption_number, " +
+        String sql = "INSERT INTO exempt_organizations (ext_id, created_at, updated_at, ein, name, ico, street, city, state, zip, group_exemption_number, " +
                 "subsection, affiliation, classification, ruling, deductibility, foundation, activity, organization, " +
                 "status, tax_period, asset_cd, income_cd, filing_req_cd, pf_filing_req_cd, acct_pd, asset_amt, " +
-                "income_amt, revenue_amt, ntee_cd, sort_name, latitude, longitude, created_at, updated_at, ext_id) " +
+                "income_amt, revenue_amt, ntee_cd, sort_name, latitude, longitude) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
             @Override
             public void setValues(PreparedStatement ps, int i) throws SQLException {
                 ExemptOrganizationEntity org = batchList.get(i);
-                ps.setString(1, org.getEin());
-                ps.setString(2, org.getName());
-                ps.setString(3, org.getIco());
-                ps.setString(4, org.getStreet());
-                ps.setString(5, org.getCity());
-                ps.setString(6, org.getState());
-                ps.setString(7, org.getZip());
-                ps.setString(8, org.getGroupExemptionNumber());
-                ps.setString(9, org.getSubsection());
-                ps.setString(10, org.getAffiliation());
-                ps.setString(11, org.getClassification());
-                ps.setObject(12, org.getRuling());
-                ps.setString(13, org.getDeductibility());
-                ps.setString(14, org.getFoundation());
-                ps.setString(15, org.getActivity());
-                ps.setString(16, org.getOrganization());
-                ps.setString(17, org.getStatus());
-                ps.setString(18, org.getTaxPeriod());
-                ps.setString(19, org.getAssetCd());
-                ps.setString(20, org.getIncomeCd());
-                ps.setString(21, org.getFilingReqCd());
-                ps.setString(22, org.getPfFilingReqCd());
-                ps.setString(23, org.getAcctPd());
-                ps.setString(24, org.getAssetAmt());
-                ps.setString(25, org.getIncomeAmt());
-                ps.setString(26, org.getRevenueAmt());
-                ps.setString(27, org.getNteeCd());
-                ps.setString(28, org.getSortName());
-                ps.setBigDecimal(29, org.getLatitude());
-                ps.setBigDecimal(30, org.getLongitude());
-                ps.setTimestamp(31, new Timestamp(System.currentTimeMillis()));
-                ps.setTimestamp(32, new Timestamp(System.currentTimeMillis()));
-                ps.setObject(33, UUID.randomUUID());
+                ps.setObject(1, UUID.randomUUID());
+                ps.setTimestamp(2, new Timestamp(System.currentTimeMillis()));
+                ps.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
+                ps.setString(4, org.getEin());
+                ps.setString(5, org.getName());
+                ps.setString(6, org.getIco());
+                ps.setString(7, org.getStreet());
+                ps.setString(8, org.getCity());
+                ps.setString(9, org.getState());
+                ps.setString(10, org.getZip());
+                ps.setString(11, org.getGroupExemptionNumber());
+                ps.setString(12, org.getSubsection());
+                ps.setString(13, org.getAffiliation());
+                ps.setString(14, org.getClassification());
+                ps.setObject(15, org.getRuling());
+                ps.setString(16, org.getDeductibility());
+                ps.setString(17, org.getFoundation());
+                ps.setString(18, org.getActivity());
+                ps.setString(19, org.getOrganization());
+                ps.setString(20, org.getStatus());
+                ps.setString(21, org.getTaxPeriod());
+                ps.setString(22, org.getAssetCd());
+                ps.setString(23, org.getIncomeCd());
+                ps.setString(24, org.getFilingReqCd());
+                ps.setString(25, org.getPfFilingReqCd());
+                ps.setString(26, org.getAcctPd());
+                ps.setString(27, org.getAssetAmt());
+                ps.setString(28, org.getIncomeAmt());
+                ps.setString(29, org.getRevenueAmt());
+                ps.setString(30, org.getNteeCd());
+                ps.setString(31, org.getSortName());
+                ps.setBigDecimal(32, org.getLatitude());
+                ps.setBigDecimal(33, org.getLongitude());
             }
 
             @Override
