@@ -167,8 +167,19 @@ public class ExemptOrgDataUploaderService {
         org.setRevenueAmt(record[headerMap.get("REVENUE_AMT")]);
         org.setNteeCd(record[headerMap.get("NTEE_CD")]);
         org.setSortName(record[headerMap.get("SORT_NAME")]);
-        org.setLatitude(new BigDecimal(record[headerMap.get("LATITUDE")]));
-        org.setLongitude(new BigDecimal(record[headerMap.get("LONGITUDE")]));
+        try {
+            org.setLatitude(new BigDecimal(record[headerMap.get("LATITUDE")]));
+        } catch (NumberFormatException e) {
+            log.error("Error processing LATITUDE at row {}: {}", headerMap.get("LATITUDE"), e.getMessage());
+            throw e;
+        }
+
+        try {
+            org.setLongitude(new BigDecimal(record[headerMap.get("LONGITUDE")]));
+        } catch (NumberFormatException e) {
+            log.error("Error processing LONGITUDE at row {}: {}", headerMap.get("LONGITUDE"), e.getMessage());
+            throw e;
+        }
         
         return org;
     }
