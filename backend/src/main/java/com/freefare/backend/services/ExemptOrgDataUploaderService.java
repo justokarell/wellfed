@@ -7,15 +7,22 @@ import com.opencsv.exceptions.CsvValidationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.stereotype.Service;
+
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.FileReader;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -25,6 +32,9 @@ public class ExemptOrgDataUploaderService {
 
     @Autowired
     private ExemptOrganizationRepository exemptOrganizationRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Value("${exempt.org.csv.path}")
     private String csvFilePath;
@@ -40,27 +50,89 @@ public class ExemptOrgDataUploaderService {
             for (int i = 0; i < headers.length; i++) {
                 headerMap.put(headers[i], i);
             }
-            // Initialize a variable to hold each record from the CSV.
+            // Initialize a variable to hold each record from the CSV and a list for batch processing.
             String[] record;
-            // Counter to keep track of the number of processed records.
+            List<ExemptOrganizationEntity> batchList = new ArrayList<>();
             int count = 0;
 
             // Iterate over each record in the CSV file.
             while ((record = reader.readNext()) != null) {
-                ExemptOrganizationEntity org = createExemptOrg(record, headerMap);
-                exemptOrganizationRepository.save(org);
+                try {
+                    ExemptOrganizationEntity org = createExemptOrg(record, headerMap);
+                    batchList.add(org);
+
+                    if (batchList.size() == BATCH_SIZE) {
+                        batchInsert(batchList);
+                        batchList.clear();
+                        log.info("Processed {} records", count);
+                    }
+                } catch (Exception e) {
+                    log.error("Error processing record at row {}: {}", count + 1, e.getMessage());
+                }
 
                 // Log progress every BATCH_SIZE records.
                 if (++count % BATCH_SIZE == 0) {
                     log.info("Processed {} records", count);
                 }
             }
-            log.info("Import completed. Total records processed: {}", count); // Log the total number of processed records.
+            if (!batchList.isEmpty()) {
+                batchInsert(batchList);
+            }
+            log.info("Import completed. Total records processed: {}", count);
             
         } catch (IOException | CsvValidationException e) {
             log.error("Error processing CSV file: ", e); // Log any errors encountered during processing.
             throw new RuntimeException("Failed to process CSV file", e);
         }
+    }
+
+    private void batchInsert(List<ExemptOrganizationEntity> batchList) {
+        String sql = "INSERT INTO exempt_organizations (ein, name, ico, street, city, state, zip, group_exemption_number, " +
+                "subsection, affiliation, classification, ruling, deductibility, foundation, activity, organization, " +
+                "status, tax_period, asset_cd, income_cd, filing_req_cd, pf_filing_req_cd, acct_pd, asset_amt, " +
+                "income_amt, revenue_amt, ntee_cd, sort_name, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
+            @Override
+            public void setValues(PreparedStatement ps, int i) throws SQLException {
+                ExemptOrganizationEntity org = batchList.get(i);
+                ps.setString(1, org.getEin());
+                ps.setString(2, org.getName());
+                ps.setString(3, org.getIco());
+                ps.setString(4, org.getStreet());
+                ps.setString(5, org.getCity());
+                ps.setString(6, org.getState());
+                ps.setString(7, org.getZip());
+                ps.setString(8, org.getGroupExemptionNumber());
+                ps.setString(9, org.getSubsection());
+                ps.setString(10, org.getAffiliation());
+                ps.setString(11, org.getClassification());
+                ps.setDate(12, org.getRuling() != null ? new java.sql.Date(org.getRuling().getTime()) : null);
+                ps.setString(13, org.getDeductibility());
+                ps.setString(14, org.getFoundation());
+                ps.setString(15, org.getActivity());
+                ps.setString(16, org.getOrganization());
+                ps.setString(17, org.getStatus());
+                ps.setString(18, org.getTaxPeriod());
+                ps.setString(19, org.getAssetCd());
+                ps.setString(20, org.getIncomeCd());
+                ps.setString(21, org.getFilingReqCd());
+                ps.setString(22, org.getPfFilingReqCd());
+                ps.setString(23, org.getAcctPd());
+                ps.setString(24, org.getAssetAmt());
+                ps.setString(25, org.getIncomeAmt());
+                ps.setString(26, org.getRevenueAmt());
+                ps.setString(27, org.getNteeCd());
+                ps.setString(28, org.getSortName());
+                ps.setDouble(29, org.getLatitude());
+                ps.setDouble(30, org.getLongitude());
+            }
+
+            @Override
+            public int getBatchSize() {
+                return batchList.size();
+            }
+        });
     }
 
     private ExemptOrganizationEntity createExemptOrg(String[] record, Map<String, Integer> headerMap) {
