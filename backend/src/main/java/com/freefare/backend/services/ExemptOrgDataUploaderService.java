@@ -15,6 +15,8 @@ import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import org.apache.commons.lang3.StringUtils;
+import java.sql.Timestamp;
+import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.FileReader;
@@ -92,7 +94,8 @@ public class ExemptOrgDataUploaderService {
         String sql = "INSERT INTO exempt_organizations (ein, name, ico, street, city, state, zip, group_exemption_number, " +
                 "subsection, affiliation, classification, ruling, deductibility, foundation, activity, organization, " +
                 "status, tax_period, asset_cd, income_cd, filing_req_cd, pf_filing_req_cd, acct_pd, asset_amt, " +
-                "income_amt, revenue_amt, ntee_cd, sort_name, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "income_amt, revenue_amt, ntee_cd, sort_name, latitude, longitude, created_at, updated_at, ext_id) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
             @Override
@@ -126,8 +129,11 @@ public class ExemptOrgDataUploaderService {
                 ps.setString(26, org.getRevenueAmt());
                 ps.setString(27, org.getNteeCd());
                 ps.setString(28, org.getSortName());
-                ps.setObject(29, org.getLatitude() != null ? org.getLatitude() : null, java.sql.Types.DOUBLE);
-                ps.setObject(30, org.getLongitude() != null ? org.getLongitude() : null, java.sql.Types.DOUBLE);
+                ps.setBigDecimal(29, org.getLatitude());
+                ps.setBigDecimal(30, org.getLongitude());
+                ps.setTimestamp(31, new Timestamp(System.currentTimeMillis()));
+                ps.setTimestamp(32, new Timestamp(System.currentTimeMillis()));
+                ps.setObject(33, UUID.randomUUID());
             }
 
             @Override
