@@ -6,6 +6,7 @@ import jakarta.persistence.Table;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 @Entity
@@ -47,7 +48,7 @@ public class ExemptOrganizationEntity extends AbstractEntity {
     private String classification;
 
     @Column
-    private Date ruling;
+    private LocalDate ruling;
 
     @Column
     private String deductibility;

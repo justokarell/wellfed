@@ -5,7 +5,7 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
 
-    <changeSet id="001-create-exempt-organizations-table" author="maxmattappillil">
+    <changeSet id="1734169746-create-exempt-organizations-table" author="maxmattappillil">
         <preConditions onFail="MARK_RAN">
             <not>
                 <tableExists tableName="exempt_organizations"/>
@@ -14,6 +14,15 @@
         <createTable tableName="exempt_organizations">
             <column name="id" type="BIGINT" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ext_id" type="VARCHAR(255)" defaultValue="uuid_generate_v4()">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
+                <constraints nullable="false"/>
             </column>
             <column name="ein" type="VARCHAR(255)">
                 <constraints nullable="false"/>
@@ -55,8 +64,8 @@
             <column name="revenue_amt" type="VARCHAR(255)"/>
             <column name="ntee_cd" type="VARCHAR(255)"/>
             <column name="sort_name" type="VARCHAR(255)"/>
-            <column name="latitude" type="DOUBLE"/>
-            <column name="longitude" type="DOUBLE"/>
+            <column name="latitude" type="DECIMAL(8,6)"/>
+            <column name="longitude" type="DECIMAL(9,6)"/>
         </createTable>
     </changeSet>
 

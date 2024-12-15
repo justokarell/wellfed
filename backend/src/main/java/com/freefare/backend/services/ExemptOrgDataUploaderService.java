@@ -21,10 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.FileReader;
 import java.io.IOException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +67,6 @@ public class ExemptOrgDataUploaderService {
                     if (batchList.size() == BATCH_SIZE) {
                         batchInsert(batchList);
                         batchList.clear();
-                        log.info("Processed {} records", count);
                     }
                 } catch (Exception e) {
                     log.error("Error processing record at row {}: {}", count + 1, e.getMessage());
@@ -112,7 +110,7 @@ public class ExemptOrgDataUploaderService {
                 ps.setString(9, org.getSubsection());
                 ps.setString(10, org.getAffiliation());
                 ps.setString(11, org.getClassification());
-                ps.setDate(12, org.getRuling() != null ? new java.sql.Date(org.getRuling().getTime()) : null);
+                ps.setObject(12, org.getRuling());
                 ps.setString(13, org.getDeductibility());
                 ps.setString(14, org.getFoundation());
                 ps.setString(15, org.getActivity());
@@ -180,17 +178,17 @@ public class ExemptOrgDataUploaderService {
         return org;
     }
 
-    // Parses a date string in the format 'yyyyMM' into a Date object.
-    private Date parseDate(String dateStr) {
+    // Parses a date string in the format 'yyyyMM' into a LocalDate object.
+    private LocalDate parseDate(String dateStr) {
         if (dateStr == null || dateStr.trim().isEmpty() || dateStr.equals("0")) {
             return null;
         }
         
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyyMM");
-            return sdf.parse(dateStr);
-        } catch (ParseException e) {
-            log.warn("Failed to parse date: {}", dateStr);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuuMMdd");
+            return LocalDate.parse(dateStr + "01", formatter);
+        } catch (Exception e) {
+            log.warn("Failed to parse date: {}. Error: {}", dateStr, e.getMessage());
             return null;
         }
     }

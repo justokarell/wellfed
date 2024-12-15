@@ -6,6 +6,5 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
 
     <include file="/db/changelog/12_2024/1734169746_create_exempt_organizations_table.xml"/>
-    <include file="db/changelog/12_2024/1734243782_update_latitude_longitude_datatypes.xml"/>
 
 </databaseChangeLog>
