@@ -4,8 +4,6 @@ import com.freefare.backend.entities.ExemptOrganizationEntity;
 import com.freefare.backend.repositories.ExemptOrganizationRepository;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,8 +20,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
-public class ExemptOrgDataUploader {
-    private static final Logger logger = LoggerFactory.getLogger(ExemptOrgDataUploader.class);
+public class ExemptOrgDataUploaderService {
+    private static final Logger logger = LoggerFactory.getLogger(ExemptOrgDataUploaderService.class);
     private static final int BATCH_SIZE = 10000;
 
     @Autowired
