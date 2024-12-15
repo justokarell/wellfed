@@ -1,0 +1,14 @@
+# application.properties Explanations
+
+- The combination of `spring.datasource` and `spring.jpa` settings ensures seamless integration with PostgreSQL, allowing Hibernate to generate the correct SQL and manage the database schema effectively.
+- Liquibase settings (`spring.liquibase`) are configured to handle database migrations, ensuring that the database schema is always in sync with the application's entity definitions.
+- The `exempt.org.csv.path` setting provides a centralized location for the CSV file, facilitating easy access and management of exempt organization data.
+
+# build.gradle Explanations
+
+- The use of Spring Boot and dependency management plugins simplifies the build process, ensuring that all necessary dependencies are included and managed efficiently.
+- Dependencies are carefully selected to provide essential functionalities like web services, JPA for database operations, and Liquibase for database migrations, ensuring a robust and scalable application.
+- The specific versions of Liquibase (4.29.0) and Hibernate (via liquibase-hibernate6) are chosen for their compatibility and stability, ensuring that database migrations and schema management are handled smoothly without conflicts.
+- The exclusion of `liquibase-hibernate6` in the `testImplementation` configuration is necessary to prevent conflicts during testing, as it can interfere with the test context setup by introducing unnecessary dependencies that are not required for test execution.
+- Custom tasks like `diffChangeLog` and `generateChangelog` automate the process of managing database schema changes, reducing manual effort and potential errors.
+- The configuration of the Java toolchain and test tasks ensures compatibility with the latest Java features and reliable testing practices, contributing to a stable and maintainable codebase.
