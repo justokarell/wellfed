@@ -168,14 +168,24 @@ public class ExemptOrgDataUploaderService {
         org.setNteeCd(record[headerMap.get("NTEE_CD")]);
         org.setSortName(record[headerMap.get("SORT_NAME")]);
         try {
-            org.setLatitude(new BigDecimal(record[headerMap.get("LATITUDE")]));
+            String latitudeStr = record[headerMap.get("LATITUDE")];
+            if (latitudeStr != null && !latitudeStr.trim().isEmpty()) {
+                org.setLatitude(new BigDecimal(latitudeStr));
+            } else {
+                org.setLatitude(null);
+            }
         } catch (NumberFormatException e) {
             log.error("Error processing LATITUDE at row {}: {}", rowNumber + 1, e.getMessage());
             throw e;
         }
 
         try {
-            org.setLongitude(new BigDecimal(record[headerMap.get("LONGITUDE")]));
+            String longitudeStr = record[headerMap.get("LONGITUDE")];
+            if (longitudeStr != null && !longitudeStr.trim().isEmpty()) {
+                org.setLongitude(new BigDecimal(longitudeStr));
+            } else {
+                org.setLongitude(null);
+            }
         } catch (NumberFormatException e) {
             log.error("Error processing LONGITUDE at row {}: {}", rowNumber + 1, e.getMessage());
             throw e;
