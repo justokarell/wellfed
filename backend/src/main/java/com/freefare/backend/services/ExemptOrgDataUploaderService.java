@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.FileReader;
@@ -191,7 +192,7 @@ public class ExemptOrgDataUploaderService {
     private BigDecimal parseBigDecimal(String[] record, Map<String, Integer> headerMap, String columnName, Integer rowNumber) {
         try {
             String valueStr = record[headerMap.get(columnName)];
-            if (valueStr != null && !valueStr.trim().isEmpty()) {
+            if (StringUtils.isNotBlank(valueStr)) {
                 return new BigDecimal(valueStr);
             } else {
                 return null;

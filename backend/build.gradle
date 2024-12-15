@@ -24,6 +24,9 @@ dependencies {
 	// Validation (e.g., for validating request payloads)
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 
+	// Apache Commons Lang for StringUtils
+	implementation 'org.apache.commons:commons-lang3:3.12.0'
+
 	// Developer utilities (optional, for hot reloading during development)
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
