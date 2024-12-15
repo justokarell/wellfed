@@ -4,8 +4,7 @@ import com.freefare.backend.entities.ExemptOrganizationEntity;
 import com.freefare.backend.repositories.ExemptOrganizationRepository;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,8 +19,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
+@Slf4j
 public class ExemptOrgDataUploaderService {
-    private static final Logger logger = LoggerFactory.getLogger(ExemptOrgDataUploaderService.class);
     private static final int BATCH_SIZE = 10000;
 
     @Autowired
@@ -53,7 +52,7 @@ public class ExemptOrgDataUploaderService {
 
                 // Log progress every BATCH_SIZE records.
                 if (++count % BATCH_SIZE == 0) {
-                    logger.info("Processed {} records", count);
+                    log.info("Processed {} records", count);
                 }
             }
             logger.info("Import completed. Total records processed: {}", count); // Log the total number of processed records.
@@ -111,7 +110,7 @@ public class ExemptOrgDataUploaderService {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyyMM");
             return sdf.parse(dateStr);
         } catch (ParseException e) {
-            logger.warn("Failed to parse date: {}", dateStr);
+            log.warn("Failed to parse date: {}", dateStr);
             return null;
         }
     }
