@@ -124,8 +124,8 @@ public class ExemptOrgDataUploaderService {
                 ps.setString(26, org.getRevenueAmt());
                 ps.setString(27, org.getNteeCd());
                 ps.setString(28, org.getSortName());
-                ps.setDouble(29, org.getLatitude());
-                ps.setDouble(30, org.getLongitude());
+                ps.setObject(29, org.getLatitude() != null ? org.getLatitude() : null, java.sql.Types.DOUBLE);
+                ps.setObject(30, org.getLongitude() != null ? org.getLongitude() : null, java.sql.Types.DOUBLE);
             }
 
             @Override
