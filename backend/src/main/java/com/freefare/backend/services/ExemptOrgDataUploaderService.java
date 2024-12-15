@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import org.springframework.transaction.annotation.Transactional;
@@ -166,8 +167,8 @@ public class ExemptOrgDataUploaderService {
         org.setRevenueAmt(record[headerMap.get("REVENUE_AMT")]);
         org.setNteeCd(record[headerMap.get("NTEE_CD")]);
         org.setSortName(record[headerMap.get("SORT_NAME")]);
-        org.setLatitude(Double.parseDouble(record[headerMap.get("LATITUDE")]));
-        org.setLongitude(Double.parseDouble(record[headerMap.get("LONGITUDE")]));
+        org.setLatitude(new BigDecimal(record[headerMap.get("LATITUDE")]));
+        org.setLongitude(new BigDecimal(record[headerMap.get("LONGITUDE")]));
         
         return org;
     }

@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
@@ -97,10 +98,10 @@ public class ExemptOrganizationEntity extends AbstractEntity {
     private String sortName;
 
     @Column
-    private double latitude;
+    private BigDecimal latitude;
 
     @Column
-    private double longitude;
+    private BigDecimal longitude;
 
     // Getters and setters
 }
