@@ -33,6 +33,6 @@ class ClosestPointsServiceTest {
             totalTime += (endTime - startTime) / 1e6; // Convert to milliseconds
         }
         double averageTime = totalTime / iterations;
-        System.out.println("Average execution time: " + averageTime + " ms");
+        System.out.println("Average execution time: " + (averageTime / 1000) + " seconds");
     }
 }
