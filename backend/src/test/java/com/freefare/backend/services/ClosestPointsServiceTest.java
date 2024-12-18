@@ -4,36 +4,26 @@ import com.freefare.backend.entities.ExemptOrganizationEntity;
 import com.freefare.backend.repositories.ExemptOrganizationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 
 import static org.mockito.Mockito.when;
 
-public class ClosestPointsServiceTest {
+@SpringBootTest
+class ClosestPointsServiceTest {
 
-    @Mock
+    @Autowired
     private ExemptOrganizationRepository exemptOrganizationRepository;
 
-    @InjectMocks
+    @Autowired
     private ClosestPointsService closestPointsService;
 
-    @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.openMocks(this);
-    }
 
     @Test
     public void testFindClosestPointsPerformance() {
-        // Mock data setup
-        List<ExemptOrganizationEntity> mockData = List.of(
-                // Add mock entities here
-        );
-        when(exemptOrganizationRepository.findAllWithValidCoordinatesAndDeductibility()).thenReturn(mockData);
-
-        // Test performance
+        // Test real performance
         double totalTime = 0;
         int iterations = 10;
         for (int i = 0; i < iterations; i++) {
