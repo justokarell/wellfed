@@ -55,11 +55,13 @@ task diffChangeLog(type: JavaExec) {
 
 	args = [
 			'--changeLogFile=src/main/resources/db/changelog/db.diff-changelog.xml',
-			'--referenceUrl=hibernate:spring:com.freefare.backend.entities?dialect=org.hibernate.dialect.PostgreSQLDialect', // Add dialect here
+			'--referenceUrl=hibernate:spring:com.freefare.backend.entities?dialect=org.hibernate.dialect.PostgreSQLDialect&' +
+					'hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy', // Add dialect here
 			'--url=jdbc:postgresql://localhost:5432/postgres',
 			'--username=postgres',
 			'--password=postgres',
 			'--driver=org.postgresql.Driver',
+			'--referenceDriver=liquibase.ext.hibernate.database.connection.HibernateDriver',
 			'diffChangeLog'
 	]
 }
@@ -72,7 +74,7 @@ task generateChangelog(type: JavaExec) {
     main = 'liquibase.integration.commandline.Main'
 
     args = [
-        '--changeLogFile=src/main/resources/db/changelog/db.changelog-master.xml',
+        '--changeLogFile=src/main/resources/db/changelog/db.changelog-master-temp.xml',
         'generateChangeLog'
     ]
 
