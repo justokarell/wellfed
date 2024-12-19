@@ -14,7 +14,11 @@
     "target": "es2016", // Specify ECMAScript target version
     "module": "esnext", // Specify module code generation
     "esModuleInterop": true, // Enable interoperability between CommonJS and ES Modules
-    "typeRoots": ["./node_modules/@types", "./types"] // Specify type declaration files to be included
+    "typeRoots": ["./node_modules/@types", "./types"], // Specify type declaration files to be included
+    "types": [
+      "node",
+      "leaflet"
+    ]
   },
   "include": [
     "src", // Include all TypeScript and TSX files in the 'src' directory
