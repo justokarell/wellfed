@@ -1,33 +1,40 @@
 {
   "compilerOptions": {
-    "jsx": "preserve", // Preserve JSX syntax for further processing by Babel or other tools
-    "lib": ["dom", "dom.iterable", "esnext"], // Specify library files to be included in the compilation
-    "allowJs": true, // Allow JavaScript files to be compiled
-    "incremental": true, // Enable incremental compilation for faster builds
-    "moduleResolution": "node", // Use Node.js module resolution strategy
-    "resolveJsonModule": true, // Allow importing JSON files
-    "isolatedModules": true, // Treat each file as a separate module
-    "noEmit": false, // Do not emit output files
-    "strict": true, // Enable all strict type-checking options
-    "forceConsistentCasingInFileNames": true, // Ensure consistent casing in file names
-    "skipLibCheck": true, // Skip type checking of all declaration files
-    "target": "es2016", // Specify ECMAScript target version
-    "module": "esnext", // Specify module code generation
-    "esModuleInterop": true, // Enable interoperability between CommonJS and ES Modules
-    "typeRoots": ["./node_modules/@types", "./types"], // Specify type declaration files to be included
-    "types": [
-      "node",
-      "leaflet"
-    ]
+    "target": "es2015",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
   },
   "include": [
-    "src", // Include all TypeScript and TSX files in the 'src' directory
-    "next-env.d.ts", // Include the Next.js environment type definitions
-    "**/*.ts", // Include all TypeScript files in the project
-    "**/*.tsx", // Include all TSX files in the project
-    "types/**/*.ts" // Include all type definition files in the 'types' directory
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules" // Exclude the 'node_modules' directory from compilation
+    "node_modules"
   ]
 }

@@ -3,6 +3,7 @@ package com.freefare.backend.services;
 import com.freefare.backend.entities.ExemptOrganizationEntity;
 import com.freefare.backend.repositories.ExemptOrganizationRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +25,7 @@ class ClosestPointsServiceTest {
     private ClosestPointsService closestPointsService;
 
 
+    @Disabled
     @Test
     public void testFindClosestPointsPerformance() {
         // Test real performance

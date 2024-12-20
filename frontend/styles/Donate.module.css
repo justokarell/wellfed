@@ -1,7 +1,14 @@
+.pageContainer {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .container {
   display: flex;
-  height: calc(100vh - 64px); /* Adjust based on your navbar height */
-  margin-top: 64px; /* Adjust based on your navbar height */
+  flex: 1;
+  padding-top: 64px;
+  /* Height of navbar */
 }
 
 .sidebar {
@@ -61,6 +68,21 @@
   font-size: 0.8rem;
 }
 
+.locationType.community-fridge {
+  background-color: #2563eb;
+  /* blue */
+}
+
+.locationType.food-bank {
+  background-color: #eab308;
+  /* gold */
+}
+
+.locationType.donation-center {
+  background-color: #dc2626;
+  /* red */
+}
+
 .mapContainer {
   flex: 1;
   position: relative;
@@ -71,14 +93,20 @@
   width: 100%;
 }
 
+.popup {
+  padding: 0.5rem;
+}
+
 .popup h3 {
   margin: 0 0 0.5rem 0;
   font-size: 1rem;
+  color: var(--text-color);
 }
 
 .popup p {
   margin: 0 0 0.25rem 0;
   font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 /* Responsive Design */
@@ -95,4 +123,35 @@
   .mapContainer {
     height: 60%;
   }
-} 
+}
+
+.customMarker {
+  background-size: contain;
+  background-repeat: no-repeat;
+  width: 25px;
+  height: 41px;
+  cursor: pointer;
+  transform-origin: bottom;
+  transition: transform 0.2s;
+}
+
+.customMarker:hover {
+  transform: scale(1.2);
+}
+
+.mapWrapper :global(.mapboxgl-popup-content) {
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.mapWrapper :global(.mapboxgl-popup-close-button) {
+  padding: 0.5rem;
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+}
+
+.mapWrapper {
+  height: 100%;
+  width: 100%;
+}
