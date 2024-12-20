@@ -36,7 +36,7 @@ public class ClosestPointsService {
     /**
      * Checks if an organization is valid based on specific criteria:
      * - Latitude and longitude must not be null.
-     * - Deductibility must be '1'.
+     * - Deductibility must be '1' which indicates the tax deduction applies to this organization.
      * - NTEE code must be one of the following:
      *   - K31: Food Banks & Pantries
      *   - K35: Soup Kitchens

@@ -19,8 +19,8 @@ public class ClosestPointsController {
     @GetMapping
     public List<ExemptOrganizationEntity> getClosestPoints() {
         // Dummy coordinates for testing
-        double latitude = 40.7128;
-        double longitude = -74.0060;
+        double latitude = 40.7367;
+        double longitude = -73.9899;
         return closestPointsService.findClosestPoints(latitude, longitude);
     }
 }
