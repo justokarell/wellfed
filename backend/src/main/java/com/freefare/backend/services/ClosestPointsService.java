@@ -37,8 +37,8 @@ public class ClosestPointsService {
             jsonObject.put("id", org.getEin()); // Using EIN as a temporary ID
             jsonObject.put("name", org.getName());
             jsonObject.put("position", List.of(org.getLongitude(), org.getLatitude()));
-            jsonObject.put("address", org.getStreet() + ", " + org.getCity() + ", " + org.getState() + " " + org.getZip());
             jsonObject.put("type", "Food Donation Service");
+            jsonObject.put("address", org.getStreet() + ", " + org.getCity() + ", " + org.getState() + " " + org.getZip());
             return jsonObject;
         }).collect(Collectors.toList());
     }
