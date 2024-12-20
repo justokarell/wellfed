@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -23,6 +25,22 @@ public class ClosestPointsService {
                 .sorted(Comparator.comparingDouble(org -> haversineDistanceSquared(latitude, longitude, org.getLatitude().doubleValue(), org.getLongitude().doubleValue())))
                 .limit(10)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Transforms a list of ExemptOrganizationEntity objects into a list of JSON-like objects.
+     * Each object contains id, name, position (longitude, latitude), address, and type.
+     */
+    public List<Map<String, Object>> transformToJsonObjects(List<ExemptOrganizationEntity> organizations) {
+        return organizations.stream().map(org -> {
+            Map<String, Object> jsonObject = new HashMap<>();
+            jsonObject.put("id", org.getEin()); // Using EIN as a temporary ID
+            jsonObject.put("name", org.getName());
+            jsonObject.put("position", List.of(org.getLongitude(), org.getLatitude()));
+            jsonObject.put("address", org.getStreet() + ", " + org.getCity() + ", " + org.getState() + " " + org.getZip());
+            jsonObject.put("type", "Food Donation Service");
+            return jsonObject;
+        }).collect(Collectors.toList());
     }
 
     private double haversineDistanceSquared(double lat1, double lon1, double lat2, double lon2) {

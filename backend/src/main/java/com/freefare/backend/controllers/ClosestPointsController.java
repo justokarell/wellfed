@@ -17,10 +17,11 @@ public class ClosestPointsController {
     private ClosestPointsService closestPointsService;
 
     @GetMapping
-    public List<ExemptOrganizationEntity> getClosestPoints() {
+    public List<Map<String, Object>> getClosestPoints() {
         // Dummy coordinates for testing
         double latitude = 40.7367;
         double longitude = -73.9899;
-        return closestPointsService.findClosestPoints(latitude, longitude);
+        List<ExemptOrganizationEntity> closestPoints = closestPointsService.findClosestPoints(latitude, longitude);
+        return closestPointsService.transformToJsonObjects(closestPoints);
     }
 }
