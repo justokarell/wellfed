@@ -30,6 +30,7 @@ public class ClosestPointsService {
     /**
      * Transforms a list of ExemptOrganizationEntity objects into a list of JSON-like objects.
      * Each object contains id, name, position (longitude, latitude), address, and type.
+     * MapBox expects the position to be in (longitude, latitude) ordering
      */
     public List<Map<String, Object>> transformToJsonObjects(List<ExemptOrganizationEntity> organizations) {
         return organizations.stream().map(org -> {
