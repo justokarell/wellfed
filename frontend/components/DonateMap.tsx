@@ -32,56 +32,13 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
       antialias: true
     });
 
-    // Add navigation controls with a more Google Maps-like position
+    // Add navigation controls
     map.current.addControl(
       new mapboxgl.NavigationControl({
         showCompass: false
       }),
       'bottom-right'
     );
-
-    // Add custom style adjustments after the map loads
-    map.current.on('load', () => {
-      if (!map.current) return;
-
-      // Adjust the colors and visibility of different layers
-      map.current.setFog({
-        'horizon-blend': 0.1,
-        color: '#ffffff',
-        'high-color': '#245cdf',
-        'space-color': '#000000',
-        'star-intensity': 0
-      });
-
-      // Make water a lighter blue
-      map.current.setPaintProperty('water', 'fill-color', '#a5d8ff');
-
-      // Make parks and green areas a lighter green
-      map.current.setPaintProperty('landuse', 'fill-color', [
-        'match',
-        ['get', 'class'],
-        'park',
-        '#c8e6c9',
-        'cemetery',
-        '#c8e6c9',
-        'hospital',
-        '#fff1f0',
-        'school',
-        '#f5f5f5',
-        'industrial',
-        '#f5f5f5',
-        '#ffffff'
-      ]);
-
-      // Adjust road colors
-      map.current.setPaintProperty('road-primary', 'line-color', '#ffffff');
-      map.current.setPaintProperty('road-secondary', 'line-color', '#ffffff');
-      map.current.setPaintProperty('road-street', 'line-color', '#ffffff');
-
-      // Add subtle building shadows
-      map.current.setPaintProperty('building', 'fill-opacity', 0.4);
-      map.current.setPaintProperty('building', 'fill-color', '#d3d3d3');
-    });
 
     return () => {
       map.current?.remove();
