@@ -25,7 +25,7 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/streets-v12',
-      center: [-74.0060, 40.7128],
+      center: [-74.0060, 40.7128], // Mapbox requires coordinates in [longitude, latitude] order
       zoom: 13,
       pitch: 0,
       bearing: 0,
@@ -83,7 +83,7 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
         element: el,
         anchor: 'bottom'
       })
-        .setLngLat([location.position[1], location.position[0]])
+        .setLngLat(location.position) // Mapbox requires coordinates in [longitude, latitude] order
         .setPopup(popup)
         .addTo(currentMap);
 
@@ -108,7 +108,7 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
         marker.getPopup()?.addTo(currentMap);
 
         currentMap.flyTo({
-          center: [selectedLocation.position[1], selectedLocation.position[0]],
+          center: selectedLocation.position, // Mapbox requires coordinates in [longitude, latitude] order
           zoom: 15,
           essential: true
         });

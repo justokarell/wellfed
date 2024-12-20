@@ -22,27 +22,77 @@ const Donate = () => {
 
   const [locations] = useState<DonationLocation[]>([
     {
-      id: 1,
-      name: "Community Fridge Downtown",
-      position: [40.7128, -74.0060],
-      address: "123 Main St, New York, NY",
-      type: "Community Fridge"
-    },
-    {
-      id: 2,
-      name: "NYC Food Bank",
-      position: [40.7589, -73.9851],
-      address: "456 Park Ave, New York, NY",
+      id: 850600127,
+      name: "BROOKLYN NY FOR LIFE INC",
+      position: [-73.989306, 40.736786],
+      address: "200 PARK AVENUE SOUTH 8TH FLOOR, NEW YORK, NY 10003-1526",
       type: "Food Bank"
     },
     {
-      id: 3,
-      name: "Manhattan Donation Center",
-      position: [40.7505, -73.9934],
-      address: "789 Broadway, New York, NY",
-      type: "Donation Center"
+      id: 994500148,
+      name: "EVERYONE FOODS CORP",
+      position: [-73.987897, 40.737186],
+      address: "228 PARK AVE S 171944, NEW YORK, NY 10003-1502",
+      type: "Food Bank"
+    },
+    {
+      id: 473442650,
+      name: "INTEGRATIVE HEALTH PROJECTS INC",
+      position: [-73.986489, 40.733691],
+      address: "200 EAST 15TH STREET SUITE A, NEW YORK, NY 10003-0000",
+      type: "Food Bank"
+    },
+    {
+      id: 473999417,
+      name: "ST JOSEPHS SOUP KITCHEN INCORPORATED",
+      position: [-73.995067, 40.734552],
+      address: "12 W 12TH ST, NEW YORK, NY 10011-8604",
+      type: "Food Bank"
+    },
+    {
+      id: 815282890,
+      name: "FORAGE FORWARD INC",
+      position: [-73.994837, 40.733750],
+      address: "41 5TH AVE APT 12C, NEW YORK, NY 10003-4371",
+      type: "Food Bank"
+    },
+    {
+      id: 851963684,
+      name: "CHEFS FOR IMPACT INC",
+      position: [-73.999601, 40.737418],
+      address: "152 W 13TH ST, NEW YORK, NY 10011-7802",
+      type: "Food Bank"
+    },
+    {
+      id: 800458866,
+      name: "ST FRANCIS FOOD PANTRIES AND SHELTERS INC",
+      position: [-73.987160, 40.744428],
+      address: "450 7TH AVE SUITE 601, NEW YORK, NY 10123-0601",
+      type: "Food Bank"
+    },
+    {
+      id: 133842270,
+      name: "NEW ECONOMY PROJECT",
+      position: [-73.992014, 40.745971],
+      address: "121 W 27TH ST STE 804, NEW YORK, NY 10001-6262",
+      type: "Food Bank"
+    },
+    {
+      id: 472847445,
+      name: "URBAN MANUFACTURING ALLIANCE",
+      position: [-73.988381, 40.746323],
+      address: "1216 BROADWAY, NEW YORK, NY 10001-4483",
+      type: "Food Bank"
+    },
+    {
+      id: 920249347,
+      name: "NO HUNGER LEFT BEHIND INC",
+      position: [-73.986108, 40.726946],
+      address: "111 E 182ST APT E-1, BRONX, NY 10453-2329",
+      type: "Food Bank"
     }
-  ]);
+  ]
+  );
 
   return (
     <div className={styles.pageContainer}>
