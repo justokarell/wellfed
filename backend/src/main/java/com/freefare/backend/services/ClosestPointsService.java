@@ -19,8 +19,7 @@ public class ClosestPointsService {
         List<ExemptOrganizationEntity> allOrganizations = exemptOrganizationRepository.findAllWithValidCoordinatesAndDeductibility();
 
         return allOrganizations.stream()
-                .filter(org -> org.getLatitude() != null && org.getLongitude() != null && "1".equals(org.getDeductibility())
-                        && List.of("K31", "K35", "K36", "K40", "S31", "S32").contains(org.getNteeCd()))
+                .filter(this::isValidOrganization)
                 .sorted(Comparator.comparingDouble(org -> haversineDistanceSquared(latitude, longitude, org.getLatitude().doubleValue(), org.getLongitude().doubleValue())))
                 .limit(10)
                 .collect(Collectors.toList());
@@ -33,5 +32,11 @@ public class ClosestPointsService {
                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
                 * Math.sin(lonDistance / 2) * Math.sin(lonDistance / 2);
         return a; // Squared distance
+    }
+    private boolean isValidOrganization(ExemptOrganizationEntity org) {
+        return org.getLatitude() != null &&
+               org.getLongitude() != null &&
+               "1".equals(org.getDeductibility()) &&
+               List.of("K31", "K35", "K36", "K40", "S31", "S32").contains(org.getNteeCd());
     }
 }
