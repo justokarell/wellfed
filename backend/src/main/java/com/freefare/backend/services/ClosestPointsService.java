@@ -33,6 +33,18 @@ public class ClosestPointsService {
                 * Math.sin(lonDistance / 2) * Math.sin(lonDistance / 2);
         return a; // Squared distance
     }
+    /**
+     * Checks if an organization is valid based on specific criteria:
+     * - Latitude and longitude must not be null.
+     * - Deductibility must be '1'.
+     * - NTEE code must be one of the following:
+     *   - K31: Food Banks & Pantries
+     *   - K35: Soup Kitchens
+     *   - K36: Meals on Wheels
+     *   - K40: Hunger Relief
+     *   - S31: Community Food Services
+     *   - S32: Food Recovery Programs
+     */
     private boolean isValidOrganization(ExemptOrganizationEntity org) {
         return org.getLatitude() != null &&
                org.getLongitude() != null &&
