@@ -140,3 +140,38 @@
         height: 60%;
     }
 }
+
+.customMarker {
+    background-size: contain;
+    background-repeat: no-repeat;
+    width: 25px;
+    height: 41px;
+    cursor: pointer;
+    transform-origin: bottom;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform;
+}
+
+.customMarker:hover {
+    transform: scale(1.1);
+    transition: transform 0.1s ease-out;
+}
+
+.mapWrapper :global(.mapboxgl-popup-content) {
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.mapWrapper :global(.mapboxgl-popup-close-button) {
+    padding: 0.5rem;
+    font-size: 1.2rem;
+    color: #475569;
+}
+
+.mapWrapper {
+    height: 100%;
+    width: 100%;
+}

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import type { DonationLocation } from '../types/types';
-import styles from '../styles/Donate.module.css';
+import { useTheme } from '../context/ThemeContext';
+import darkStyles from '../styles/DonateDark.module.css';
+import lightStyles from '../styles/DonateLight.module.css';
 
 // Set your Mapbox token
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
@@ -13,6 +15,8 @@ interface DonateMapProps {
 }
 
 const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
+  const { isDarkMode } = useTheme();
+  const styles = isDarkMode ? darkStyles : lightStyles;
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const markers = useRef<{ [key: number]: mapboxgl.Marker }>({});
