@@ -1,21 +1,19 @@
 import React from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
-import darkStyles from '../styles/AboutUsDark.module.css';
-import lightStyles from '../styles/AboutUsLight.module.css';
+import styles from '../styles/AboutUs.module.css';
 import { useTheme } from '../context/ThemeContext';
 
 const AboutUs: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const styles = isDarkMode ? darkStyles : lightStyles;
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
       <div className={styles.content}>
         <h1 className={styles.title}>About Us</h1>
         <p className={styles.subtitle}>There's a skinny version and a fat version.</p>
-        
+
         <div className={styles.section}>
           <h2 className={styles.sectionTitle}>The skinny</h2>
           <p className={styles.sectionText}>
