@@ -73,8 +73,19 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
       popups.current[location.id] = popup;
 
       // Create custom marker element
+      const markerContainer = document.createElement('div');
+      markerContainer.className = styles.markerContainer;
+
       const el = document.createElement('div');
       el.className = styles.customMarker;
+
+      // Add text label
+      const label = document.createElement('div');
+      label.className = styles.markerLabel;
+      label.textContent = location.name;
+
+      markerContainer.appendChild(el);
+      markerContainer.appendChild(label);
 
       // Set marker image based on type
       let markerImage = '/images/marker-icon-2x-blue.png'; // Default for Community Fridge
@@ -84,7 +95,7 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
       el.style.backgroundImage = `url(${markerImage})`;
 
       const marker = new mapboxgl.Marker({
-        element: el,
+        element: markerContainer,
         anchor: 'bottom'
       })
         .setLngLat(location.position) // Mapbox requires coordinates in [longitude, latitude] order
