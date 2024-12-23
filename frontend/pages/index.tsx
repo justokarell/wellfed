@@ -1,17 +1,15 @@
 import React from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
-import darkStyles from '../styles/homepage.module.css';
-import lightStyles from '../styles/LightTheme.module.css';
+import styles from '../styles/Home.module.css';
 import TypewriterText from '../components/TypewriterText';
 import { useTheme } from '../context/ThemeContext';
 
 const Home: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const styles = isDarkMode ? darkStyles : lightStyles;
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
       <div className={styles.hero}>
         <div className={styles.mainContent}>

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import darkStyles from '../styles/homepage.module.css';
-import lightStyles from '../styles/LightTheme.module.css';
+import styles from '../styles/Home.module.css';
 import { useTheme } from '../context/ThemeContext';
 
 interface TypewriterTextProps {
@@ -21,8 +20,6 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({
     const [displayText, setDisplayText] = useState('');
     const [isTyping, setIsTyping] = useState(true);
     const [phraseIndex, setPhraseIndex] = useState(0);
-    const { isDarkMode } = useTheme();
-    const styles = isDarkMode ? darkStyles : lightStyles;
 
     useEffect(() => {
         let timeout: NodeJS.Timeout;
