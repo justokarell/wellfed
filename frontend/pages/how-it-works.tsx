@@ -1,20 +1,18 @@
 import React from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
-import darkStyles from '../styles/HowItWorksDark.module.css';
-import lightStyles from '../styles/HowItWorksLight.module.css';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useTheme } from '../context/ThemeContext';
+import styles from '../styles/HowItWorks.module.css';
 
 const HowItWorks: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const styles = isDarkMode ? darkStyles : lightStyles;
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
-      
+
       <main className={styles.main}>
         <h1 className={styles.mainTitle}>Donate With A Few Clicks</h1>
         <p className={styles.subtitle}>
@@ -39,7 +37,7 @@ const HowItWorks: React.FC = () => {
                 )}
               </div>
               <div className={styles.imageContainer}>
-                <Image 
+                <Image
                   src={`/images/how_it_works_step_${index + 1}.png`}
                   alt={`Step ${index + 1} - ${step.title}`}
                   width={600}
