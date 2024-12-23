@@ -18,6 +18,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, []);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+  }, [isDarkMode]);
+
   const toggleTheme = (darkMode: boolean) => {
     setIsDarkMode(darkMode);
     localStorage.setItem('theme', darkMode ? 'dark' : 'light');

@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import darkStyles from '../styles/DonateDark.module.css';
-import lightStyles from '../styles/DonateLight.module.css';
 import dynamic from 'next/dynamic';
 import type { DonationLocation } from '../types/types';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useTheme } from '../context/ThemeContext';
+import styles from '../styles/Donate.module.css';
 
 const DonateMap = dynamic(
   () => import('../components/DonateMap'),
@@ -17,7 +16,6 @@ const DonateMap = dynamic(
 
 const Donate = () => {
   const { isDarkMode } = useTheme();
-  const styles = isDarkMode ? darkStyles : lightStyles;
   const [selectedLocation, setSelectedLocation] = useState<DonationLocation | null>(null);
 
   const [locations] = useState<DonationLocation[]>([
@@ -95,7 +93,7 @@ const Donate = () => {
   );
 
   return (
-    <div className={styles.pageContainer}>
+    <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
       <div className={styles.container}>
         <div className={styles.sidebar}>
