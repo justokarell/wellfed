@@ -2,16 +2,14 @@ import React from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import Link from 'next/link';
-import darkStyles from '../styles/EnhancedTaxDeductionsDark.module.css';
-import lightStyles from '../styles/EnhancedTaxDeductionsLight.module.css';
+import styles from '../styles/EnhancedTaxDeductions.module.css';
 import { useTheme } from '../context/ThemeContext';
 
 const EnhancedTaxDeductions: React.FC = () => {
     const { isDarkMode } = useTheme();
-    const styles = isDarkMode ? darkStyles : lightStyles;
 
     return (
-        <div className={styles.container}>
+        <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
             <NavBar />
 
             <main className={styles.main}>
