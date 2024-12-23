@@ -1,18 +1,16 @@
 import React from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
-import darkStyles from '../styles/HowToPostDark.module.css';
-import lightStyles from '../styles/HowToPostLight.module.css';
+import styles from '../styles/HowToPost.module.css';
 import { useTheme } from '../context/ThemeContext';
 
 const HowToPost: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const styles = isDarkMode ? darkStyles : lightStyles;
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
-      
+
       <main className={styles.main}>
         <div className={styles.stepsContainer}>
           {/* Step 1 */}
