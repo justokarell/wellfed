@@ -113,7 +113,7 @@
 }
 
 .locationType.food-bank {
-    background-color: #eab308;
+    background-color: #22c55e;
 }
 
 .locationType.donation-center {
@@ -162,6 +162,10 @@
 .customMarker:hover {
     transform: scale(1.1);
     transition: transform 0.1s ease-out;
+}
+
+.mapWrapper :global(.mapboxgl-popup) {
+    max-width: 300px;
 }
 
 .mapWrapper :global(.mapboxgl-popup-content) {
