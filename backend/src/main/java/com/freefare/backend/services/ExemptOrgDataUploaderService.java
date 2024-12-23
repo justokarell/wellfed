@@ -92,8 +92,8 @@ public class ExemptOrgDataUploaderService {
         String sql = "INSERT INTO exempt_organizations (ext_id, created_at, updated_at, ein, name, ico, street, city, state, zip, group_exemption_number, " +
                 "subsection, affiliation, classification, ruling, deductibility, foundation, activity, organization, " +
                 "status, tax_period, asset_cd, income_cd, filing_req_cd, pf_filing_req_cd, acct_pd, asset_amt, " +
-                "income_amt, revenue_amt, ntee_cd, sort_name, latitude, longitude) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "income_amt, revenue_amt, ntee_cd, sort_name, census_bureau_formatted_address, latitude, longitude) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
             @Override
@@ -130,8 +130,10 @@ public class ExemptOrgDataUploaderService {
                 ps.setString(29, org.getRevenueAmt());
                 ps.setString(30, org.getNteeCd());
                 ps.setString(31, org.getSortName());
-                ps.setBigDecimal(32, org.getLatitude());
-                ps.setBigDecimal(33, org.getLongitude());
+                ps.setString(32, org.getCensusBureauFormattedAddress());
+                ps.setBigDecimal(33, org.getLatitude());
+                ps.setBigDecimal(34, org.getLongitude());
+
             }
 
             @Override
@@ -172,6 +174,7 @@ public class ExemptOrgDataUploaderService {
         org.setRevenueAmt(record[headerMap.get("REVENUE_AMT")]);
         org.setNteeCd(record[headerMap.get("NTEE_CD")]);
         org.setSortName(record[headerMap.get("SORT_NAME")]);
+        org.setCensusBureauFormattedAddress(record[headerMap.get("CENSUS_BUREAU_FORMATTED_ADDRESS")]);
         org.setLatitude(parseBigDecimal(record, headerMap, "LATITUDE", rowNumber));
         org.setLongitude(parseBigDecimal(record, headerMap, "LONGITUDE", rowNumber));
         

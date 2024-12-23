@@ -99,6 +99,9 @@ public class ExemptOrganizationEntity extends AbstractEntity {
     private String sortName;
 
     @Column
+    private String censusBureauFormattedAddress;
+
+    @Column
     private BigDecimal latitude;
 
     @Column
