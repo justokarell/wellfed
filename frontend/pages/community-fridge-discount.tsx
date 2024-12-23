@@ -1,21 +1,19 @@
 import React from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
-import darkStyles from '../styles/CommunityFridgeDiscountDark.module.css';
-import lightStyles from '../styles/CommunityFridgeDiscountLight.module.css';
+import styles from '../styles/CommunityFridgeDiscount.module.css';
 import { useTheme } from '../context/ThemeContext';
 
 const CommunityFridgeDiscount: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const styles = isDarkMode ? darkStyles : lightStyles;
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
-      
+
       <main className={styles.main}>
         <h1 className={styles.title}>Community Fridge Discounts</h1>
-        
+
         <div className={styles.introSection}>
           <h2 className={styles.question}>Are you a community fridge?</h2>
           <p className={styles.subtitle}>
