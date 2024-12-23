@@ -1,18 +1,16 @@
 import React from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
-import darkStyles from '../styles/PricingDark.module.css';
-import lightStyles from '../styles/PricingLight.module.css';
+import styles from '../styles/Pricing.module.css';
 import { useTheme } from '../context/ThemeContext';
 
 const Pricing: React.FC = () => {
   const { isDarkMode } = useTheme();
-  const styles = isDarkMode ? darkStyles : lightStyles;
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
-      
+
       <main className={styles.main}>
         <div className={styles.counterSection}>
           <h1 className={styles.counter}>15</h1>
@@ -27,15 +25,15 @@ const Pricing: React.FC = () => {
               Yes, you read that correctly.
             </p>
             <p className={styles.explanation}>
-              We don't want to charge you for an empty app, or the "potential" to make 
-              donations. That just makes it harder for everyone. After, we'll run a large 
+              We don't want to charge you for an empty app, or the "potential" to make
+              donations. That just makes it harder for everyone. After, we'll run a large
               discount, and eventually we'll charge a small monthly subscription fee.
             </p>
             <p className={styles.explanation}>
               For now, enjoy Freefare while it's free!
             </p>
           </div>
-          
+
           <div className={styles.card}>
             <h3 className={styles.cardTitle}>Free forever our first 50 users</h3>
             <div className={styles.price}>
@@ -57,7 +55,7 @@ const Pricing: React.FC = () => {
           <div className={styles.contentSide}>
             <h2 className={styles.sectionTitle}>Regular Pricing</h2>
             <p className={styles.explanation}>
-              If you're a business, all local nonprofits on our app will get notified when you 
+              If you're a business, all local nonprofits on our app will get notified when you
               have something to donate.
             </p>
             <p className={styles.explanation}>

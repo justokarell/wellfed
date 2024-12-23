@@ -1,5 +1,36 @@
+/* Theme variables wrapper classes */
+.lightTheme {
+    --page-background: #ffffff;
+    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
+    --noise-opacity: 0.3;
+    --heading-color: #0f172a;
+    --text-color: #475569;
+    --card-background: rgba(15, 23, 42, 0.03);
+    --card-hover-background: rgba(15, 23, 42, 0.05);
+    --counter-color: #6c55ec;
+    --price-color: #0f172a;
+    --price-secondary: #475569;
+    --button-background: #6c55ec;
+    --button-hover-background: #5544d4;
+}
+
+.darkTheme {
+    --page-background: #0a0f1a;
+    --gradient-colors: rgba(139, 92, 246, 0.12), rgba(34, 211, 238, 0.12) 70%, rgba(139, 92, 246, 0.12);
+    --noise-opacity: 0.4;
+    --heading-color: #ffffff;
+    --text-color: #cbd5e1;
+    --card-background: rgba(255, 255, 255, 0.03);
+    --card-hover-background: rgba(255, 255, 255, 0.05);
+    --counter-color: #38bdf8;
+    --price-color: #ffffff;
+    --price-secondary: #cbd5e1;
+    --button-background: #0ea5e9;
+    --button-hover-background: #0284c7;
+}
+
 .container {
-    background: #ffffff;
+    background: var(--page-background);
     min-height: 100vh;
     position: relative;
     overflow: hidden;
@@ -12,11 +43,8 @@
     left: -50%;
     width: 200%;
     height: 200%;
-    background:
-        radial-gradient(ellipse at center,
-            rgba(59, 130, 246, 0.2),
-            rgba(236, 72, 153, 0.2) 70%,
-            rgba(59, 130, 246, 0.2) 100%);
+    background: radial-gradient(ellipse at center,
+            var(--gradient-colors));
     transform: rotate(-12deg);
     pointer-events: none;
     z-index: 1;
@@ -30,7 +58,7 @@
     right: 0;
     bottom: 0;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
-    opacity: 0.3;
+    opacity: var(--noise-opacity);
     pointer-events: none;
     z-index: 1;
 }
@@ -52,7 +80,7 @@
     font-family: 'Inter var', sans-serif;
     font-size: 6rem;
     font-weight: 600;
-    color: #6c55ec;
+    color: var(--counter-color);
     margin: 0;
     line-height: 1;
 }
@@ -60,7 +88,7 @@
 .counterSubtitle {
     font-family: 'Inter var', sans-serif;
     font-size: 1.5rem;
-    color: #0f172a;
+    color: var(--heading-color);
     margin: 1rem 0 0;
     font-weight: 500;
 }
@@ -83,7 +111,7 @@
     font-family: 'Inter var', sans-serif;
     font-size: 2.5rem;
     font-weight: 600;
-    color: #0f172a;
+    color: var(--heading-color);
     margin-bottom: 1.5rem;
     letter-spacing: -0.02em;
 }
@@ -93,26 +121,26 @@
     font-size: 1.25rem;
     line-height: 1.6;
     margin-bottom: 1.5rem;
-    color: #475569;
+    color: var(--text-color);
 }
 
 .card {
     flex: 1;
     max-width: 400px;
-    background: rgba(15, 23, 42, 0.03);
+    background: var(--card-background);
     border-radius: 12px;
     padding: 2rem;
 }
 
 .card:hover {
-    background: rgba(15, 23, 42, 0.05);
+    background: var(--card-hover-background);
 }
 
 .cardTitle {
     font-family: 'Inter var', sans-serif;
     font-size: 1.5rem;
     font-weight: 600;
-    color: #0f172a;
+    color: var(--heading-color);
     margin-bottom: 1.5rem;
     letter-spacing: -0.02em;
 }
@@ -124,12 +152,12 @@
     display: flex;
     align-items: baseline;
     justify-content: center;
-    color: #0f172a;
+    color: var(--price-color);
 }
 
 .dollarSign {
     font-size: 2rem;
-    color: #475569;
+    color: var(--price-secondary);
 }
 
 .amount {
@@ -139,7 +167,7 @@
 
 .period {
     font-size: 1.25rem;
-    color: #475569;
+    color: var(--price-secondary);
 }
 
 .features {
@@ -151,14 +179,14 @@
 .features li {
     font-family: 'Inter var', sans-serif;
     margin: 1rem 0;
-    color: #475569;
+    color: var(--text-color);
     font-size: 1.125rem;
     line-height: 1.6;
 }
 
 .signupButton {
     font-family: 'Inter var', sans-serif;
-    background: #6c55ec;
+    background: var(--button-background);
     color: white;
     border: none;
     padding: 0.875rem 1.5rem;
@@ -170,7 +198,7 @@
 }
 
 .signupButton:hover {
-    background: #5544d4;
+    background: var(--button-hover-background);
 }
 
 @media (max-width: 1024px) {
@@ -214,4 +242,4 @@
     .features li {
         font-size: 1rem;
     }
-} 
+}
