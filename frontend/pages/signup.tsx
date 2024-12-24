@@ -6,6 +6,9 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import styles from '../styles/Signup.module.css';
 import { validatePassword } from '../utils/passwordValidation';
+import { createBackendUser } from '../services/userApi';
+import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
+import { auth } from '../config/firebase';
 
 const Signup = () => {
     const { isDarkMode } = useTheme();
@@ -48,14 +51,39 @@ const Signup = () => {
         }
 
         try {
-            await signup(formData.email, formData.password, formData.displayName);
-            setVerificationSent(true);
-        } catch (err: any) {
-            if (err.message.includes('Password must contain')) {
-                setError(err.message);
-            } else {
-                setError(err.message || 'Failed to create an account');
+            // 1. Create Firebase user
+            const { user } = await createUserWithEmailAndPassword(
+                auth,
+                formData.email,
+                formData.password
+            );
+
+            try {
+                // 2. Update Firebase user profile
+                if (formData.displayName) {
+                    await updateProfile(user, {
+                        displayName: formData.displayName
+                    });
+                }
+
+                // 3. Create backend user
+                await createBackendUser({
+                    firebaseUid: user.uid,
+                    email: user.email,
+                    displayName: user.displayName,
+                    emailVerified: user.emailVerified
+                });
+
+                // 4. Send verification email
+                await sendEmailVerification(user);
+                setVerificationSent(true);
+            } catch (backendError) {
+                // If backend creation fails, delete Firebase user
+                await user.delete();
+                throw new Error('Failed to complete signup. Please try again.');
             }
+        } catch (err: any) {
+            setError(err.message || 'Failed to create an account');
             console.error(err);
         }
 
