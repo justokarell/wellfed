@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { useRouter } from 'next/router';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useTheme } from '../context/ThemeContext';
-import { useAuth } from '../context/AuthContext';
 import styles from '../styles/Signup.module.css';
 import { validatePassword } from '../utils/passwordValidation';
 import { createBackendUser } from '../services/userApi';
@@ -12,8 +10,6 @@ import { auth } from '../config/firebase';
 
 const Signup = () => {
     const { isDarkMode } = useTheme();
-    const { signup } = useAuth();
-    const router = useRouter();
     const [formData, setFormData] = useState({
         displayName: '',
         email: '',

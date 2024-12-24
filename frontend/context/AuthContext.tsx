@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 import {
     Auth,
     User,
@@ -27,6 +28,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+    const router = useRouter();
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
     const [isEmailVerified, setIsEmailVerified] = useState(false);
@@ -49,24 +51,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const login = async (email: string, password: string) => {
-        return signInWithEmailAndPassword(auth, email, password)
-            .then(({ user }) => {
-                if (!user.emailVerified) {
-                    throw new Error('Please verify your email before logging in');
-                }
-                setCurrentUser(user);
-                setIsEmailVerified(user.emailVerified);
-            });
+        const { user } = await signInWithEmailAndPassword(auth, email, password);
+
+        if (!user.emailVerified) {
+            await signOut(auth); // Sign out immediately if email isn't verified
+            throw new Error('Please verify your email before logging in');
+        }
+
+        setCurrentUser(user);
+        setIsEmailVerified(user.emailVerified);
     };
 
-    const logout = () => {
-        return signOut(auth);
+    const logout = async () => {
+        await signOut(auth);
+        router.push('/');
     };
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
-            setCurrentUser(user);
-            setIsEmailVerified(user?.emailVerified ?? false);
+            if (user && user.emailVerified) {
+                setCurrentUser(user);
+                setIsEmailVerified(true);
+            } else {
+                setCurrentUser(null);
+                setIsEmailVerified(false);
+            }
             setLoading(false);
         });
 

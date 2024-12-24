@@ -3,10 +3,22 @@ import Link from 'next/link';
 import Image from 'next/image';
 import styles from '../styles/NavBar.module.css';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
+import { useRouter } from 'next/router';
 
 const NavBar: React.FC = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { isDarkMode, toggleTheme } = useTheme();
+  const { currentUser, logout } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error('Failed to log out:', error);
+    }
+  };
 
   return (
     <nav className={`${styles.navbar} ${!isDarkMode ? 'light-mode' : ''}`}>
@@ -20,28 +32,28 @@ const NavBar: React.FC = () => {
           <Link href="/find-donors" className={styles.link}>Find Donors</Link>
           <Link href="/free-food" className={styles.link}>Free Food</Link>
           <Link href="/about-us" className={styles.link}>About Us</Link>
-          <div 
+          <div
             className={styles.dropdownContainer}
             onMouseEnter={() => setIsDropdownOpen(true)}
             onMouseLeave={() => setIsDropdownOpen(false)}
           >
             <span className={styles.link}>
               How it Works
-              <svg 
+              <svg
                 className={`${styles.dropdownArrow} ${isDropdownOpen ? styles.dropdownArrowOpen : ''}`}
-                width="12" 
-                height="12" 
+                width="12"
+                height="12"
                 viewBox="0 0 12 12"
               >
-                <path 
-                  d="M2 4L6 8L10 4" 
-                  stroke="currentColor" 
-                  strokeWidth="1.5" 
+                <path
+                  d="M2 4L6 8L10 4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
                   fill="none"
                 />
               </svg>
             </span>
-            
+
             {isDropdownOpen && (
               <div className={styles.dropdownMenu}>
                 <Link href="/how-it-works" className={styles.dropdownItem}>How It Works</Link>
@@ -55,16 +67,29 @@ const NavBar: React.FC = () => {
         </div>
 
         <div className={styles.authButtons}>
-          <Link href="/login" className={styles.loginButton}>
-            Log in
-          </Link>
-          <Link href="/signup" className={styles.signupButton}>
-            Sign up
-          </Link>
+          {currentUser ? (
+            <>
+              <span className={styles.welcomeText}>
+                Welcome, {currentUser.displayName || currentUser.email}
+              </span>
+              <button onClick={handleLogout} className={styles.logoutButton}>
+                Log Out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className={styles.loginButton}>
+                Log in
+              </Link>
+              <Link href="/signup" className={styles.signupButton}>
+                Sign up
+              </Link>
+            </>
+          )}
           <div className={styles.separator}></div>
           <div className={styles.themeButtons}>
-            <button 
-              onClick={() => toggleTheme(false)} 
+            <button
+              onClick={() => toggleTheme(false)}
               className={`${styles.themeToggle} ${!isDarkMode ? styles.active : ''}`}
               title="Light Mode"
             >
@@ -76,8 +101,8 @@ const NavBar: React.FC = () => {
                 className={styles.themeIcon}
               />
             </button>
-            <button 
-              onClick={() => toggleTheme(true)} 
+            <button
+              onClick={() => toggleTheme(true)}
               className={`${styles.themeToggle} ${isDarkMode ? styles.active : ''}`}
               title="Dark Mode"
             >
