@@ -1,0 +1,194 @@
+/* Theme variables wrapper classes */
+.lightTheme {
+    --page-background: #ffffff;
+    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
+    --form-background: rgba(255, 255, 255, 0.9);
+    --input-background: #ffffff;
+    --input-border: #e2e8f0;
+    --input-focus-border: #3b82f6;
+    --heading-color: #0f172a;
+    --text-color: #475569;
+    --label-color: #0f172a;
+    --button-bg: #3b82f6;
+    --button-hover: #2563eb;
+    --error-bg: #fee2e2;
+    --error-text: #dc2626;
+    --form-shadow: rgba(0, 0, 0, 0.1);
+}
+
+.darkTheme {
+    --page-background: #0a0f1a;
+    --gradient-colors: rgba(14, 165, 233, 0.12), rgba(236, 72, 153, 0.12) 70%, rgba(14, 165, 233, 0.12);
+    --form-background: rgba(15, 23, 42, 0.9);
+    --input-background: #1e293b;
+    --input-border: rgba(255, 255, 255, 0.1);
+    --input-focus-border: #3b82f6;
+    --heading-color: #ffffff;
+    --text-color: #cbd5e1;
+    --label-color: #94a3b8;
+    --button-bg: #2563eb;
+    --button-hover: #1d4ed8;
+    --error-bg: #450a0a;
+    --error-text: #f87171;
+    --form-shadow: rgba(0, 0, 0, 0.3);
+}
+
+.container {
+    background: var(--page-background);
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.container::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center,
+            var(--gradient-colors));
+    transform: rotate(-12deg);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    z-index: 2;
+}
+
+.formContainer {
+    background-color: var(--form-background);
+    padding: 2.5rem;
+    border-radius: 1rem;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 4px 6px -1px var(--form-shadow), 0 2px 4px -1px var(--form-shadow);
+    backdrop-filter: blur(8px);
+}
+
+.title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--heading-color);
+    margin-bottom: 0.5rem;
+}
+
+.subtitle {
+    color: var(--text-color);
+    margin-bottom: 2rem;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.inputGroup label {
+    color: var(--label-color);
+    font-size: 0.875rem;
+}
+
+.input {
+    padding: 0.75rem 1rem;
+    background-color: var(--input-background);
+    border: 1px solid var(--input-border);
+    border-radius: 0.5rem;
+    color: var(--text-color);
+    font-size: 1rem;
+}
+
+.input:focus {
+    outline: none;
+    border-color: var(--input-focus-border);
+}
+
+.button {
+    padding: 0.75rem 1.5rem;
+    background-color: var(--button-bg);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+.button:hover:not(:disabled) {
+    background-color: var(--button-hover);
+}
+
+.button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.error {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.error p {
+    margin-bottom: 0.25rem;
+}
+
+.error p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .formContainer {
+        padding: 1.5rem;
+    }
+
+    .title {
+        font-size: 1.75rem;
+    }
+}
+
+.verificationMessage {
+    text-align: center;
+    color: var(--text-color);
+    padding: 2rem;
+    background-color: var(--form-background);
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+}
+
+.verificationMessage p {
+    margin-bottom: 1rem;
+}
+
+.verificationMessage p:last-child {
+    margin-bottom: 0;
+}
+
+.note {
+    font-size: 0.875rem;
+    color: var(--label-color);
+    font-style: italic;
+}
+
+.verificationMessage strong {
+    color: var(--heading-color);
+}
