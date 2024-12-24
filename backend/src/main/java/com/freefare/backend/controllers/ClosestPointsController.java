@@ -17,7 +17,7 @@ public class ClosestPointsController {
     @Autowired
     private ClosestPointsService closestPointsService;
 
-    @GetMapping
+    @GetMapping("/dummy")
     public List<Map<String, Object>> getClosestPoints() {
         // Dummy coordinates for testing
         double latitude = 40.7367;
