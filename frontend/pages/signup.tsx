@@ -28,53 +28,64 @@ const Signup = () => {
         }));
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
-
+    const validateForm = () => {
         if (formData.password !== formData.confirmPassword) {
             setError('Passwords do not match');
-            setLoading(false);
-            return;
+            return false;
         }
 
         const passwordValidation = validatePassword(formData.password);
         if (!passwordValidation.isValid) {
             setError(passwordValidation.errors.join('\n'));
+            return false;
+        }
+
+        return true;
+    };
+
+    const createFirebaseUser = async () => {
+        const { user } = await createUserWithEmailAndPassword(
+            auth,
+            formData.email,
+            formData.password
+        );
+
+        if (formData.displayName) {
+            await updateProfile(user, {
+                displayName: formData.displayName
+            });
+        }
+
+        return user;
+    };
+
+    const handleBackendUserCreation = async (user: any) => {
+        await createBackendUser({
+            firebaseUid: user.uid,
+            email: user.email,
+            displayName: user.displayName,
+            emailVerified: user.emailVerified
+        });
+
+        await sendEmailVerification(user);
+        setVerificationSent(true);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+        setLoading(true);
+
+        if (!validateForm()) {
             setLoading(false);
             return;
         }
 
         try {
-            // 1. Create Firebase user
-            const { user } = await createUserWithEmailAndPassword(
-                auth,
-                formData.email,
-                formData.password
-            );
-
+            const user = await createFirebaseUser();
             try {
-                // 2. Update Firebase user profile
-                if (formData.displayName) {
-                    await updateProfile(user, {
-                        displayName: formData.displayName
-                    });
-                }
-
-                // 3. Create backend user
-                await createBackendUser({
-                    firebaseUid: user.uid,
-                    email: user.email,
-                    displayName: user.displayName,
-                    emailVerified: user.emailVerified
-                });
-
-                // 4. Send verification email
-                await sendEmailVerification(user);
-                setVerificationSent(true);
+                await handleBackendUserCreation(user);
             } catch (backendError) {
-                // If backend creation fails, delete Firebase user
                 await user.delete();
                 throw new Error('Failed to complete signup. Please try again.');
             }
@@ -87,6 +98,12 @@ const Signup = () => {
     };
 
     if (verificationSent) {
+        return renderVerificationMessage();
+    }
+
+    return renderSignupForm();
+
+    function renderVerificationMessage() {
         return (
             <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
                 <NavBar />
@@ -105,89 +122,98 @@ const Signup = () => {
         );
     }
 
-    return (
-        <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
-            <NavBar />
-            <main className={styles.main}>
-                <div className={styles.formContainer}>
-                    <h1 className={styles.title}>Create Account</h1>
-                    <p className={styles.subtitle}>Join FreeFare to help reduce food waste</p>
+    function renderSignupForm() {
+        return (
+            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+                <NavBar />
+                <main className={styles.main}>
+                    <div className={styles.formContainer}>
+                        <h1 className={styles.title}>Create Account</h1>
+                        <p className={styles.subtitle}>Join FreeFare to help reduce food waste</p>
 
-                    {error && (
-                        <div className={styles.error}>
-                            {error.split('\n').map((err, index) => (
-                                <p key={index}>{err}</p>
-                            ))}
-                        </div>
-                    )}
+                        {error && (
+                            <div className={styles.error}>
+                                {error.split('\n').map((err, index) => (
+                                    <p key={index}>{err}</p>
+                                ))}
+                            </div>
+                        )}
 
-                    <form onSubmit={handleSubmit} className={styles.form}>
-                        <div className={styles.inputGroup}>
-                            <label htmlFor="displayName">Display Name</label>
-                            <input
-                                type="text"
-                                id="displayName"
-                                name="displayName"
-                                value={formData.displayName}
-                                onChange={handleChange}
-                                required
-                                className={styles.input}
-                                placeholder="How should we call you?"
-                            />
-                        </div>
+                        <form onSubmit={handleSubmit} className={styles.form}>
+                            {renderFormFields()}
+                            <button
+                                type="submit"
+                                className={styles.button}
+                                disabled={loading}
+                            >
+                                {loading ? 'Creating Account...' : 'Sign Up'}
+                            </button>
+                        </form>
+                    </div>
+                </main>
+                <Footer />
+            </div>
+        );
+    }
 
-                        <div className={styles.inputGroup}>
-                            <label htmlFor="email">Email</label>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                required
-                                className={styles.input}
-                            />
-                        </div>
-
-                        <div className={styles.inputGroup}>
-                            <label htmlFor="password">Password</label>
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                required
-                                className={styles.input}
-                            />
-                        </div>
-
-                        <div className={styles.inputGroup}>
-                            <label htmlFor="confirmPassword">Confirm Password</label>
-                            <input
-                                type="password"
-                                id="confirmPassword"
-                                name="confirmPassword"
-                                value={formData.confirmPassword}
-                                onChange={handleChange}
-                                required
-                                className={styles.input}
-                            />
-                        </div>
-
-                        <button
-                            type="submit"
-                            className={styles.button}
-                            disabled={loading}
-                        >
-                            {loading ? 'Creating Account...' : 'Sign Up'}
-                        </button>
-                    </form>
+    function renderFormFields() {
+        return (
+            <>
+                <div className={styles.inputGroup}>
+                    <label htmlFor="displayName">Display Name</label>
+                    <input
+                        type="text"
+                        id="displayName"
+                        name="displayName"
+                        value={formData.displayName}
+                        onChange={handleChange}
+                        required
+                        className={styles.input}
+                        placeholder="How should we call you?"
+                    />
                 </div>
-            </main>
-            <Footer />
-        </div>
-    );
+
+                <div className={styles.inputGroup}>
+                    <label htmlFor="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                        className={styles.input}
+                    />
+                </div>
+
+                <div className={styles.inputGroup}>
+                    <label htmlFor="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        value={formData.password}
+                        onChange={handleChange}
+                        required
+                        className={styles.input}
+                    />
+                </div>
+
+                <div className={styles.inputGroup}>
+                    <label htmlFor="confirmPassword">Confirm Password</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        value={formData.confirmPassword}
+                        onChange={handleChange}
+                        required
+                        className={styles.input}
+                    />
+                </div>
+            </>
+        );
+    }
 };
 
 export default Signup; 
