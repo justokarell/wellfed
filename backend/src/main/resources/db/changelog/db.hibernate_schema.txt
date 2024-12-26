@@ -1,0 +1,356 @@
+####################################################
+##   _     _             _ _                      ##
+##  | |   (_)           (_) |                     ##
+##  | |    _  __ _ _   _ _| |__   __ _ ___  ___   ##
+##  | |   | |/ _` | | | | | '_ \ / _` / __|/ _ \  ##
+##  | |___| | (_| | |_| | | |_) | (_| \__ \  __/  ##
+##  \_____/_|\__, |\__,_|_|_.__/ \__,_|___/\___|  ##
+##              | |                               ##
+##              |_|                               ##
+##                                                ## 
+##  Get documentation at docs.liquibase.com       ##
+##  Get certified courses at learn.liquibase.com  ## 
+##                                                ##
+####################################################
+Starting Liquibase at 19:12:17 using Java 21.0.5 (version 4.29.0 #3278 built at 2024-07-24 22:00+0000)
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+19:12:17.881 [main] INFO org.hibernate.jpa.internal.util.LogHelper -- HHH000204: Processing PersistenceUnitInfo [name: default]
+19:12:17.976 [main] INFO org.hibernate.Version -- HHH000412: Hibernate ORM core version 6.6.2.Final
+19:12:18.039 [main] INFO org.hibernate.cache.internal.RegionFactoryInitiator -- HHH000026: Second-level cache disabled
+19:12:18.237 [main] INFO org.hibernate.envers.boot.internal.EnversServiceImpl -- Envers integration enabled? : true
+19:12:18.528 [main] INFO org.springframework.orm.jpa.persistenceunit.SpringPersistenceUnitInfo -- No LoadTimeWeaver setup: ignoring JPA class transformer
+19:12:18.545 [main] WARN org.hibernate.orm.deprecation -- HHH90000021: Encountered deprecated setting [hibernate.temp.use_jdbc_metadata_defaults], use [hibernate.boot.allow_jdbc_metadata_access] instead
+19:12:18.574 [main] WARN org.hibernate.orm.deprecation -- HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+19:12:18.589 [main] INFO org.hibernate.orm.connections.pooling -- HHH10001005: Database info:
+	Database JDBC URL [undefined/unknown]
+	Database driver: undefined/unknown
+	Database version: 12.0
+	Autocommit mode: undefined/unknown
+	Isolation level: <unknown>
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+19:12:19.102 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 8.0.1.Final
+19:12:19.493 [main] WARN org.hibernate.engine.jdbc.connections.internal.ConnectionProviderInitiator -- HHH000181: No appropriate connection provider encountered, assuming application will be supplying connections
+19:12:19.907 [main] INFO org.hibernate.engine.transaction.jta.platform.internal.JtaPlatformInitiator -- HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Database snapshot for hibernate:spring:com.freefare.backend.entities?dialect=org.hibernate.dialect.PostgreSQLDialect&hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+-----------------------------------------------------------------
+Database type: Hibernate
+Database version: 6.6.2.Final
+Database user: null
+Included types:
+    liquibase.structure.core.Column
+    liquibase.structure.core.ForeignKey
+    liquibase.structure.core.Index
+    liquibase.structure.core.PrimaryKey
+    liquibase.structure.core.Schema
+    liquibase.structure.core.Sequence
+    liquibase.structure.core.Table
+    liquibase.structure.core.UniqueConstraint
+    liquibase.structure.core.View
+
+Catalog & Schema: HIBERNATE / HIBERNATE
+    liquibase.structure.core.Index:
+        IX_exempt_organizationsPK
+            columns: 
+                id
+            table: exempt_organizations
+            unique: true
+        exempt_organizations_pDlY_IX
+            columns: 
+                ext_id
+            table: exempt_organizations
+            unique: true
+        IX_usersPK
+            columns: 
+                id
+            table: users
+            unique: true
+        users_LKmI_IX
+            columns: 
+                firebase_uid
+            table: users
+            unique: true
+        users_neNQ_IX
+            columns: 
+                ext_id
+            table: users
+            unique: true
+        
+    liquibase.structure.core.PrimaryKey:
+        exempt_organizationsPK
+            backingIndex: IX_exempt_organizationsPK
+            columns: 
+                id
+            table: exempt_organizations
+        usersPK
+            backingIndex: IX_usersPK
+            columns: 
+                id
+            table: users
+        
+    liquibase.structure.core.Table:
+        exempt_organizations
+            columns: 
+                acct_pd
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                activity
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                affiliation
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                asset_amt
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                asset_cd
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                census_bureau_formatted_address
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                city
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                classification
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                created_at
+                    certainDataType: false
+                    nullable: false
+                    type: timestamp(6)
+                deductibility
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                ein
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                ext_id
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                filing_req_cd
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                foundation
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                group_exemption_number
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                ico
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                id
+                    autoIncrementInformation: GENERATED null AUTO INCREMENT START WITH 1 INCREMENT BY 1
+                    certainDataType: false
+                    defaultValue: nextval('exempt_organizations_id_seq'::regclass)
+                    nullable: false
+                    type: bigint
+                income_amt
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                income_cd
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                latitude
+                    certainDataType: false
+                    nullable: true
+                    type: numeric(38, 2)
+                longitude
+                    certainDataType: false
+                    nullable: true
+                    type: numeric(38, 2)
+                name
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                ntee_cd
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                organization
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                pf_filing_req_cd
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                revenue_amt
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                ruling
+                    certainDataType: false
+                    nullable: true
+                    type: date
+                sort_name
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                state
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                status
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                street
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                subsection
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                tax_period
+                    certainDataType: false
+                    nullable: true
+                    type: varchar(255)
+                updated_at
+                    certainDataType: false
+                    nullable: false
+                    type: timestamp(6)
+                zip
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+            indexes: 
+                IX_exempt_organizationsPK
+                    columns: 
+                        id
+                    unique: true
+            primaryKey: exempt_organizationsPK
+                backingIndex: IX_exempt_organizationsPK
+                columns: 
+                    id
+            uniqueConstraints: 
+                UC_EXEMPT_ORGANIZATIONSEXT_ID_COL
+                    backingIndex: exempt_organizations_pDlY_IX
+                    clustered: false
+                    columns: 
+                        ext_id
+                    deferrable: false
+                    disabled: false
+                    initiallyDeferred: false
+                    validate: true
+        users
+            columns: 
+                created_at
+                    certainDataType: false
+                    nullable: false
+                    type: timestamp(6)
+                display_name
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                email
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                email_verified
+                    certainDataType: false
+                    nullable: false
+                    type: boolean
+                ext_id
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                firebase_uid
+                    certainDataType: false
+                    nullable: false
+                    type: varchar(255)
+                id
+                    autoIncrementInformation: GENERATED null AUTO INCREMENT START WITH 1 INCREMENT BY 1
+                    certainDataType: false
+                    defaultValue: nextval('users_id_seq'::regclass)
+                    nullable: false
+                    type: bigint
+                temp
+                    certainDataType: false
+                    nullable: false
+                    type: boolean
+                updated_at
+                    certainDataType: false
+                    nullable: false
+                    type: timestamp(6)
+            indexes: 
+                IX_usersPK
+                    columns: 
+                        id
+                    unique: true
+            primaryKey: usersPK
+                backingIndex: IX_usersPK
+                columns: 
+                    id
+            uniqueConstraints: 
+                UC_USERSEXT_ID_COL
+                    backingIndex: users_neNQ_IX
+                    clustered: false
+                    columns: 
+                        ext_id
+                    deferrable: false
+                    disabled: false
+                    initiallyDeferred: false
+                    validate: true
+                UC_USERSFIREBASE_UID_COL
+                    backingIndex: users_LKmI_IX
+                    clustered: false
+                    columns: 
+                        firebase_uid
+                    deferrable: false
+                    disabled: false
+                    initiallyDeferred: false
+                    validate: true
+        
+    liquibase.structure.core.UniqueConstraint:
+        UC_EXEMPT_ORGANIZATIONSEXT_ID_COL
+            backingIndex: exempt_organizations_pDlY_IX
+            clustered: false
+            columns: 
+                ext_id
+            deferrable: false
+            disabled: false
+            initiallyDeferred: false
+            table: exempt_organizations
+            validate: true
+        UC_USERSEXT_ID_COL
+            backingIndex: users_neNQ_IX
+            clustered: false
+            columns: 
+                ext_id
+            deferrable: false
+            disabled: false
+            initiallyDeferred: false
+            table: users
+            validate: true
+        UC_USERSFIREBASE_UID_COL
+            backingIndex: users_LKmI_IX
+            clustered: false
+            columns: 
+                firebase_uid
+            deferrable: false
+            disabled: false
+            initiallyDeferred: false
+            table: users
+            validate: true
+        
+    Liquibase command 'snapshot' was executed successfully.
