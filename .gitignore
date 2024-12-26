@@ -53,9 +53,10 @@ yarn-error.log*
 # TypeScript
 tsconfig.tsbuildinfo
 
-# Environment variables
+# Environment variables and private keys
 *.env
 frontend/.env.local
+frontend/firebase_private_key.json
 
 # Miscellaneous
 .shelf/
