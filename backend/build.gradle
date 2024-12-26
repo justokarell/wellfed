@@ -15,7 +15,7 @@ dependencies {
 	// Liquibase for database migrations
 	implementation 'org.liquibase:liquibase-core:4.29.0'
 
-	// Hibernate
+	// Hibernate with Liquibase Hibernate6 support
 	implementation 'org.liquibase.ext:liquibase-hibernate6:4.29.0'
 
 	// CSV parsing
@@ -73,11 +73,6 @@ task generateChangelog(type: JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     main = 'liquibase.integration.commandline.Main'
 
-    args = [
-        '--changeLogFile=src/main/resources/db/changelog/db.changelog-master-temp.xml',
-        'generateChangeLog'
-    ]
-
     systemProperties = System.getProperties()
     args = [
         '--changeLogFile=src/main/resources/db/changelog/db.changelog-master.xml',
@@ -87,6 +82,55 @@ task generateChangelog(type: JavaExec) {
         '--driver=org.postgresql.Driver',
         'generateChangeLog'
     ]
+}
+
+task showCurrentSchema(type: JavaExec) {
+	group = 'liquibase'
+	description = 'Shows the current database schema state'
+
+	classpath = sourceSets.main.runtimeClasspath
+	main = 'liquibase.integration.commandline.Main'
+
+	args = [
+			'--url=jdbc:postgresql://localhost:5432/postgres',
+			'--username=postgres',
+			'--password=postgres',
+			'--driver=org.postgresql.Driver',
+			'--schemas=public',
+			'snapshot'
+	]
+
+	doFirst {
+		println "Generating current database schema snapshot..."
+	}
+
+	// Redirect raw output to a temporary file
+	standardOutput = new FileOutputStream('src/main/resources/db/changelog/db.current_schema.txt')
+	errorOutput = System.err
+	ignoreExitValue = true
+}
+
+
+task showHibernateSchema(type: JavaExec) {
+    group = 'liquibase'
+    description = 'Shows the Hibernate schema state'
+
+    classpath = sourceSets.main.runtimeClasspath
+    main = 'liquibase.integration.commandline.Main'
+
+    args = [
+        '--url=hibernate:spring:com.freefare.backend.entities?' +
+            'dialect=org.hibernate.dialect.PostgreSQLDialect&' +
+            'hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy',
+        '--driver=liquibase.ext.hibernate.database.connection.HibernateDriver',
+        '--schemas=public',
+        'snapshot'
+    ]
+
+	// Redirect raw output to a temporary file
+	standardOutput = new FileOutputStream('src/main/resources/db/changelog/db.hibernate_schema.txt')
+	errorOutput = System.err
+	ignoreExitValue = true
 }
 
 group = 'com.freefare'
