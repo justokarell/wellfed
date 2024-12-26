@@ -8,7 +8,9 @@
   },
   "dependencies": {
     "firebase": "^10.14.1",
+    "firebase-admin": "^13.0.2",
     "firebaseui": "^6.1.0",
+    "jose": "^5.9.6",
     "mapbox-gl": "^3.9.0",
     "next": "^15.0.3",
     "react": "^18.0.0",

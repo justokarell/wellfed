@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 import styles from '../styles/Signup.module.css';
 
 // Dynamically import only the auth logic
@@ -12,10 +14,24 @@ const LoginHandler = dynamic(() => import('../components/LoginHandler'), {
 
 const Login = () => {
     const { isDarkMode } = useTheme();
+    const { currentUser, loading: authLoading } = useAuth();
+    const router = useRouter();
     const [formData, setFormData] = useState({
         email: '',
         password: ''
     });
+
+    useEffect(() => {
+        if (!authLoading && currentUser) {
+            router.replace('/');
+        }
+    }, [currentUser, router, authLoading]);
+
+    if (authLoading || currentUser) {
+        return (
+            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`} />
+        );
+    }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
