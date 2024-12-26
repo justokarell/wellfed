@@ -45,9 +45,9 @@ const Login = () => {
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
             <NavBar />
             <main className={styles.main}>
-                <div className={styles.formContainer}>
-                    <h1 className={styles.title}>Log In</h1>
-                    <p className={styles.subtitle}>Welcome back to FreeFare</p>
+                <div className={styles.loginFormContainer}>
+                    <h1 className={styles.title}>Welcome Back</h1>
+                    <p className={styles.subtitle}>Sign in to continue</p>
 
                     <LoginHandler formData={formData}>
                         {(error, loading, handleSubmit) => (
@@ -58,7 +58,7 @@ const Login = () => {
                                     </div>
                                 )}
 
-                                <form onSubmit={handleSubmit} className={styles.form}>
+                                <form onSubmit={handleSubmit} className={styles.loginForm}>
                                     <div className={styles.inputGroup}>
                                         <label htmlFor="email">Email</label>
                                         <input

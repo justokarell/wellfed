@@ -20,7 +20,11 @@ const Signup = () => {
         displayName: '',
         email: '',
         password: '',
-        confirmPassword: ''
+        confirmPassword: '',
+        street: '',
+        city: '',
+        state: '',
+        zip: ''
     });
 
     useEffect(() => {
@@ -74,63 +78,126 @@ const Signup = () => {
                                     )}
 
                                     <form onSubmit={handleSubmit} className={styles.form}>
-                                        <div className={styles.inputGroup}>
-                                            <label htmlFor="displayName">Display Name</label>
-                                            <input
-                                                type="text"
-                                                id="displayName"
-                                                name="displayName"
-                                                value={formData.displayName}
-                                                onChange={handleChange}
-                                                required
-                                                className={styles.input}
-                                                placeholder="How should we call you?"
-                                            />
+                                        <div className={styles.formSection}>
+                                            <h2>Personal Information</h2>
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="displayName">Display Name</label>
+                                                <input
+                                                    type="text"
+                                                    id="displayName"
+                                                    name="displayName"
+                                                    value={formData.displayName}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className={styles.input}
+                                                    placeholder="How should we call you?"
+                                                />
+                                            </div>
+
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="email">Email</label>
+                                                <input
+                                                    type="email"
+                                                    id="email"
+                                                    name="email"
+                                                    value={formData.email}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className={styles.input}
+                                                />
+                                            </div>
+
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="password">Password</label>
+                                                <input
+                                                    type="password"
+                                                    id="password"
+                                                    name="password"
+                                                    value={formData.password}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className={styles.input}
+                                                />
+                                            </div>
+
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="confirmPassword">Confirm Password</label>
+                                                <input
+                                                    type="password"
+                                                    id="confirmPassword"
+                                                    name="confirmPassword"
+                                                    value={formData.confirmPassword}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className={styles.input}
+                                                />
+                                            </div>
                                         </div>
 
-                                        <div className={styles.inputGroup}>
-                                            <label htmlFor="email">Email</label>
-                                            <input
-                                                type="email"
-                                                id="email"
-                                                name="email"
-                                                value={formData.email}
-                                                onChange={handleChange}
-                                                required
-                                                className={styles.input}
-                                            />
-                                        </div>
+                                        <div className={styles.formSection}>
+                                            <h2>Address Information</h2>
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="street">Street Address</label>
+                                                <input
+                                                    type="text"
+                                                    id="street"
+                                                    name="street"
+                                                    value={formData.street}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className={styles.input}
+                                                    placeholder="1234 Main St"
+                                                />
+                                            </div>
 
-                                        <div className={styles.inputGroup}>
-                                            <label htmlFor="password">Password</label>
-                                            <input
-                                                type="password"
-                                                id="password"
-                                                name="password"
-                                                value={formData.password}
-                                                onChange={handleChange}
-                                                required
-                                                className={styles.input}
-                                            />
-                                        </div>
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="city">City</label>
+                                                <input
+                                                    type="text"
+                                                    id="city"
+                                                    name="city"
+                                                    value={formData.city}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className={styles.input}
+                                                />
+                                            </div>
 
-                                        <div className={styles.inputGroup}>
-                                            <label htmlFor="confirmPassword">Confirm Password</label>
-                                            <input
-                                                type="password"
-                                                id="confirmPassword"
-                                                name="confirmPassword"
-                                                value={formData.confirmPassword}
-                                                onChange={handleChange}
-                                                required
-                                                className={styles.input}
-                                            />
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="state">State</label>
+                                                <input
+                                                    type="text"
+                                                    id="state"
+                                                    name="state"
+                                                    value={formData.state}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className={styles.input}
+                                                    placeholder="e.g. CA"
+                                                />
+                                            </div>
+
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="zip">ZIP Code</label>
+                                                <input
+                                                    type="text"
+                                                    id="zip"
+                                                    name="zip"
+                                                    value={formData.zip}
+                                                    onChange={handleChange}
+                                                    required
+                                                    className={styles.input}
+                                                    pattern="[0-9]{5}"
+                                                    title="Five digit zip code"
+                                                />
+                                            </div>
                                         </div>
 
                                         <button
                                             type="submit"
                                             className={styles.button}
                                             disabled={loading}
+                                            style={{ width: '100%' }}
                                         >
                                             {loading ? 'Creating Account...' : 'Sign Up'}
                                         </button>

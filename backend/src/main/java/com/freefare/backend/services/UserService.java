@@ -4,6 +4,7 @@ import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.apache.commons.lang3.StringUtils;
 
 @Service
 public class UserService {
@@ -11,16 +12,47 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
-    public UserEntity createUser(String firebaseUid, String email, String displayName, boolean emailVerified) {
+    @Autowired
+    private AddressValidationService addressValidationService;
+
+    private String capitalize(String str) {
+        if (StringUtils.isBlank(str)) {
+            throw new RuntimeException("Address fields cannot be blank");
+        }
+        return str.toUpperCase();
+    }
+
+    public UserEntity createUser(String firebaseUid, String email, String displayName, 
+                               boolean emailVerified, String street, String city, 
+                               String state, String zip) {
         if (userRepository.existsByFirebaseUid(firebaseUid)) {
             throw new RuntimeException("User already exists");
         }
+
+        // Capitalize address components
+        String capitalizedStreet = capitalize(street);
+        String capitalizedCity = capitalize(city);
+        String capitalizedState = capitalize(state);
+
+        AddressValidationService.GeocodingResult geocodingResult = 
+            addressValidationService.validateAndGeocode(
+                capitalizedStreet, 
+                capitalizedCity, 
+                capitalizedState, 
+                zip
+            );
 
         UserEntity user = new UserEntity();
         user.setFirebaseUid(firebaseUid);
         user.setEmail(email);
         user.setDisplayName(displayName);
         user.setEmailVerified(emailVerified);
+        user.setStreet(capitalizedStreet);
+        user.setCity(capitalizedCity);
+        user.setState(capitalizedState);
+        user.setZip(zip);
+        user.setLatitude(geocodingResult.latitude());
+        user.setLongitude(geocodingResult.longitude());
 
         return userRepository.save(user);
     }

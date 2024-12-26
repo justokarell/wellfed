@@ -10,6 +10,10 @@ interface SignupHandlerProps {
         email: string;
         password: string;
         confirmPassword: string;
+        street: string;
+        city: string;
+        state: string;
+        zip: string;
     };
     children: (
         error: string,
@@ -60,7 +64,11 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
             firebaseUid: user.uid,
             email: user.email,
             displayName: user.displayName,
-            emailVerified: user.emailVerified
+            emailVerified: user.emailVerified,
+            street: formData.street,
+            city: formData.city,
+            state: formData.state,
+            zip: formData.zip
         });
 
         await sendEmailVerification(user);
@@ -81,9 +89,9 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
             const user = await createFirebaseUser();
             try {
                 await handleBackendUserCreation(user);
-            } catch (backendError) {
+            } catch (backendError: any) {
                 await user.delete();
-                throw new Error('Failed to complete signup. Please try again.');
+                throw new Error(backendError.response?.data?.message || 'Failed to complete signup. Please try again.');
             }
         } catch (err: any) {
             setError(err.message || 'Failed to create an account');

@@ -8,4 +8,8 @@ public class UserCreationRequestDTO {
     private String email;
     private String displayName;
     private boolean emailVerified;
+    private String street;
+    private String city;
+    private String state;
+    private String zip;
 } 

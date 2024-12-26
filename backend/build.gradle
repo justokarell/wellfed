@@ -8,6 +8,9 @@ dependencies {
 	// Web application and REST endpoints
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 
+	//Web Client
+	implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
 	// JPA for database integration with PostgreSQL
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	runtimeOnly 'org.postgresql:postgresql:42.7.4'
@@ -84,54 +87,54 @@ task generateChangelog(type: JavaExec) {
     ]
 }
 
-task showCurrentSchema(type: JavaExec) {
-	group = 'liquibase'
-	description = 'Shows the current database schema state'
+//task showCurrentSchema(type: JavaExec) {
+//	group = 'liquibase'
+//	description = 'Shows the current database schema state'
+//
+//	classpath = sourceSets.main.runtimeClasspath
+//	main = 'liquibase.integration.commandline.Main'
+//
+//	args = [
+//			'--url=jdbc:postgresql://localhost:5432/postgres',
+//			'--username=postgres',
+//			'--password=postgres',
+//			'--driver=org.postgresql.Driver',
+//			'--schemas=public',
+//			'snapshot'
+//	]
+//
+//	doFirst {
+//		println "Generating current database schema snapshot..."
+//	}
+//
+//	// Redirect raw output to a temporary file
+//	standardOutput = new FileOutputStream('src/main/resources/db/changelog/db.current_schema.txt')
+//	errorOutput = System.err
+//	ignoreExitValue = true
+//}
 
-	classpath = sourceSets.main.runtimeClasspath
-	main = 'liquibase.integration.commandline.Main'
 
-	args = [
-			'--url=jdbc:postgresql://localhost:5432/postgres',
-			'--username=postgres',
-			'--password=postgres',
-			'--driver=org.postgresql.Driver',
-			'--schemas=public',
-			'snapshot'
-	]
-
-	doFirst {
-		println "Generating current database schema snapshot..."
-	}
-
-	// Redirect raw output to a temporary file
-	standardOutput = new FileOutputStream('src/main/resources/db/changelog/db.current_schema.txt')
-	errorOutput = System.err
-	ignoreExitValue = true
-}
-
-
-task showHibernateSchema(type: JavaExec) {
-    group = 'liquibase'
-    description = 'Shows the Hibernate schema state'
-
-    classpath = sourceSets.main.runtimeClasspath
-    main = 'liquibase.integration.commandline.Main'
-
-    args = [
-        '--url=hibernate:spring:com.freefare.backend.entities?' +
-            'dialect=org.hibernate.dialect.PostgreSQLDialect&' +
-            'hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy',
-        '--driver=liquibase.ext.hibernate.database.connection.HibernateDriver',
-        '--schemas=public',
-        'snapshot'
-    ]
-
-	// Redirect raw output to a temporary file
-	standardOutput = new FileOutputStream('src/main/resources/db/changelog/db.hibernate_schema.txt')
-	errorOutput = System.err
-	ignoreExitValue = true
-}
+//task showHibernateSchema(type: JavaExec) {
+//    group = 'liquibase'
+//    description = 'Shows the Hibernate schema state'
+//
+//    classpath = sourceSets.main.runtimeClasspath
+//    main = 'liquibase.integration.commandline.Main'
+//
+//    args = [
+//        '--url=hibernate:spring:com.freefare.backend.entities?' +
+//            'dialect=org.hibernate.dialect.PostgreSQLDialect&' +
+//            'hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy',
+//        '--driver=liquibase.ext.hibernate.database.connection.HibernateDriver',
+//        '--schemas=public',
+//        'snapshot'
+//    ]
+//
+//	// Redirect raw output to a temporary file
+//	standardOutput = new FileOutputStream('src/main/resources/db/changelog/db.hibernate_schema.txt')
+//	errorOutput = System.err
+//	ignoreExitValue = true
+//}
 
 group = 'com.freefare'
 version = '0.0.1-SNAPSHOT'

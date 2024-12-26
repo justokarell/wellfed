@@ -25,7 +25,11 @@ public class UserController {
             request.getFirebaseUid(),
             request.getEmail(),
             request.getDisplayName(),
-            request.isEmailVerified()
+            request.isEmailVerified(),
+            request.getStreet(),
+            request.getCity(),
+            request.getState(),
+            request.getZip()
         );
         return ResponseEntity.ok(user);
     }

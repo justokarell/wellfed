@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="1735067208-add-address-fields" author="maxmattappillil">
+        <addColumn tableName="users">
+            <column name="street" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="city" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="state" type="VARCHAR(2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="zip" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="latitude" type="DECIMAL(8,6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="longitude" type="DECIMAL(9,6)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog> 

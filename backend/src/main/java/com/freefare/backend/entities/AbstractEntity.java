@@ -29,6 +29,9 @@ public abstract class AbstractEntity {
     @Temporal(TemporalType.TIMESTAMP)
     private Date updatedAt = new Date();
 
+    @Column(name = "is_deleted", nullable = false)
+    private boolean isDeleted = false;
+
     @PreUpdate
     protected void onUpdate() {
         updatedAt = new Date();

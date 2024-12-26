@@ -64,6 +64,8 @@
     padding: 2rem;
     position: relative;
     z-index: 2;
+    min-height: calc(100vh - 64px - 64px);
+    margin-top: 64px;
 }
 
 .formContainer {
@@ -71,9 +73,10 @@
     padding: 2.5rem;
     border-radius: 1rem;
     width: 100%;
-    max-width: 450px;
+    max-width: 900px;
     box-shadow: 0 4px 6px -1px var(--form-shadow), 0 2px 4px -1px var(--form-shadow);
     backdrop-filter: blur(8px);
+    margin: 2rem 0;
 }
 
 .title {
@@ -90,14 +93,31 @@
 
 .form {
     display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+    flex-direction: row;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.formSection {
+    flex: 1;
+    min-width: 300px;
+}
+
+.formSection h2 {
+    font-size: 1.25rem;
+    color: var(--heading-color);
+    margin-bottom: 1.5rem;
 }
 
 .inputGroup {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.inputGroup:last-child {
+    margin-bottom: 0;
 }
 
 .inputGroup label {
@@ -157,12 +177,28 @@
 }
 
 @media (max-width: 768px) {
+    .main {
+        padding: 1rem;
+        min-height: calc(100vh - 56px - 56px);
+        margin-top: 56px;
+    }
+
     .formContainer {
         padding: 1.5rem;
+        margin: 1rem 0;
     }
 
     .title {
         font-size: 1.75rem;
+    }
+
+    .form {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .formSection {
+        min-width: 100%;
     }
 }
 
@@ -191,4 +227,32 @@
 
 .verificationMessage strong {
     color: var(--heading-color);
+}
+
+/* Login form specific styles */
+.loginFormContainer {
+    background-color: var(--form-background);
+    padding: 2.5rem;
+    border-radius: 1rem;
+    width: 100%;
+    max-width: 450px;
+    /* Narrower width for login */
+    box-shadow: 0 4px 6px -1px var(--form-shadow), 0 2px 4px -1px var(--form-shadow);
+    backdrop-filter: blur(8px);
+    margin: 2rem 0;
+}
+
+.loginForm {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    /* ... existing mobile styles ... */
+
+    .loginFormContainer {
+        padding: 1.5rem;
+        margin: 1rem 0;
+    }
 }
