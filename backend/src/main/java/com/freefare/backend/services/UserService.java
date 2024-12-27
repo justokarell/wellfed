@@ -2,6 +2,8 @@ package com.freefare.backend.services;
 
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.repositories.UserRepository;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.apache.commons.lang3.StringUtils;
@@ -43,6 +45,9 @@ public class UserService {
                 zip
             );
 
+        GeometryFactory geometryFactory = new GeometryFactory();
+        Point coordinates = geometryFactory.createPoint(new Coordinate(geocodingResult.longitude(), geocodingResult.latitude()));
+
         UserEntity user = new UserEntity();
         user.setFirebaseUid(firebaseUid);
         user.setEmail(email);
@@ -52,8 +57,7 @@ public class UserService {
         user.setCity(geocodingResult.city());
         user.setState(geocodingResult.state());
         user.setZip(geocodingResult.zip());
-        user.setLatitude(geocodingResult.latitude());
-        user.setLongitude(geocodingResult.longitude());
+        user.setCoordinates(coordinates);
 
         return userRepository.save(user);
     }
