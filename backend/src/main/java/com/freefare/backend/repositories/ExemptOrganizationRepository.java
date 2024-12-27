@@ -10,6 +10,6 @@ import java.util.List;
 @Repository
 public interface ExemptOrganizationRepository extends JpaRepository<ExemptOrganizationEntity, Long> {
 
-    @Query("SELECT e FROM ExemptOrganizationEntity e WHERE e.latitude IS NOT NULL AND e.longitude IS NOT NULL AND e.deductibility = '1'")
+    @Query("SELECT e FROM ExemptOrganizationEntity e WHERE e.coordinates IS NOT NULL AND e.deductibility = '1'")
     List<ExemptOrganizationEntity> findAllWithValidCoordinatesAndDeductibility();
 }
