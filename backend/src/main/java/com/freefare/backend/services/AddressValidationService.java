@@ -3,6 +3,7 @@ package com.freefare.backend.services;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.freefare.backend.exceptions.InvalidAddressException;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -54,11 +55,25 @@ public class AddressValidationService {
 
         try {
             JsonNode jsonResponse = objectMapper.readTree(response);
+            LevenshteinDistance levenshtein = new LevenshteinDistance();
             return Optional.ofNullable(jsonResponse)
                     .map(r -> r.get("result"))
                     .map(r -> r.get("addressMatches"))
                     .filter(matches -> !matches.isEmpty())
-                    .map(matches -> matches.get(0))
+                    .map(matches -> {
+                        JsonNode bestMatch = matches.get(0);
+                        int bestScore = Integer.MAX_VALUE;
+
+                        for (JsonNode match : matches) {
+                            String matchedAddress = match.get("matchedAddress").asText();
+                            int score = levenshtein.apply(street + city + state + zip, matchedAddress);
+                            if (score < bestScore) {
+                                bestScore = score;
+                                bestMatch = match;
+                            }
+                        }
+                        return bestMatch;
+                    })
                     .orElse(null);
         } catch (Exception e) {
             throw new RuntimeException("Failed to parse address validation response", e);
