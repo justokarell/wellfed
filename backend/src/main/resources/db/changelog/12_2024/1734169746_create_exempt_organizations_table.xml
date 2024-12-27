@@ -67,8 +67,7 @@
             <column name="revenue_amt" type="VARCHAR(255)"/>
             <column name="ntee_cd" type="VARCHAR(255)"/>
             <column name="sort_name" type="VARCHAR(255)"/>
-            <column name="latitude" type="DECIMAL(8,6)"/>
-            <column name="longitude" type="DECIMAL(9,6)"/>
+            <column name="coordinates" type="geometry(Point, 4326)"/>
         </createTable>
     </changeSet>
 

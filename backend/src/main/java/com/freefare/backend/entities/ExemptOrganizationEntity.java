@@ -4,10 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
-
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Date;
+import org.locationtech.jts.geom.Point;
 
 @Entity
 @Table(name = "exempt_organizations")
@@ -102,10 +100,7 @@ public class ExemptOrganizationEntity extends AbstractEntity {
     private String censusBureauFormattedAddress;
 
     @Column
-    private BigDecimal latitude;
-
-    @Column
-    private BigDecimal longitude;
+    private Point coordinates;
 
     // Getters and setters
 }

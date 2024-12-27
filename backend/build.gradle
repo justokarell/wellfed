@@ -22,7 +22,8 @@ dependencies {
 	implementation 'org.liquibase.ext:liquibase-hibernate6:4.29.0'
 
 	// Hibernate for GeoSpatial
-	implementation 'org.hibernate:hibernate-spatial'
+	implementation 'org.hibernate.orm:hibernate-platform:6.6.4.Final'
+	implementation 'org.locationtech.jts:jts-core:1.20.0'
 
 	// CSV parsing
 	implementation 'com.opencsv:opencsv:5.9'

@@ -9,5 +9,4 @@
     <include file="db/changelog/12_2024/1734967466 _add_census_bureau_formatted_address_column.xml"/>
     <include file="db/changelog/12_2024/1735067207_create_users_table.xml"/>
     <include file="db/changelog/12_2024/1735225282_add_address_fields_to_users.xml"/>
-    <include file="db/changelog/12_2024/1735230411_add_is_deleted_column_to_users_and_exempt_organziations.xml"/>
 </databaseChangeLog>
