@@ -22,7 +22,7 @@ public class AddressValidationService {
         this.webClient = webClientBuilder.build();
     }
 
-    public record GeocodingResult(BigDecimal latitude, BigDecimal longitude, String street, String city, String state, String zip) {}
+    public record GeocodingResult(double latitude, double longitude, String street, String city, String state, String zip) {}
 
     public GeocodingResult validateAndGeocode(String street, String city, String state, String zip) {
         JsonNode addressMatch = getAddressMatch(street, city, state, zip);
@@ -31,8 +31,8 @@ public class AddressValidationService {
         }
 
         JsonNode coordinates = addressMatch.get("coordinates");
-        BigDecimal longitude = new BigDecimal(coordinates.get("x").asText());
-        BigDecimal latitude = new BigDecimal(coordinates.get("y").asText());
+        double longitude = Double.parseDouble(coordinates.get("x").asText());
+        double latitude = Double.parseDouble(coordinates.get("y").asText());
 
         String[] addressParts = addressMatch.get("matchedAddress").asText().split(",");
         String validatedStreet = addressParts[0].trim();
