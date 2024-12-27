@@ -48,10 +48,10 @@ public class UserService {
         user.setEmail(email);
         user.setDisplayName(displayName);
         user.setEmailVerified(emailVerified);
-        user.setStreet(capitalizedStreet);
-        user.setCity(capitalizedCity);
-        user.setState(capitalizedState);
-        user.setZip(zip);
+        user.setStreet(geocodingResult.street());
+        user.setCity(geocodingResult.city());
+        user.setState(geocodingResult.state());
+        user.setZip(geocodingResult.zip());
         user.setLatitude(geocodingResult.latitude());
         user.setLongitude(geocodingResult.longitude());
 

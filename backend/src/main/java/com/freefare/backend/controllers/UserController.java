@@ -19,7 +19,7 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    @PostMapping
+    @PostMapping("/create")
     public ResponseEntity<UserEntity> createUser(@RequestBody UserCreationRequestDTO request) {
         UserEntity user = userService.createUser(
             request.getFirebaseUid(),
