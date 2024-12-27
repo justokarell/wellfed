@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.Point;
 import org.apache.commons.lang3.StringUtils;
 import java.sql.Timestamp;
 import java.util.UUID;
@@ -92,8 +95,8 @@ public class ExemptOrgDataUploaderService {
         String sql = "INSERT INTO exempt_organizations (ext_id, created_at, updated_at, ein, name, ico, street, city, state, zip, group_exemption_number, " +
                 "subsection, affiliation, classification, ruling, deductibility, foundation, activity, organization, " +
                 "status, tax_period, asset_cd, income_cd, filing_req_cd, pf_filing_req_cd, acct_pd, asset_amt, " +
-                "income_amt, revenue_amt, ntee_cd, sort_name, census_bureau_formatted_address, latitude, longitude) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "income_amt, revenue_amt, ntee_cd, sort_name, census_bureau_formatted_address, coordinates) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
             @Override
@@ -131,8 +134,7 @@ public class ExemptOrgDataUploaderService {
                 ps.setString(30, org.getNteeCd());
                 ps.setString(31, org.getSortName());
                 ps.setString(32, org.getCensusBureauFormattedAddress());
-                ps.setBigDecimal(33, org.getLatitude());
-                ps.setBigDecimal(34, org.getLongitude());
+                ps.setObject(33, org.getCoordinates());
 
             }
 
@@ -175,8 +177,7 @@ public class ExemptOrgDataUploaderService {
         org.setNteeCd(record[headerMap.get("NTEE_CD")]);
         org.setSortName(record[headerMap.get("SORT_NAME")]);
         org.setCensusBureauFormattedAddress(record[headerMap.get("CENSUS_BUREAU_FORMATTED_ADDRESS")]);
-        org.setLatitude(parseBigDecimal(record, headerMap, "LATITUDE", rowNumber));
-        org.setLongitude(parseBigDecimal(record, headerMap, "LONGITUDE", rowNumber));
+        org.setCoordinates(parseCoordinates(record, headerMap, "COORDINATES", rowNumber));
         
         return org;
     }
@@ -207,6 +208,23 @@ public class ExemptOrgDataUploaderService {
         } catch (NumberFormatException e) {
             log.error("Error processing {} at row {}: {}", columnName, rowNumber + 1, e.getMessage());
             throw e;
+        }
+    }
+    private Point parseCoordinates(String[] record, Map<String, Integer> headerMap, String columnName, Integer rowNumber) {
+        try {
+            String valueStr = record[headerMap.get(columnName)];
+            if (StringUtils.isNotBlank(valueStr)) {
+                String[] parts = valueStr.split(",");
+                double longitude = Double.parseDouble(parts[0].trim());
+                double latitude = Double.parseDouble(parts[1].trim());
+                GeometryFactory geometryFactory = new GeometryFactory();
+                return geometryFactory.createPoint(new Coordinate(longitude, latitude));
+            } else {
+                return null;
+            }
+        } catch (Exception e) {
+            log.error("Error processing {} at row {}: {}", columnName, rowNumber + 1, e.getMessage());
+            throw new RuntimeException("Failed to parse coordinates", e);
         }
     }
 }
