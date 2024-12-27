@@ -5,6 +5,7 @@ import com.freefare.backend.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.apache.commons.lang3.StringUtils;
+import com.freefare.backend.exceptions.UserAlreadyExistsException;
 
 @Service
 public class UserService {
@@ -26,7 +27,7 @@ public class UserService {
                                boolean emailVerified, String street, String city, 
                                String state, String zip) {
         if (userRepository.existsByFirebaseUid(firebaseUid)) {
-            throw new RuntimeException("User already exists");
+            throw new UserAlreadyExistsException("User already exists");
         }
 
         // Capitalize address components

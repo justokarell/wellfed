@@ -96,9 +96,6 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
             showToast('Successfully onboarded!', 'success');
         } catch (error: any) {
             // Check if it's an address validation error
-            console.log('1', error)
-            console.log('3', error.response)
-            console.log('2', error.response?.data?.message);
             if (error.response?.data?.message?.includes('Invalid address')) {
                 showToast('Could not validate the provided address. Please check and try again.', 'error');
             }
@@ -123,10 +120,12 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
                 await handleBackendUserCreation(user);
             } catch (backendError: any) {
                 await user.delete();
-                console.log('checking backend', backendError.response)
                 if (backendError.response?.status === 422) {
                     showToast('Could not validate the provided address. Please check and try again.', 'error');
                     setError('Could not validate the provided address. Please check and try again.');
+                } else if (backendError.response?.status === 409) {
+                    showToast('Account already exists with this ID', 'error');
+                    setError('An account already exists with this ID. Please try logging in.');
                 } else {
                     showToast('Signup failed', 'error');
                     setError('Failed to complete signup. Please try again.');
