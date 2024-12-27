@@ -24,6 +24,9 @@
             <column name="updated_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
                 <constraints nullable="false"/>
             </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
             <column name="firebase_uid" type="VARCHAR(255)">
                 <constraints nullable="false" unique="true"/>
             </column>

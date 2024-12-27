@@ -21,6 +21,9 @@ dependencies {
 	// Hibernate with Liquibase Hibernate6 support
 	implementation 'org.liquibase.ext:liquibase-hibernate6:4.29.0'
 
+	// Hibernate for GeoSpatial
+	implementation 'org.hibernate:hibernate-spatial'
+
 	// CSV parsing
 	implementation 'com.opencsv:opencsv:5.9'
 
