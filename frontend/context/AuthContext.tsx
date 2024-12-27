@@ -54,7 +54,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const { user } = await signInWithEmailAndPassword(auth, email, password);
 
         if (!user.emailVerified) {
-            await signOut(auth); // Sign out immediately if email isn't verified
             throw new Error('Please verify your email before logging in');
         }
 
