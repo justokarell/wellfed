@@ -2,6 +2,7 @@ package com.freefare.backend.services;
 
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.repositories.UserRepository;
+import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
