@@ -95,34 +95,39 @@ const Donate = () => {
   return (
     <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
-      <div className={styles.container}>
-        <div className={styles.sidebar}>
-          <h1>Donate Food</h1>
-          <p>Find nearby locations to donate food</p>
+      <div className={styles.mainContent}>
+        <div className={styles.container}>
+          <div className={styles.sidebar}>
+            <h1>Donate Food</h1>
+            <p>Find nearby locations to donate food</p>
 
-          <div className={styles.locationList}>
-            {locations.map(location => (
-              <div
-                key={location.id}
-                className={styles.locationCard}
-                onClick={() => setSelectedLocation(location)}
-                style={{ cursor: 'pointer' }}
-              >
-                <h3>{location.name}</h3>
-                <p>{location.address}</p>
-                <span className={`${styles.locationType} ${styles[location.type.toLowerCase().replace(' ', '-')]}`}>
-                  {location.type}
-                </span>
-              </div>
-            ))}
+            <div className={styles.locationList}>
+              {locations.map(location => (
+                <div
+                  key={location.id}
+                  className={styles.locationCard}
+                  onClick={() => setSelectedLocation(location)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <h3>{location.name}</h3>
+                  <p>{location.address}</p>
+                  <span className={`${styles.locationType} ${styles[location.type.toLowerCase().replace(' ', '-')]}`}>
+                    {location.type}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.mapContainer}>
+            <DonateMap
+              locations={locations}
+              selectedLocation={selectedLocation}
+            />
           </div>
         </div>
-
-        <div className={styles.mapContainer}>
-          <DonateMap
-            locations={locations}
-            selectedLocation={selectedLocation}
-          />
+        <div className={styles.disclaimer}>
+          This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
         </div>
       </div>
       <Footer />

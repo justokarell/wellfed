@@ -8,6 +8,7 @@
     --card-shadow: rgba(0, 0, 0, 0.1);
     --heading-color: #0f172a;
     --text-color: #475569;
+    --footer-background: #f8fafc;
 }
 
 .darkTheme {
@@ -19,6 +20,7 @@
     --card-shadow: rgba(0, 0, 0, 0.3);
     --heading-color: #ffffff;
     --text-color: #cbd5e1;
+    --footer-background: #1e293b;
 }
 
 .pageContainer {
@@ -44,12 +46,19 @@
     z-index: 1;
 }
 
-.container {
+.mainContent {
+    flex: 1;
     display: flex;
-    max-height: 850px;
+    flex-direction: column;
     padding-top: 64px;
     position: relative;
     z-index: 2;
+}
+
+.container {
+    display: flex;
+    flex: 1;
+    max-height: 850px;
 }
 
 .sidebar {
@@ -118,6 +127,12 @@
 
 .locationType.donation-center {
     background-color: #dc2626;
+}
+
+.mapSection {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .mapContainer {
@@ -211,6 +226,8 @@
 @media (max-width: 768px) {
     .container {
         flex-direction: column;
+        height: calc(100vh - 150px);
+        /* Adjust for navbar, disclaimer, and footer */
     }
 
     .sidebar {
@@ -218,7 +235,21 @@
         height: 40%;
     }
 
-    .mapContainer {
+    .mapSection {
         height: 60%;
     }
+
+    .mapContainer {
+        flex: 1;
+    }
+}
+
+.disclaimer {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--text-color);
+    padding: 8px 16px;
+    margin-bottom: 1rem;
+    background-color: var(--sidebar-background);
+    backdrop-filter: blur(8px);
 }
