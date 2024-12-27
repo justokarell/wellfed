@@ -22,7 +22,11 @@ public class ClosestPointsService {
 
         return allOrganizations.stream()
                 .filter(this::isValidOrganization)
-                .sorted(Comparator.comparingDouble(org -> haversineDistanceSquared(latitude, longitude, org.getLatitude().doubleValue(), org.getLongitude().doubleValue())))
+                .sorted(Comparator.comparingDouble(org -> {
+                    double orgLatitude = org.getCoordinates().getY();
+                    double orgLongitude = org.getCoordinates().getX();
+                    return haversineDistanceSquared(latitude, longitude, orgLatitude, orgLongitude);
+                }))
                 .limit(10)
                 .collect(Collectors.toList());
     }
@@ -37,7 +41,7 @@ public class ClosestPointsService {
             Map<String, Object> jsonObject = new HashMap<>();
             jsonObject.put("id", org.getEin()); // Using EIN as a temporary ID
             jsonObject.put("name", org.getName());
-            jsonObject.put("position", List.of(org.getLongitude(), org.getLatitude()));
+            jsonObject.put("position", List.of(org.getCoordinates().getX(), org.getCoordinates().getY()));
             jsonObject.put("type", "Food Donation Service");
             jsonObject.put("address", org.getStreet() + ", " + org.getCity() + ", " + org.getState() + " " + org.getZip());
             return jsonObject;
