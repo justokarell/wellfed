@@ -14,10 +14,10 @@ Freefare is a web platform that connects food businesses with nonprofits and ind
 ### Prerequisites
 
 - Docker and Docker Compose
-- PostgreSQL with `uuid-ossp` extension enabled (if running locally):
+- PostgreSQL with `uuid-ossp` and `postgis` extensions enabled (if running locally):
   ```sql
   CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-  ```
+  CREATE EXTENSION IF NOT EXISTS postgis;
 
 ### Installation
 
