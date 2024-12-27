@@ -2,6 +2,7 @@ package com.freefare.backend.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.freefare.backend.exceptions.InvalidAddressException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -25,7 +26,7 @@ public class AddressValidationService {
     public GeocodingResult validateAndGeocode(String street, String city, String state, String zip) {
         JsonNode addressMatch = getAddressMatch(street, city, state, zip);
         if (addressMatch == null) {
-            throw new RuntimeException("Invalid address");
+            throw new InvalidAddressException("Unable to validate address");
         }
 
         JsonNode coordinates = addressMatch.get("coordinates");

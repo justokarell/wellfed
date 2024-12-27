@@ -1,0 +1,32 @@
+.toast {
+    position: fixed;
+    right: -100%;
+    top: 5rem;
+    padding: 1rem 1.5rem;
+    border-radius: 0.5rem 0 0 0.5rem;
+    color: white;
+    font-size: 0.875rem;
+    transition: right 0.3s ease-in-out;
+    z-index: 1000;
+    box-shadow: -2px 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.visible {
+    right: 0;
+}
+
+.info {
+    background-color: #3b82f6;
+}
+
+.success {
+    background-color: #10b981;
+}
+
+.error {
+    background-color: #ef4444;
+}
+
+.toast p {
+    margin: 0;
+}

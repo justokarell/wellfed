@@ -3,6 +3,7 @@ import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } 
 import { auth } from '../config/firebase';
 import { validatePassword } from '../utils/passwordValidation';
 import { createBackendUser } from '../services/userApi';
+import Toast from './Toast';
 
 interface SignupHandlerProps {
     formData: {
@@ -27,6 +28,23 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
     const [error, setError] = useState<string>('');
     const [loading, setLoading] = useState(false);
     const [verificationSent, setVerificationSent] = useState(false);
+    const [toast, setToast] = useState<{
+        message: string;
+        type: 'info' | 'success' | 'error';
+        isVisible: boolean;
+    }>({
+        message: '',
+        type: 'info',
+        isVisible: false
+    });
+
+    const showToast = (message: string, type: 'info' | 'success' | 'error') => {
+        setToast({ message, type, isVisible: true });
+        // Hide toast after 3 seconds
+        setTimeout(() => {
+            setToast(prev => ({ ...prev, isVisible: false }));
+        }, 3000);
+    };
 
     const validateForm = () => {
         if (formData.password !== formData.confirmPassword) {
@@ -60,19 +78,32 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
     };
 
     const handleBackendUserCreation = async (user: any) => {
-        await createBackendUser({
-            firebaseUid: user.uid,
-            email: user.email,
-            displayName: user.displayName,
-            emailVerified: user.emailVerified,
-            street: formData.street,
-            city: formData.city,
-            state: formData.state,
-            zip: formData.zip
-        });
+        showToast('Validating address...', 'info');
+        try {
+            await createBackendUser({
+                firebaseUid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                emailVerified: user.emailVerified,
+                street: formData.street,
+                city: formData.city,
+                state: formData.state,
+                zip: formData.zip
+            });
 
-        await sendEmailVerification(user);
-        setVerificationSent(true);
+            await sendEmailVerification(user);
+            setVerificationSent(true);
+            showToast('Successfully onboarded!', 'success');
+        } catch (error: any) {
+            // Check if it's an address validation error
+            console.log('1', error)
+            console.log('3', error.response)
+            console.log('2', error.response?.data?.message);
+            if (error.response?.data?.message?.includes('Invalid address')) {
+                showToast('Could not validate the provided address. Please check and try again.', 'error');
+            }
+            throw error;
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -86,22 +117,43 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
         }
 
         try {
+            showToast('Creating account...', 'info');
             const user = await createFirebaseUser();
             try {
                 await handleBackendUserCreation(user);
             } catch (backendError: any) {
                 await user.delete();
-                throw new Error(backendError.response?.data?.message || 'Failed to complete signup. Please try again.');
+                console.log('checking backend', backendError.response)
+                if (backendError.response?.status === 422) {
+                    showToast('Could not validate the provided address. Please check and try again.', 'error');
+                    setError('Could not validate the provided address. Please check and try again.');
+                } else {
+                    showToast('Signup failed', 'error');
+                    setError('Failed to complete signup. Please try again.');
+                }
+                setLoading(false);
+                return;
             }
         } catch (err: any) {
+            if (err.user) {
+                await err.user.delete();
+            }
             setError(err.message || 'Failed to create an account');
+            showToast('Signup failed', 'error');
             console.error(err);
+            setLoading(false);
+            return;
         }
 
         setLoading(false);
     };
 
-    return <>{children(error, loading, verificationSent, handleSubmit)}</>;
+    return (
+        <>
+            <Toast {...toast} />
+            {children(error, loading, verificationSent, handleSubmit)}
+        </>
+    );
 };
 
 export default SignupHandler; 

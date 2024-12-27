@@ -15,20 +15,18 @@ export const createBackendUser = async (userData: {
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-            firebaseUid: userData.firebaseUid,
-            email: userData.email,
-            displayName: userData.displayName,
-            emailVerified: userData.emailVerified,
-            street: userData.street,
-            city: userData.city,
-            state: userData.state,
-            zip: userData.zip
-        })
+        body: JSON.stringify(userData)
     });
 
     if (!response.ok) {
-        throw new Error('Failed to create user in backend');
+        const errorData = await response.json();
+        const error = new Error(errorData.message || 'Failed to create user');
+        // Add response information to the error object
+        (error as any).response = {
+            status: response.status,
+            data: errorData
+        };
+        throw error;
     }
 
     return response.json();
