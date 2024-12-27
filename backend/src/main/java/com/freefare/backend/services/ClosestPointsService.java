@@ -69,8 +69,7 @@ public class ClosestPointsService {
      *   - S32: Food Recovery Programs
      */
     private boolean isValidOrganization(ExemptOrganizationEntity org) {
-        return org.getLatitude() != null &&
-               org.getLongitude() != null &&
+        return org.getCoordinates() != null &&
                "1".equals(org.getDeductibility()) &&
                List.of("K31", "K35", "K36", "K40", "S31", "S32").contains(org.getNteeCd());
     }
