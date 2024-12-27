@@ -4,6 +4,7 @@ import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.repositories.UserRepository;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -47,7 +48,8 @@ public class UserService {
             );
 
         GeometryFactory geometryFactory = new GeometryFactory();
-        Point coordinates = geometryFactory.createPoint(new Coordinate(geocodingResult.longitude(), geocodingResult.latitude()));
+        Point point = geometryFactory.createPoint(new Coordinate(geocodingResult.longitude(), geocodingResult.latitude()));
+        point.setSRID(4326);
 
         UserEntity user = new UserEntity();
         user.setFirebaseUid(firebaseUid);
@@ -58,7 +60,7 @@ public class UserService {
         user.setCity(geocodingResult.city());
         user.setState(geocodingResult.state());
         user.setZip(geocodingResult.zip());
-        user.setCoordinates(coordinates);
+        user.setCoordinates(point);
 
         return userRepository.save(user);
     }

@@ -13,7 +13,9 @@ dependencies {
 
 	// JPA for database integration with PostgreSQL
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	runtimeOnly 'org.postgresql:postgresql:42.7.4'
+
+	// Implementation, rather than runTime, is required for properly uploading coordinate data as a geometry type
+	implementation 'org.postgresql:postgresql:42.7.4'
 
 	// Liquibase for database migrations
 	implementation 'org.liquibase:liquibase-core:4.29.0'
@@ -23,6 +25,7 @@ dependencies {
 
 	// Hibernate for GeoSpatial
 	implementation 'org.hibernate.orm:hibernate-platform:6.6.4.Final'
+	implementation 'org.hibernate.orm:hibernate-spatial:6.6.4.Final'
 	implementation 'org.locationtech.jts:jts-core:1.20.0'
 
 	// CSV parsing

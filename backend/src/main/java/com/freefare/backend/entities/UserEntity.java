@@ -1,5 +1,6 @@
 package com.freefare.backend.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -35,6 +36,6 @@ public class UserEntity extends AbstractEntity {
     @Column(nullable = false)
     private String zip;
 
-    @Column
+    @JsonIgnore //Can't be directly serialized by Jackson. Causes an infinite recursion issue
     private Point coordinates;
 } 

@@ -11,7 +11,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import org.locationtech.jts.geom.Coordinate;
@@ -30,6 +29,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.postgresql.util.PGobject;
 
 @Service
 @Slf4j
@@ -92,11 +92,11 @@ public class ExemptOrgDataUploaderService {
     }
 
     private void batchInsert(List<ExemptOrganizationEntity> batchList) {
-        String sql = "INSERT INTO exempt_organizations (ext_id, created_at, updated_at, ein, name, ico, street, city, state, zip, group_exemption_number, " +
+        String sql = "INSERT INTO exempt_organizations (ext_id, created_at, updated_at, is_deleted, ein, name, ico, street, city, state, zip, group_exemption_number, " +
                 "subsection, affiliation, classification, ruling, deductibility, foundation, activity, organization, " +
                 "status, tax_period, asset_cd, income_cd, filing_req_cd, pf_filing_req_cd, acct_pd, asset_amt, " +
                 "income_amt, revenue_amt, ntee_cd, sort_name, census_bureau_formatted_address, coordinates) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
             @Override
@@ -105,36 +105,46 @@ public class ExemptOrgDataUploaderService {
                 ps.setObject(1, UUID.randomUUID());
                 ps.setTimestamp(2, new Timestamp(System.currentTimeMillis()));
                 ps.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
-                ps.setString(4, org.getEin());
-                ps.setString(5, org.getName());
-                ps.setString(6, org.getIco());
-                ps.setString(7, org.getStreet());
-                ps.setString(8, org.getCity());
-                ps.setString(9, org.getState());
-                ps.setString(10, org.getZip());
-                ps.setString(11, org.getGroupExemptionNumber());
-                ps.setString(12, org.getSubsection());
-                ps.setString(13, org.getAffiliation());
-                ps.setString(14, org.getClassification());
-                ps.setObject(15, org.getRuling());
-                ps.setString(16, org.getDeductibility());
-                ps.setString(17, org.getFoundation());
-                ps.setString(18, org.getActivity());
-                ps.setString(19, org.getOrganization());
-                ps.setString(20, org.getStatus());
-                ps.setString(21, org.getTaxPeriod());
-                ps.setString(22, org.getAssetCd());
-                ps.setString(23, org.getIncomeCd());
-                ps.setString(24, org.getFilingReqCd());
-                ps.setString(25, org.getPfFilingReqCd());
-                ps.setString(26, org.getAcctPd());
-                ps.setString(27, org.getAssetAmt());
-                ps.setString(28, org.getIncomeAmt());
-                ps.setString(29, org.getRevenueAmt());
-                ps.setString(30, org.getNteeCd());
-                ps.setString(31, org.getSortName());
-                ps.setString(32, org.getCensusBureauFormattedAddress());
-                ps.setObject(33, org.getCoordinates());
+                ps.setBoolean(4, false);
+                ps.setString(5, org.getEin());
+                ps.setString(6, org.getName());
+                ps.setString(7, org.getIco());
+                ps.setString(8, org.getStreet());
+                ps.setString(9, org.getCity());
+                ps.setString(10, org.getState());
+                ps.setString(11, org.getZip());
+                ps.setString(12, org.getGroupExemptionNumber());
+                ps.setString(13, org.getSubsection());
+                ps.setString(14, org.getAffiliation());
+                ps.setString(15, org.getClassification());
+                ps.setObject(16, org.getRuling());
+                ps.setString(17, org.getDeductibility());
+                ps.setString(18, org.getFoundation());
+                ps.setString(19, org.getActivity());
+                ps.setString(20, org.getOrganization());
+                ps.setString(21, org.getStatus());
+                ps.setString(22, org.getTaxPeriod());
+                ps.setString(23, org.getAssetCd());
+                ps.setString(24, org.getIncomeCd());
+                ps.setString(25, org.getFilingReqCd());
+                ps.setString(26, org.getPfFilingReqCd());
+                ps.setString(27, org.getAcctPd());
+                ps.setString(28, org.getAssetAmt());
+                ps.setString(29, org.getIncomeAmt());
+                ps.setString(30, org.getRevenueAmt());
+                ps.setString(31, org.getNteeCd());
+                ps.setString(32, org.getSortName());
+                ps.setString(33, org.getCensusBureauFormattedAddress());
+
+                // Handle PostGIS Point
+                if (org.getCoordinates() != null) {
+                    PGobject point = new PGobject();
+                    point.setType("geometry");
+                    point.setValue(org.getCoordinates().toText()); // Converts Point to WKT format
+                    ps.setObject(34, point);
+                } else {
+                    ps.setObject(34, null);
+                }
 
             }
 
@@ -197,19 +207,6 @@ public class ExemptOrgDataUploaderService {
         }
     }
 
-    private BigDecimal parseBigDecimal(String[] record, Map<String, Integer> headerMap, String columnName, Integer rowNumber) {
-        try {
-            String valueStr = record[headerMap.get(columnName)];
-            if (StringUtils.isNotBlank(valueStr)) {
-                return new BigDecimal(valueStr);
-            } else {
-                return null;
-            }
-        } catch (NumberFormatException e) {
-            log.error("Error processing {} at row {}: {}", columnName, rowNumber + 1, e.getMessage());
-            throw e;
-        }
-    }
     private Point parseCoordinates(String[] record, Map<String, Integer> headerMap, String columnName, Integer rowNumber) {
         try {
             String valueStr = record[headerMap.get(columnName)];
