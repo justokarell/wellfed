@@ -61,16 +61,21 @@ public class ClosestPointsService {
      * - Latitude and longitude must not be null.
      * - Deductibility must be '1' which indicates the tax deduction applies to this organization.
      * - NTEE code must be one of the following:
+     *   - K30: Food Programs
      *   - K31: Food Banks & Pantries
      *   - K35: Soup Kitchens
      *   - K36: Meals on Wheels
-     *   - K40: Hunger Relief
-     *   - S31: Community Food Services
-     *   - S32: Food Recovery Programs
+     *
+     *
+     *   Other codes that may or may not work:
+     *   - K34: Congregate Meals: Orgs that provide hot meals for elderly individuals + disabled adults
+     *   - P29: Thrift Shops
+     *   - P60: Emergency Assistance
+     *   - P62: Victims Services
      */
     private boolean isValidOrganization(ExemptOrganizationEntity org) {
         return org.getCoordinates() != null &&
                "1".equals(org.getDeductibility()) &&
-               List.of("K31", "K35", "K36", "K40", "S31", "S32").contains(org.getNteeCd());
+               List.of("K30", "K31", "K35", "K36").contains(org.getNteeCd());
     }
 }
