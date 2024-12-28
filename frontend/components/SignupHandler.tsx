@@ -137,7 +137,12 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
             if (err.user) {
                 await err.user.delete();
             }
-            setError(err.message || 'Failed to create an account');
+            // Check for Firebase email-already-in-use error
+            if (err.code === 'auth/email-already-in-use') {
+                setError('The provided email address is already in use with an associated account');
+            } else {
+                setError(err.message || 'Failed to create an account');
+            }
             showToast('Signup failed', 'error');
             console.error(err);
             setLoading(false);
