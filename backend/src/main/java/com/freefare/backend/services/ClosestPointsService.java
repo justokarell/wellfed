@@ -101,19 +101,19 @@ public class ClosestPointsService {
     }
 
     private String getNteeCodeType(String nteeCode) {
-        Map<String, String> nteeTypes = Map.of(
-                "K30", "Food Programs",
-                "K31", "Food Bank",
-                "K35", "Soup Kitchen",
-                "K36", "Meals on Wheels",
-                "X19", "Support N.E.C.",
-                "X20", "Christianity",
-                "X21", "Protestant",
-                "X22", "Roman Catholic",
-                "X30", "Judaism",
-                "X40", "Islam",
-                "X50", "Buddhism",
-                "X70", "Hinduism"
+        Map<String, String> nteeTypes = Map.ofEntries(
+                Map.entry("K30", "Food Programs"),
+                Map.entry("K31", "Food Bank"),
+                Map.entry("K35", "Soup Kitchen"),
+                Map.entry("K36", "Meals on Wheels"),
+                Map.entry("X19", "Support N.E.C."),
+                Map.entry("X20", "Christianity"),
+                Map.entry("X21", "Protestant"),
+                Map.entry("X22", "Roman Catholic"),
+                Map.entry("X30", "Judaism"),
+                Map.entry("X40", "Islam"),
+                Map.entry("X50", "Buddhism"),
+                Map.entry("X70", "Hinduism")
         );
         return nteeTypes.getOrDefault(nteeCode, "Tax Exempt Org");
     }
