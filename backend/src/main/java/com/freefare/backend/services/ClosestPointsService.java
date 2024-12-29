@@ -105,7 +105,15 @@ public class ClosestPointsService {
                 "K30", "Food Programs",
                 "K31", "Food Bank",
                 "K35", "Soup Kitchen",
-                "K36", "Meals on Wheels"
+                "K36", "Meals on Wheels",
+                "X19", "Support N.E.C.",
+                "X20", "Christianity",
+                "X21", "Protestant",
+                "X22", "Roman Catholic",
+                "X30", "Judaism",
+                "X40", "Islam",
+                "X50", "Buddhism",
+                "X70", "Hinduism"
         );
         return nteeTypes.getOrDefault(nteeCode, "Tax Exempt Org");
     }
