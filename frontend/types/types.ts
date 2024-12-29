@@ -1,7 +1,14 @@
 export interface DonationLocation {
-  id: number;
+  ein: string;
   name: string;
-  position: [number, number]; // [longitude, latitude]
   address: string;
-  type: 'Community Fridge' | 'Food Bank' | 'Donation Center';
+  nteeCdDescription: string;
+  coordinates: [number, number]; // [longitude, latitude]
+}
+
+export interface MapBounds {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
 } 

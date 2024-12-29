@@ -4,6 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import type { DonationLocation } from '../types/types';
 import { useTheme } from '../context/ThemeContext';
 import styles from '../styles/Donate.module.css';
+import { getDonationLocationsInBounds } from '../services/donationApi';
 
 // Set your Mapbox token
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
@@ -11,13 +12,15 @@ mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
 interface DonateMapProps {
   locations: DonationLocation[];
   selectedLocation: DonationLocation | null;
+  setLocations: (locations: DonationLocation[]) => void;
 }
 
-const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
+const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps) => {
   const { isDarkMode } = useTheme();
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const currentPopup = useRef<mapboxgl.Popup | null>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   // Create a temporary div to extract computed styles
   const getTypeColor = useMemo(() => {
@@ -46,25 +49,25 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/streets-v12',
-      center: [-74.0060, 40.7128],
-      zoom: 13,
+      center: [-73.935242, 40.730610], // Default to NYC coordinates
+      zoom: 12,
       pitch: 0,
       bearing: 0,
       antialias: true
     });
 
-    map.current.addControl(
+    const currentMap = map.current;
+
+    // Add navigation control back
+    currentMap.addControl(
       new mapboxgl.NavigationControl({
         showCompass: false
       }),
       'bottom-right'
     );
 
-    map.current.on('load', () => {
-      const currentMap = map.current;
-      if (!currentMap) return;
-
-      // Add a source with cluster properties
+    currentMap.on('load', () => {
+      // Only set up initial source and layers, don't fetch new data
       currentMap.addSource('donations', {
         type: 'geojson',
         data: {
@@ -72,14 +75,14 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
           features: locations.map(location => ({
             type: 'Feature',
             properties: {
-              id: location.id,
+              id: location.ein,
               name: location.name,
               address: location.address,
-              type: location.type,
+              type: location.nteeCdDescription,
             },
             geometry: {
               type: 'Point',
-              coordinates: location.position
+              coordinates: location.coordinates
             }
           }))
         },
@@ -220,9 +223,33 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
     return () => {
       map.current?.remove();
     };
-  }, [locations]);
+  }, [mapContainer]); // Remove isDarkMode dependency since we're using streets style
 
-  // Handle selected location
+  // Add this function to handle manual refresh
+  const handleRefresh = async () => {
+    const currentMap = map.current;
+    if (!currentMap || isUpdating) return;
+
+    const bounds = currentMap.getBounds();
+    if (!bounds) return;
+
+    try {
+      setIsUpdating(true);
+      const newLocations = await getDonationLocationsInBounds({
+        north: bounds.getNorth(),
+        south: bounds.getSouth(),
+        east: bounds.getEast(),
+        west: bounds.getWest()
+      });
+      setLocations(newLocations);
+    } catch (err) {
+      console.error('Error updating locations:', err);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  // Add this effect back for handling selected location
   useEffect(() => {
     const currentMap = map.current;
     if (!currentMap || !selectedLocation) return;
@@ -234,27 +261,60 @@ const DonateMap = ({ locations, selectedLocation }: DonateMapProps) => {
 
     // First fly to the location
     currentMap.flyTo({
-      center: selectedLocation.position,
+      center: selectedLocation.coordinates,
       zoom: 15,
       essential: true
     });
 
     // Then create and store the new popup
     currentPopup.current = new mapboxgl.Popup()
-      .setLngLat(selectedLocation.position)
+      .setLngLat(selectedLocation.coordinates)
       .setHTML(`
         <div class="${styles.popup}">
           <h3>${selectedLocation.name}</h3>
           <p>${selectedLocation.address}</p>
-          <p>Type: ${selectedLocation.type}</p>
+          <p>${selectedLocation.nteeCdDescription}</p>
         </div>
       `)
       .addTo(currentMap);
 
   }, [selectedLocation]);
 
+  // Add this effect for updating map data when locations change
+  useEffect(() => {
+    const currentMap = map.current;
+    if (!currentMap || !currentMap.loaded()) return;
+
+    const source = currentMap.getSource('donations') as mapboxgl.GeoJSONSource;
+    if (source) {
+      source.setData({
+        type: 'FeatureCollection',
+        features: locations.map(location => ({
+          type: 'Feature',
+          properties: {
+            id: location.ein,
+            name: location.name,
+            address: location.address,
+            type: location.nteeCdDescription,
+          },
+          geometry: {
+            type: 'Point',
+            coordinates: location.coordinates
+          }
+        }))
+      });
+    }
+  }, [locations]);
+
   return (
     <div className={styles.mapWrapper}>
+      <button
+        className={styles.refreshButton}
+        onClick={handleRefresh}
+        disabled={isUpdating}
+      >
+        {isUpdating ? 'Updating...' : 'Refresh Locations'}
+      </button>
       <div ref={mapContainer} className={styles.map} />
     </div>
   );

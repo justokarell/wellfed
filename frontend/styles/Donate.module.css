@@ -253,3 +253,105 @@
     background-color: var(--sidebar-background);
     backdrop-filter: blur(8px);
 }
+
+.error {
+    background-color: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.loading,
+.noLocations {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-color);
+}
+
+.selected {
+    border: 2px solid #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--card-shadow);
+}
+
+/* Add these new location type styles */
+.locationType.food-programs {
+    background-color: #2563eb;
+}
+
+.locationType.soup-kitchen {
+    background-color: #dc2626;
+}
+
+.locationType.meals-on-wheels {
+    background-color: #7c3aed;
+}
+
+.locationType.k30 {
+    background-color: #2563eb;
+}
+
+.locationType.k31 {
+    background-color: #22c55e;
+}
+
+.locationType.k35 {
+    background-color: #dc2626;
+}
+
+.locationType.k36 {
+    background-color: #7c3aed;
+}
+
+.locationType.x19,
+.locationType.x20,
+.locationType.x21,
+.locationType.x22,
+.locationType.x30,
+.locationType.x40,
+.locationType.x50,
+.locationType.x70,
+.locationType.x90,
+.locationType.x99 {
+    background-color: #eab308;
+}
+
+.locationType.y40,
+.locationType.y41,
+.locationType.y42 {
+    background-color: #ec4899;
+}
+
+.refreshButton {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1;
+    padding: 8px 16px;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.refreshButton:hover {
+    background-color: #f8f8f8;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+.refreshButton:disabled {
+    background-color: #f0f0f0;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.mapWrapper {
+    position: relative;
+    height: 100%;
+    width: 100%;
+}
