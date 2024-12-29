@@ -2,6 +2,7 @@ package com.freefare.backend.controllers;
 
 import com.freefare.backend.exceptions.InvalidAddressException;
 import com.freefare.backend.exceptions.UserAlreadyExistsException;
+import com.freefare.backend.exceptions.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -20,6 +21,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleUserAlreadyExistsException(UserAlreadyExistsException e) {
         return ResponseEntity
             .status(HttpStatus.CONFLICT)
+            .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<?> handleUserNotFoundException(UserNotFoundException e) {
+        return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
             .body(new ErrorResponse(e.getMessage()));
     }
 
