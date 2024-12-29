@@ -58,24 +58,33 @@ public class ClosestPointsService {
     }
 
     public List<ExemptOrganizationEntityFrontEndDTO> findLocationsInBounds(double north, double south, double east, double west) {
-        List<ExemptOrganizationEntityFrontEndDTO> orgsInBounds = exemptOrganizationRepository
+        List<ExemptOrganizationFrontEndProjection> orgsInBounds = exemptOrganizationRepository
             .findOrganizationsInBounds(north, south, east, west);
 
-        return orgsInBounds;
-//        return
-    }
+        // Transform the projections into DTOs
+        return orgsInBounds.stream()
+                .map(p -> {
+                    List<Double> coordinates = null;
 
-//    private List<Map<String, Object>> transformToJsonObjects(List<ExemptOrganizationEntityFrontEndDTO> organizations) {
-//        return organizations.stream().map(org -> {
-//            Map<String, Object> jsonObject = new HashMap<>();
-//            jsonObject.put("id", org.getEin());
-//            jsonObject.put("name", org.getName());
-////            jsonObject.put("position", List.of(org.getCoordinates().getX(), org.getCoordinates().getY()));
-//            jsonObject.put("address", org.getAddress());
-//            jsonObject.put("type", getNteeCodeType(org.getNteeCd()));
-//            return jsonObject;
-//        }).collect(Collectors.toList());
-//    }
+                    // Convert WKT string to Point and extract longitude/latitude
+                    String wkt = p.getCoordinates();
+                    if (wkt != null && wkt.startsWith("POINT")) {
+                        String coordinatesString = wkt.substring(wkt.indexOf('(') + 1, wkt.indexOf(')'));
+                        String[] lngLat = coordinatesString.split(" ");
+                        coordinates = List.of(Double.parseDouble(lngLat[0]), Double.parseDouble(lngLat[1]));
+                    }
+
+                    return new ExemptOrganizationEntityFrontEndDTO(
+                            p.getEin(),
+                            p.getName(),
+                            p.getAddress(),
+                            p.getNteeCd(),
+                            coordinates
+                    );
+
+                })
+                .collect(Collectors.toList());
+    }
 
     private String getNteeCodeType(String nteeCode) {
         Map<String, String> nteeTypes = Map.of(
