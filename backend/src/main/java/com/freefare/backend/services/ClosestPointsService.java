@@ -122,6 +122,6 @@ public class ClosestPointsService {
                 Map.entry("Y41", "Fraternal Beneficiary Societies"),
                 Map.entry("Y42", "Domestic Fraternal Societies")
         );
-        return nteeTypes.getOrDefault(nteeCode, "Tax Exempt Org");
+        return nteeCode + " - " + nteeTypes.getOrDefault(nteeCode, "Tax Exempt Org");
     }
 }
