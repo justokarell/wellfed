@@ -48,8 +48,8 @@ public interface ExemptOrganizationRepository extends JpaRepository<ExemptOrgani
              e.coordinates IS NOT NULL
              AND e.coordinates && ST_MakeEnvelope(:west, :south, :east, :north, 4326)
              AND e.deductibility = '1'
-             -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, Religious Institutions
-             AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90');
+             -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, Religious Institutions (X), Fraternities (Y)
+             AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42');
         """, nativeQuery = true)
     List<ExemptOrganizationFrontEndProjection> findOrganizationsInBounds(
         @Param("north") double north,

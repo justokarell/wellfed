@@ -11,6 +11,6 @@ public class ExemptOrganizationEntityFrontEndDTO {
     private String ein;
     private String name;
     private String address;
-    private String nteeCd;
+    private String nteeCdDescription;
     private List<Double> coordinates;
     }
