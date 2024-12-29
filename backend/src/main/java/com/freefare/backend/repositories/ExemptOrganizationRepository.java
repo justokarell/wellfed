@@ -36,19 +36,22 @@ public interface ExemptOrganizationRepository extends JpaRepository<ExemptOrgani
     );
 
     @Query(value = """
-        explain analyze SELECT
-         e.ein,
-         e.name,
-         e.census_bureau_formatted_address,
-         e.ntee_cd,
+        SELECT
+         e.ein AS ein,
+         e.name AS name,
+         e.census_bureau_formatted_address AS address,
+         e.ntee_cd as nteeCd,
          ST_AsText(e.coordinates) AS coordinates
          FROM
              exempt_organizations e
          WHERE
              e.coordinates IS NOT NULL
              AND e.coordinates && ST_MakeEnvelope(:west, :south, :east, :north, 4326)
+             AND e.deductibility = '1'
+             -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, Religious Institutions
+             AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90');
         """, nativeQuery = true)
-    List<ExemptOrganizationEntityFrontEndDTO> findOrganizationsInBounds(
+    List<ExemptOrganizationFrontEndProjection> findOrganizationsInBounds(
         @Param("north") double north,
         @Param("south") double south,
         @Param("east") double east,
