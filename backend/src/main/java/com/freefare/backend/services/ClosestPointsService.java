@@ -22,6 +22,8 @@ public class ClosestPointsService {
 
     @Autowired
     private UserRepository userRepository;
+    
+    private static final double METERS_TO_DEGREE_CONVERSION = 111139.0;
 
     public List<ExemptOrganizationEntityFrontEndDTO> findNearbyLocationsForUser(String firebaseUid) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
@@ -34,6 +36,22 @@ public class ClosestPointsService {
         return transformProjectionToDTO(projections);
     }
 
+    public List<ExemptOrganizationEntityFrontEndDTO> findNearbyLocationsForUserWithBounds(String firebaseUid) {
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+            .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
+
+        double[] bounds = calculateBounds(user.getCoordinates(), 1500);
+        double north = bounds[0];
+        double south = bounds[1];
+        double east = bounds[2];
+        double west = bounds[3];
+
+        List<ExemptOrganizationFrontEndProjection> projections = exemptOrganizationRepository
+                .findOrganizationsInBounds(north, south, east, west);
+
+        return transformProjectionToDTO(projections);
+    }
+
     public List<ExemptOrganizationEntityFrontEndDTO> findLocationsInBounds(double north, double south, double east, double west) {
         List<ExemptOrganizationFrontEndProjection> orgsInBounds = exemptOrganizationRepository
             .findOrganizationsInBounds(north, south, east, west);
@@ -41,15 +59,22 @@ public class ClosestPointsService {
         return transformProjectionToDTO(orgsInBounds);
     }
 
-    private String getNteeCodeType(String nteeCode) {
-        Map<String, String> nteeTypes = Map.of(
-            "K30", "Food Programs",
-            "K31", "Food Bank",
-            "K35", "Soup Kitchen",
-            "K36", "Meals on Wheels"
-        );
-        return nteeTypes.getOrDefault(nteeCode, "Tax Exempt Org");
+    private double[] calculateBounds(Point userLocation, double distanceMeters) {
+        double latitude = userLocation.getY();
+        double longitude = userLocation.getX();
+
+        // Approximate conversion from meters to degrees
+        double metersToDegreesLat = distanceMeters / METERS_TO_DEGREE_CONVERSION;
+        double metersToDegreesLon = distanceMeters / (METERS_TO_DEGREE_CONVERSION * Math.cos(Math.toRadians(latitude)));
+
+        double north = latitude + metersToDegreesLat;
+        double south = latitude - metersToDegreesLat;
+        double east = longitude + metersToDegreesLon;
+        double west = longitude - metersToDegreesLon;
+
+        return new double[]{north, south, east, west};
     }
+
     private List<ExemptOrganizationEntityFrontEndDTO> transformProjectionToDTO(List<ExemptOrganizationFrontEndProjection> projections) {
         return projections.stream()
                 .map(p -> {
@@ -73,5 +98,15 @@ public class ClosestPointsService {
 
                 })
                 .collect(Collectors.toList());
+    }
+
+    private String getNteeCodeType(String nteeCode) {
+        Map<String, String> nteeTypes = Map.of(
+                "K30", "Food Programs",
+                "K31", "Food Bank",
+                "K35", "Soup Kitchen",
+                "K36", "Meals on Wheels"
+        );
+        return nteeTypes.getOrDefault(nteeCode, "Tax Exempt Org");
     }
 }

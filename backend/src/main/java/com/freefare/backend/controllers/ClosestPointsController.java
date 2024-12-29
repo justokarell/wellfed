@@ -23,7 +23,7 @@ public class ClosestPointsController {
 
     @GetMapping("/nearby/{firebaseUid}")
     public ResponseEntity<List<ExemptOrganizationEntityFrontEndDTO>> getNearbyLocations(@PathVariable String firebaseUid) {
-        List<ExemptOrganizationEntityFrontEndDTO> locations = closestPointsService.findNearbyLocationsForUser(firebaseUid);
+        List<ExemptOrganizationEntityFrontEndDTO> locations = closestPointsService.findNearbyLocationsForUserWithBounds(firebaseUid);
         return ResponseEntity.ok(locations);
     }
 
