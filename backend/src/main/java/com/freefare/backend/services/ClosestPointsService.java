@@ -24,6 +24,7 @@ public class ClosestPointsService {
     private UserRepository userRepository;
     
     private static final double METERS_TO_DEGREE_CONVERSION = 111139.0;
+    private static final double METER_DISTANCE_FROM_INPUT_COORDINATE = 1000.0;
 
     public List<ExemptOrganizationEntityFrontEndDTO> findNearbyLocationsForUser(String firebaseUid) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
@@ -40,7 +41,8 @@ public class ClosestPointsService {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
 
-        double[] bounds = calculateBounds(user.getCoordinates(), 1500);
+        // Calculate bounds within 1000 meters North, South, East, West of input coordinate
+        double[] bounds = calculateBounds(user.getCoordinates());
         double north = bounds[0];
         double south = bounds[1];
         double east = bounds[2];
@@ -59,13 +61,13 @@ public class ClosestPointsService {
         return transformProjectionToDTO(orgsInBounds);
     }
 
-    private double[] calculateBounds(Point userLocation, double distanceMeters) {
+    private double[] calculateBounds(Point userLocation) {
         double latitude = userLocation.getY();
         double longitude = userLocation.getX();
 
         // Approximate conversion from meters to degrees
-        double metersToDegreesLat = distanceMeters / METERS_TO_DEGREE_CONVERSION;
-        double metersToDegreesLon = distanceMeters / (METERS_TO_DEGREE_CONVERSION * Math.cos(Math.toRadians(latitude)));
+        double metersToDegreesLat = METER_DISTANCE_FROM_INPUT_COORDINATE / METERS_TO_DEGREE_CONVERSION;
+        double metersToDegreesLon = METER_DISTANCE_FROM_INPUT_COORDINATE / (METERS_TO_DEGREE_CONVERSION * Math.cos(Math.toRadians(latitude)));
 
         double north = latitude + metersToDegreesLat;
         double south = latitude - metersToDegreesLat;
