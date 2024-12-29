@@ -115,7 +115,10 @@ public class ClosestPointsService {
                 Map.entry("X50", "Buddhism"),
                 Map.entry("X70", "Hinduism"),
                 Map.entry("X90", "Interfaith Coalitions"),
-                Map.entry("X99", "Religion-Related N.E.C.")
+                Map.entry("X99", "Religion-Related N.E.C."),
+                Map.entry("Y40", "Fraternal Societies"),
+                Map.entry("Y41", "Fraternal Beneficiary Societies"),
+                Map.entry("Y42", "Domestic Fraternal Societies")
         );
         return nteeTypes.getOrDefault(nteeCode, "Tax Exempt Org");
     }
