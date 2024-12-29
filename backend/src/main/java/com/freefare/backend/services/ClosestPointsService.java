@@ -22,43 +22,35 @@ public class ClosestPointsService {
 
     @Autowired
     private UserRepository userRepository;
-    
+
     private static final double METERS_TO_DEGREE_CONVERSION = 111139.0;
     private static final double METER_DISTANCE_FROM_INPUT_COORDINATE = 1000.0;
 
-    public List<ExemptOrganizationEntityFrontEndDTO> findNearbyLocationsForUser(String firebaseUid) {
+    public List<ExemptOrganizationEntityFrontEndDTO> findNearbyLocations(String firebaseUid) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-            .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
 
         Point userLocation = user.getCoordinates();
-        List<ExemptOrganizationFrontEndProjection> projections = exemptOrganizationRepository
-                .findNearestOrganizations(userLocation.getX(), userLocation.getY());
+        double[] bounds = calculateBounds(userLocation);
 
-        return transformProjectionToDTO(projections);
-    }
+        // Try finding locations in the bounding box
+        List<ExemptOrganizationFrontEndProjection> boundingBoxLocations = exemptOrganizationRepository
+                .findOrganizationsInBounds(bounds[0], bounds[1], bounds[2], bounds[3]);
 
-    public List<ExemptOrganizationEntityFrontEndDTO> findNearbyLocationsForUserWithBounds(String firebaseUid) {
-        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-            .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
+        // If bounding box locations are empty, find the nearest 20
+        if (boundingBoxLocations.isEmpty()) {
+            return transformProjectionToDTO(
+                    exemptOrganizationRepository.findNearestOrganizations(userLocation.getX(), userLocation.getY())
+            );
+        }
 
-        // Calculate bounds within 1000 meters North, South, East, West of input coordinate
-        double[] bounds = calculateBounds(user.getCoordinates());
-        double north = bounds[0];
-        double south = bounds[1];
-        double east = bounds[2];
-        double west = bounds[3];
-
-        List<ExemptOrganizationFrontEndProjection> projections = exemptOrganizationRepository
-                .findOrganizationsInBounds(north, south, east, west);
-
-        return transformProjectionToDTO(projections);
+        return transformProjectionToDTO(boundingBoxLocations);
     }
 
     public List<ExemptOrganizationEntityFrontEndDTO> findLocationsInBounds(double north, double south, double east, double west) {
-        List<ExemptOrganizationFrontEndProjection> orgsInBounds = exemptOrganizationRepository
-            .findOrganizationsInBounds(north, south, east, west);
-
-        return transformProjectionToDTO(orgsInBounds);
+        return transformProjectionToDTO(
+                exemptOrganizationRepository.findOrganizationsInBounds(north, south, east, west)
+        );
     }
 
     private double[] calculateBounds(Point userLocation) {
@@ -97,7 +89,6 @@ public class ClosestPointsService {
                             getNteeCodeType(p.getNteeCd()),
                             coordinates
                     );
-
                 })
                 .collect(Collectors.toList());
     }
