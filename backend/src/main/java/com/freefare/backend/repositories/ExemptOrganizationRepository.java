@@ -1,15 +1,57 @@
 package com.freefare.backend.repositories;
 
+import com.freefare.backend.dtos.ExemptOrganizationEntityFrontEndDTO;
 import com.freefare.backend.entities.ExemptOrganizationEntity;
+import com.freefare.backend.projections.ExemptOrganizationFrontEndProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 
+import org.springframework.data.repository.query.Param;
+
 @Repository
 public interface ExemptOrganizationRepository extends JpaRepository<ExemptOrganizationEntity, Long> {
 
-    @Query("SELECT e FROM ExemptOrganizationEntity e WHERE e.coordinates IS NOT NULL AND e.deductibility = '1'")
-    List<ExemptOrganizationEntity> findAllWithValidCoordinatesAndDeductibility();
+    // Aliases "AS" necessary to tie it back to its associated Projection method names
+    @Query(value = """
+            SELECT e.ein AS ein,
+                   e.name AS name,
+                   e.census_bureau_formatted_address AS address, -- Alias to match the projection field
+                   e.ntee_cd AS nteeCd,
+                   ST_AsText(e.coordinates) AS coordinates
+            FROM exempt_organizations e
+            WHERE e.coordinates IS NOT NULL
+              AND e.deductibility = '1'
+              AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36') -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels 
+            ORDER BY ST_Distance(e.coordinates::geography,
+                                 ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography) ASC
+            LIMIT 20
+        """, nativeQuery = true)
+    List<ExemptOrganizationFrontEndProjection> findNearestOrganizations(
+            @Param("longitude") double longitude,
+            @Param("latitude") double latitude
+
+    );
+
+    @Query(value = """
+        explain analyze SELECT
+         e.ein,
+         e.name,
+         e.census_bureau_formatted_address,
+         e.ntee_cd,
+         ST_AsText(e.coordinates) AS coordinates
+         FROM
+             exempt_organizations e
+         WHERE
+             e.coordinates IS NOT NULL
+             AND e.coordinates && ST_MakeEnvelope(:west, :south, :east, :north, 4326)
+        """, nativeQuery = true)
+    List<ExemptOrganizationEntityFrontEndDTO> findOrganizationsInBounds(
+        @Param("north") double north,
+        @Param("south") double south,
+        @Param("east") double east,
+        @Param("west") double west
+    );
 }
