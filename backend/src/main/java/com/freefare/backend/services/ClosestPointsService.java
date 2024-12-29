@@ -92,7 +92,7 @@ public class ClosestPointsService {
                             p.getEin(),
                             p.getName(),
                             p.getAddress(),
-                            p.getNteeCd(),
+                            getNteeCodeType(p.getNteeCd()),
                             coordinates
                     );
 
