@@ -1,6 +1,6 @@
 package com.freefare.backend.controllers;
 
-import com.freefare.backend.dtos.ExemptOrganizationEntityFrontEndDTO;
+import com.freefare.backend.dtosFrontend.ExemptOrganizationEntityFrontEndDTO;
 import com.freefare.backend.services.ClosestPointsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -23,8 +23,12 @@ public class ClosestPointsController {
 
     @GetMapping("/nearby/{firebaseUid}")
     public ResponseEntity<List<ExemptOrganizationEntityFrontEndDTO>> getNearbyLocations(@PathVariable String firebaseUid) {
-        List<ExemptOrganizationEntityFrontEndDTO> locations = closestPointsService.findNearbyLocationsForUserWithBounds(firebaseUid);
-        return ResponseEntity.ok(locations);
+        List<ExemptOrganizationEntityFrontEndDTO> boundingBoxLocations = closestPointsService.findNearbyLocationsForUserWithBounds(firebaseUid);
+        if (boundingBoxLocations.isEmpty()) {
+            List<ExemptOrganizationEntityFrontEndDTO> nearestLocations = closestPointsService.findNearbyLocationsForUser(firebaseUid);
+            return ResponseEntity.ok(nearestLocations);
+        }
+        return ResponseEntity.ok(boundingBoxLocations);
     }
 
     @GetMapping("/bounds")

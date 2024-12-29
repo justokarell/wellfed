@@ -1,6 +1,6 @@
 package com.freefare.backend.services;
 
-import com.freefare.backend.dtos.ExemptOrganizationEntityFrontEndDTO;
+import com.freefare.backend.dtosFrontend.ExemptOrganizationEntityFrontEndDTO;
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.projections.ExemptOrganizationFrontEndProjection;
 import com.freefare.backend.repositories.ExemptOrganizationRepository;

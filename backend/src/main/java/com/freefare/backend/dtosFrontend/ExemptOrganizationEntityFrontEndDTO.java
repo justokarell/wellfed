@@ -1,4 +1,4 @@
-package com.freefare.backend.dtos;
+package com.freefare.backend.dtosFrontend;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

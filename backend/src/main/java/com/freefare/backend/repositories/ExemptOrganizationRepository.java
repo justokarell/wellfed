@@ -1,6 +1,5 @@
 package com.freefare.backend.repositories;
 
-import com.freefare.backend.dtos.ExemptOrganizationEntityFrontEndDTO;
 import com.freefare.backend.entities.ExemptOrganizationEntity;
 import com.freefare.backend.projections.ExemptOrganizationFrontEndProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,7 +23,8 @@ public interface ExemptOrganizationRepository extends JpaRepository<ExemptOrgani
             FROM exempt_organizations e
             WHERE e.coordinates IS NOT NULL
               AND e.deductibility = '1'
-              AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36') -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels 
+              -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, Religious Institutions (X), Fraternities (Y)
+             AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42') 
             ORDER BY ST_Distance(e.coordinates::geography,
                                  ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography) ASC
             LIMIT 20
