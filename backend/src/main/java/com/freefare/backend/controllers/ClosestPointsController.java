@@ -1,6 +1,6 @@
 package com.freefare.backend.controllers;
 
-import com.freefare.backend.dtosFrontend.ExemptOrgEntityFrontEndDTO;
+import com.freefare.backend.dtosFrontend.ExemptOrgFrontEndResponseDTO;
 import com.freefare.backend.services.ClosestPointsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -11,8 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/donation-locations")
 @CrossOrigin(origins = "${frontend.url}")
@@ -22,18 +20,18 @@ public class ClosestPointsController {
     private ClosestPointsService closestPointsService;
 
     @GetMapping("/nearby/{firebaseUid}")
-    public ResponseEntity<List<ExemptOrgEntityFrontEndDTO>> getNearbyLocations(@PathVariable String firebaseUid) {
-        List<ExemptOrgEntityFrontEndDTO> locations = closestPointsService.findNearbyLocations(firebaseUid);
+    public ResponseEntity<ExemptOrgFrontEndResponseDTO> getNearbyLocations(@PathVariable String firebaseUid) {
+        ExemptOrgFrontEndResponseDTO locations = closestPointsService.findNearbyLocations(firebaseUid);
         return ResponseEntity.ok(locations);
     }
 
     @GetMapping("/bounds")
-    public ResponseEntity<List<ExemptOrgEntityFrontEndDTO>> getLocationsInBounds(
+    public ResponseEntity<ExemptOrgFrontEndResponseDTO> getLocationsInBounds(
             @RequestParam double north,
             @RequestParam double south,
             @RequestParam double east,
             @RequestParam double west) {
-        List<ExemptOrgEntityFrontEndDTO> locations = closestPointsService.findLocationsInBounds(north, south, east, west);
+        ExemptOrgFrontEndResponseDTO locations = closestPointsService.findLocationsInBounds(north, south, east, west);
         return ResponseEntity.ok(locations);
     }
 }

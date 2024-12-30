@@ -1,14 +1,15 @@
 package com.freefare.backend.services;
 
-import com.freefare.backend.dtosFrontend.ExemptOrgEntityFrontEndDTO;
+import com.freefare.backend.dtosFrontend.ExemptOrgFrontEndSingleDTO;
 import com.freefare.backend.entities.UserEntity;
-import com.freefare.backend.projections.ExemptOrgFrontEndProjection;
+import com.freefare.backend.projections.ExemptOrgFrontEndSingleProjection;
 import com.freefare.backend.repositories.ExemptOrgRepository;
 import com.freefare.backend.repositories.UserRepository;
 import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.freefare.backend.exceptions.UserNotFoundException;
+import com.freefare.backend.dtosFrontend.ExemptOrgFrontEndResponseDTO;
 
 import java.util.List;
 import java.util.Map;
@@ -26,7 +27,11 @@ public class ClosestPointsService {
     private static final double METERS_TO_DEGREE_CONVERSION = 111139.0;
     private static final double METER_DISTANCE_FROM_INPUT_COORDINATE = 1000.0;
 
-    public List<ExemptOrgEntityFrontEndDTO> findNearbyLocations(String firebaseUid) {
+    public ExemptOrgFrontEndResponseDTO findNearbyLocations(String firebaseUid) {
+        List<ExemptOrgFrontEndSingleDTO> organizations;
+        List<Double> centroid;
+
+        // Find user
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
 
@@ -34,23 +39,31 @@ public class ClosestPointsService {
         double[] bounds = calculateBounds(userLocation);
 
         // Try finding locations in the bounding box
-        List<ExemptOrgFrontEndProjection> boundingBoxLocations = exemptOrganizationRepository
+        List<ExemptOrgFrontEndSingleProjection> boundingBoxLocations = exemptOrganizationRepository
                 .findOrganizationsInBounds(bounds[0], bounds[1], bounds[2], bounds[3]);
 
-        // If bounding box locations are empty, find the nearest 20
-        if (boundingBoxLocations.isEmpty()) {
-            return transformProjectionToDTO(
-                    exemptOrganizationRepository.findNearestOrganizations(userLocation.getX(), userLocation.getY())
-            );
-        }
+        if (!boundingBoxLocations.isEmpty()) {
+            organizations = transformProjectionToDTO(boundingBoxLocations);
+            centroid = List.of(userLocation.getX(), userLocation.getY());
+            return new ExemptOrgFrontEndResponseDTO(organizations, centroid);
 
-        return transformProjectionToDTO(boundingBoxLocations);
+        // If bounding box locations are empty, find the nearest 20
+        } else {
+            List<ExemptOrgFrontEndSingleProjection> nearestOrganizationProjections = exemptOrganizationRepository
+                    .findNearestOrganizations(userLocation.getX(), userLocation.getY());
+            organizations = transformProjectionToDTO(nearestOrganizationProjections);
+            
+            // Calculate the centroid including the user's location
+            centroid = calculateCentroid(organizations, userLocation);
+            return new ExemptOrgFrontEndResponseDTO(organizations, centroid);
+        }
     }
 
-    public List<ExemptOrgEntityFrontEndDTO> findLocationsInBounds(double north, double south, double east, double west) {
-        return transformProjectionToDTO(
-                exemptOrganizationRepository.findOrganizationsInBounds(north, south, east, west)
-        );
+    public ExemptOrgFrontEndResponseDTO findLocationsInBounds(double north, double south, double east, double west) {
+        List<ExemptOrgFrontEndSingleDTO> organizations = transformProjectionToDTO(
+                exemptOrganizationRepository.findOrganizationsInBounds(north, south, east, west));
+
+        return new ExemptOrgFrontEndResponseDTO(organizations, null);
     }
 
     private double[] calculateBounds(Point userLocation) {
@@ -69,27 +82,30 @@ public class ClosestPointsService {
         return new double[]{north, south, east, west};
     }
 
-    private List<ExemptOrgEntityFrontEndDTO> transformProjectionToDTO(List<ExemptOrgFrontEndProjection> projections) {
+    private List<Double> calculateCentroid(List<ExemptOrgFrontEndSingleDTO> projections, Point userLocation) {
+        double sumX = userLocation.getX();
+        double sumY = userLocation.getY();
+        int count = projections.size() + 1; // Have to include user's location
+
+        for (ExemptOrgFrontEndSingleDTO exemptOrg : projections) {
+            sumX += exemptOrg.getLongitude();
+            sumY += exemptOrg.getLatitude();
+            }
+
+        return List.of(sumX / count, sumY / count);
+    }
+
+    private List<ExemptOrgFrontEndSingleDTO> transformProjectionToDTO(List<ExemptOrgFrontEndSingleProjection> projections) {
         return projections.stream()
-                .map(p -> {
-                    List<Double> coordinates = null;
-
-                    // Convert WKT string to Point and extract longitude/latitude
-                    String wkt = p.getCoordinates();
-                    if (wkt != null && wkt.startsWith("POINT")) {
-                        String coordinatesString = wkt.substring(wkt.indexOf('(') + 1, wkt.indexOf(')'));
-                        String[] lngLat = coordinatesString.split(" ");
-                        coordinates = List.of(Double.parseDouble(lngLat[0]), Double.parseDouble(lngLat[1]));
-                    }
-
-                    return new ExemptOrgEntityFrontEndDTO(
-                            p.getEin(),
-                            p.getName(),
-                            p.getAddress(),
-                            getNteeCodeType(p.getNteeCd()),
-                            coordinates
-                    );
-                })
+                .map(p -> new ExemptOrgFrontEndSingleDTO(
+                        p.getEin(),
+                        p.getName(),
+                        p.getAddress(),
+                        getNteeCodeType(p.getNteeCd()),
+                        p.getLongitude(),
+                        p.getLatitude()
+                )
+                )
                 .collect(Collectors.toList());
     }
 

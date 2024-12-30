@@ -7,10 +7,11 @@ import java.util.List;
 
 @Data
 @AllArgsConstructor
-public class ExemptOrgEntityFrontEndDTO {
+public class ExemptOrgFrontEndSingleDTO {
     private String ein;
     private String name;
     private String address;
     private String nteeCdDescription;
-    private List<Double> coordinates;
+    private Double longitude;
+    private Double latitude;
     }

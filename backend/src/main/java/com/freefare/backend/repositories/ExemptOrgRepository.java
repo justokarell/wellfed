@@ -1,7 +1,7 @@
 package com.freefare.backend.repositories;
 
 import com.freefare.backend.entities.ExemptOrgEntity;
-import com.freefare.backend.projections.ExemptOrgFrontEndProjection;
+import com.freefare.backend.projections.ExemptOrgFrontEndSingleProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -19,17 +19,18 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
                    e.name AS name,
                    e.census_bureau_formatted_address AS address, -- Alias to match the projection field
                    e.ntee_cd AS nteeCd,
-                   ST_AsText(e.coordinates) AS coordinates
+                   ST_X(e.coordinates) AS longitude,
+                   ST_Y(e.coordinates) AS latitude
             FROM exempt_organizations e
             WHERE e.coordinates IS NOT NULL
               AND e.deductibility = '1'
               -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, Religious Institutions (X), Fraternities (Y)
-             AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42') 
+             AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42')
             ORDER BY ST_Distance(e.coordinates::geography,
-                                 ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography) ASC
+                                 ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography)
             LIMIT 20
         """, nativeQuery = true)
-    List<ExemptOrgFrontEndProjection> findNearestOrganizations(
+    List<ExemptOrgFrontEndSingleProjection> findNearestOrganizations(
             @Param("longitude") double longitude,
             @Param("latitude") double latitude
 
@@ -41,7 +42,8 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
          e.name AS name,
          e.census_bureau_formatted_address AS address,
          e.ntee_cd as nteeCd,
-         ST_AsText(e.coordinates) AS coordinates
+         ST_X(e.coordinates) AS longitude,
+         ST_Y(e.coordinates) AS latitude
          FROM
              exempt_organizations e
          WHERE
@@ -51,7 +53,7 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
              -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, Religious Institutions (X), Fraternities (Y)
              AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42');
         """, nativeQuery = true)
-    List<ExemptOrgFrontEndProjection> findOrganizationsInBounds(
+    List<ExemptOrgFrontEndSingleProjection> findOrganizationsInBounds(
         @Param("north") double north,
         @Param("south") double south,
         @Param("east") double east,

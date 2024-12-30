@@ -1,9 +1,10 @@
 package com.freefare.backend.projections;
 
-public interface ExemptOrgFrontEndProjection {
+public interface ExemptOrgFrontEndSingleProjection {
     String getEin();
     String getName();
     String getAddress(); // Maps to `Census Bureau Formatted Address AS address`
     String getNteeCd();
-    String getCoordinates(); // WKT string returned by ST_AsText
+    Double getLongitude(); // WKT string returned by ST_AsText
+    Double getLatitude();
 }
