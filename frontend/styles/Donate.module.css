@@ -355,3 +355,67 @@
     height: 100%;
     width: 100%;
 }
+
+.filterBar {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background-color: var(--card-background);
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+}
+
+.filterBar h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--heading-color);
+    font-size: 1rem;
+}
+
+.filterOptions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filterOption {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    background-color: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-color);
+}
+
+.filterOption input[type="checkbox"] {
+    margin: 0;
+}
+
+.filterOption:hover {
+    background-color: var(--sidebar-background);
+}
+
+.filterHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.clearFiltersButton {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-color);
+    background-color: transparent;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clearFiltersButton:hover {
+    background-color: var(--sidebar-background);
+    border-color: var(--text-color);
+}

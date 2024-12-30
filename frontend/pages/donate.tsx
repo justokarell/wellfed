@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { getNearbyDonationLocations } from '../services/donationApi';
 import styles from '../styles/Donate.module.css';
 import { useRouter } from 'next/router';
+import FilterBar from '../components/FilterBar';
 
 const DonateMap = dynamic(
   () => import('../components/DonateMap'),
@@ -26,6 +27,7 @@ const Donate = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialBounds, setInitialBounds] = useState<BoundingBox | null>(null);
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -74,6 +76,15 @@ const Donate = () => {
     fetchInitialLocations();
   }, [currentUser?.uid]);
 
+  const handleFilterChange = (selectedTypes: string[]) => {
+    setActiveFilters(selectedTypes);
+  };
+
+  const filteredLocations = locations.filter(location =>
+    activeFilters.length === 0 ||
+    activeFilters.includes(location.nteeCdDescription.split(' - ')[0])
+  );
+
   return (
     <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
@@ -89,15 +100,20 @@ const Donate = () => {
               </div>
             )}
 
+            <FilterBar
+              onFilterChange={handleFilterChange}
+              locations={locations}
+            />
+
             <div className={styles.locationList}>
               {isLoading ? (
                 <div className={styles.loading}>Loading locations...</div>
-              ) : locations.length === 0 ? (
+              ) : filteredLocations.length === 0 ? (
                 <div className={styles.noLocations}>
-                  No donation locations found in your area.
+                  No donation locations found with selected filters.
                 </div>
               ) : (
-                locations.map(location => (
+                filteredLocations.map(location => (
                   <div
                     key={location.ein}
                     className={`${styles.locationCard} ${selectedLocation?.ein === location.ein ? styles.selected : ''}`}
@@ -116,7 +132,7 @@ const Donate = () => {
 
           <div className={styles.mapContainer}>
             <DonateMap
-              locations={locations}
+              locations={filteredLocations}
               selectedLocation={selectedLocation}
               setLocations={setLocations}
               initialBounds={initialBounds}
