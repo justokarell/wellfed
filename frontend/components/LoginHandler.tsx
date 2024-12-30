@@ -34,7 +34,11 @@ const LoginHandler = ({ formData, children }: LoginHandlerProps) => {
 
             router.push('/');
         } catch (err: any) {
-            setError(err.message || 'Failed to log in');
+            if (err.code === 'auth/invalid-credential') {
+                setError('Invalid username or password');
+            } else {
+                setError(err.message || 'Failed to log in');
+            }
             console.error(err);
         }
 
