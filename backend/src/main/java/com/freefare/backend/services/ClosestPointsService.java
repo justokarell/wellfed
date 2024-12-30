@@ -1,9 +1,9 @@
 package com.freefare.backend.services;
 
-import com.freefare.backend.dtosFrontend.ExemptOrganizationEntityFrontEndDTO;
+import com.freefare.backend.dtosFrontend.ExemptOrgEntityFrontEndDTO;
 import com.freefare.backend.entities.UserEntity;
-import com.freefare.backend.projections.ExemptOrganizationFrontEndProjection;
-import com.freefare.backend.repositories.ExemptOrganizationRepository;
+import com.freefare.backend.projections.ExemptOrgFrontEndProjection;
+import com.freefare.backend.repositories.ExemptOrgRepository;
 import com.freefare.backend.repositories.UserRepository;
 import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 public class ClosestPointsService {
 
     @Autowired
-    private ExemptOrganizationRepository exemptOrganizationRepository;
+    private ExemptOrgRepository exemptOrganizationRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -26,7 +26,7 @@ public class ClosestPointsService {
     private static final double METERS_TO_DEGREE_CONVERSION = 111139.0;
     private static final double METER_DISTANCE_FROM_INPUT_COORDINATE = 1000.0;
 
-    public List<ExemptOrganizationEntityFrontEndDTO> findNearbyLocations(String firebaseUid) {
+    public List<ExemptOrgEntityFrontEndDTO> findNearbyLocations(String firebaseUid) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
 
@@ -34,7 +34,7 @@ public class ClosestPointsService {
         double[] bounds = calculateBounds(userLocation);
 
         // Try finding locations in the bounding box
-        List<ExemptOrganizationFrontEndProjection> boundingBoxLocations = exemptOrganizationRepository
+        List<ExemptOrgFrontEndProjection> boundingBoxLocations = exemptOrganizationRepository
                 .findOrganizationsInBounds(bounds[0], bounds[1], bounds[2], bounds[3]);
 
         // If bounding box locations are empty, find the nearest 20
@@ -47,7 +47,7 @@ public class ClosestPointsService {
         return transformProjectionToDTO(boundingBoxLocations);
     }
 
-    public List<ExemptOrganizationEntityFrontEndDTO> findLocationsInBounds(double north, double south, double east, double west) {
+    public List<ExemptOrgEntityFrontEndDTO> findLocationsInBounds(double north, double south, double east, double west) {
         return transformProjectionToDTO(
                 exemptOrganizationRepository.findOrganizationsInBounds(north, south, east, west)
         );
@@ -69,7 +69,7 @@ public class ClosestPointsService {
         return new double[]{north, south, east, west};
     }
 
-    private List<ExemptOrganizationEntityFrontEndDTO> transformProjectionToDTO(List<ExemptOrganizationFrontEndProjection> projections) {
+    private List<ExemptOrgEntityFrontEndDTO> transformProjectionToDTO(List<ExemptOrgFrontEndProjection> projections) {
         return projections.stream()
                 .map(p -> {
                     List<Double> coordinates = null;
@@ -82,7 +82,7 @@ public class ClosestPointsService {
                         coordinates = List.of(Double.parseDouble(lngLat[0]), Double.parseDouble(lngLat[1]));
                     }
 
-                    return new ExemptOrganizationEntityFrontEndDTO(
+                    return new ExemptOrgEntityFrontEndDTO(
                             p.getEin(),
                             p.getName(),
                             p.getAddress(),

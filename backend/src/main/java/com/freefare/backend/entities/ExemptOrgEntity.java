@@ -10,7 +10,7 @@ import org.locationtech.jts.geom.Point;
 @Entity
 @Table(name = "exempt_organizations")
 @Data
-public class ExemptOrganizationEntity extends AbstractEntity {
+public class ExemptOrgEntity extends AbstractEntity {
 
     @Column(nullable = false)
     private String ein;

@@ -1,7 +1,7 @@
 package com.freefare.backend.services;
 
-import com.freefare.backend.entities.ExemptOrganizationEntity;
-import com.freefare.backend.repositories.ExemptOrganizationRepository;
+import com.freefare.backend.entities.ExemptOrgEntity;
+import com.freefare.backend.repositories.ExemptOrgRepository;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +37,7 @@ public class ExemptOrgDataUploaderService {
     private static final int BATCH_SIZE = 10000;
 
     @Autowired
-    private ExemptOrganizationRepository exemptOrganizationRepository;
+    private ExemptOrgRepository exemptOrgRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -58,13 +58,13 @@ public class ExemptOrgDataUploaderService {
             }
             // Initialize a variable to hold each record from the CSV and a list for batch processing.
             String[] record;
-            List<ExemptOrganizationEntity> batchList = new ArrayList<>();
+            List<ExemptOrgEntity> batchList = new ArrayList<>();
             int count = 0;
 
             // Iterate over each record in the CSV file.
             while ((record = reader.readNext()) != null) {
                 try {
-                    ExemptOrganizationEntity org = createExemptOrg(record, headerMap, count);
+                    ExemptOrgEntity org = createExemptOrg(record, headerMap, count);
                     batchList.add(org);
 
                     if (batchList.size() == BATCH_SIZE) {
@@ -91,7 +91,7 @@ public class ExemptOrgDataUploaderService {
         }
     }
 
-    private void batchInsert(List<ExemptOrganizationEntity> batchList) {
+    private void batchInsert(List<ExemptOrgEntity> batchList) {
         String sql = "INSERT INTO exempt_organizations (ext_id, created_at, updated_at, is_deleted, ein, name, ico, street, city, state, zip, group_exemption_number, " +
                 "subsection, affiliation, classification, ruling, deductibility, foundation, activity, organization, " +
                 "status, tax_period, asset_cd, income_cd, filing_req_cd, pf_filing_req_cd, acct_pd, asset_amt, " +
@@ -101,7 +101,7 @@ public class ExemptOrgDataUploaderService {
         jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
             @Override
             public void setValues(PreparedStatement ps, int i) throws SQLException {
-                ExemptOrganizationEntity org = batchList.get(i);
+                ExemptOrgEntity org = batchList.get(i);
                 ps.setObject(1, UUID.randomUUID());
                 ps.setTimestamp(2, new Timestamp(System.currentTimeMillis()));
                 ps.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
@@ -155,8 +155,8 @@ public class ExemptOrgDataUploaderService {
         });
     }
 
-    private ExemptOrganizationEntity createExemptOrg(String[] record, Map<String, Integer> headerMap, Integer rowNumber) {
-        ExemptOrganizationEntity org = new ExemptOrganizationEntity();
+    private ExemptOrgEntity createExemptOrg(String[] record, Map<String, Integer> headerMap, Integer rowNumber) {
+        ExemptOrgEntity org = new ExemptOrgEntity();
         
         org.setEin(record[headerMap.get("EIN")]);
         org.setName(record[headerMap.get("NAME")]);

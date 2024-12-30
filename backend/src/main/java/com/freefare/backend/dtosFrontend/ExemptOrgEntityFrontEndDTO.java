@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 @AllArgsConstructor
-public class ExemptOrganizationEntityFrontEndDTO {
+public class ExemptOrgEntityFrontEndDTO {
     private String ein;
     private String name;
     private String address;

@@ -1,7 +1,7 @@
 package com.freefare.backend.repositories;
 
-import com.freefare.backend.entities.ExemptOrganizationEntity;
-import com.freefare.backend.projections.ExemptOrganizationFrontEndProjection;
+import com.freefare.backend.entities.ExemptOrgEntity;
+import com.freefare.backend.projections.ExemptOrgFrontEndProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -11,7 +11,7 @@ import java.util.List;
 import org.springframework.data.repository.query.Param;
 
 @Repository
-public interface ExemptOrganizationRepository extends JpaRepository<ExemptOrganizationEntity, Long> {
+public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long> {
 
     // Aliases "AS" necessary to tie it back to its associated Projection method names
     @Query(value = """
@@ -29,7 +29,7 @@ public interface ExemptOrganizationRepository extends JpaRepository<ExemptOrgani
                                  ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography) ASC
             LIMIT 20
         """, nativeQuery = true)
-    List<ExemptOrganizationFrontEndProjection> findNearestOrganizations(
+    List<ExemptOrgFrontEndProjection> findNearestOrganizations(
             @Param("longitude") double longitude,
             @Param("latitude") double latitude
 
@@ -51,7 +51,7 @@ public interface ExemptOrganizationRepository extends JpaRepository<ExemptOrgani
              -- Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, Religious Institutions (X), Fraternities (Y)
              AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42');
         """, nativeQuery = true)
-    List<ExemptOrganizationFrontEndProjection> findOrganizationsInBounds(
+    List<ExemptOrgFrontEndProjection> findOrganizationsInBounds(
         @Param("north") double north,
         @Param("south") double south,
         @Param("east") double east,
