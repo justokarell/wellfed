@@ -96,19 +96,19 @@ public class ClosestPointsService {
     }
 
     private List<Double[]> calculateMinMaxCoordinates(List<ExemptOrgFrontEndSingleDTO> projections, Point userLocation) {
-        double minLat = userLocation.getY();
-        double maxLat = userLocation.getY();
-        double minLon = userLocation.getX();
-        double maxLon = userLocation.getX();
+        double minLat = Double.MAX_VALUE;
+        double maxLat = Double.MIN_VALUE;
+        double minLon = Double.MAX_VALUE;
+        double maxLon = Double.MIN_VALUE;
 
         for (ExemptOrgFrontEndSingleDTO exemptOrg : projections) {
             double lat = exemptOrg.getLatitude();
             double lon = exemptOrg.getLongitude();
 
-            if (lat < minLat) minLat = lat;
-            if (lat > maxLat) maxLat = lat;
-            if (lon < minLon) minLon = lon;
-            if (lon > maxLon) maxLon = lon;
+            minLat = Math.min(minLat, lat);
+            maxLat = Math.max(maxLat, lat);
+            minLon = Math.min(minLon, lon);
+            maxLon = Math.max(maxLon, lon);
         }
 
         return List.of(new Double[]{minLat, maxLat}, new Double[]{minLon, maxLon});
