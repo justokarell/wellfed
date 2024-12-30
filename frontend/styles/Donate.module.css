@@ -419,3 +419,93 @@
     background-color: var(--sidebar-background);
     border-color: var(--text-color);
 }
+
+.filterBarContainer {
+    padding: 1rem 2rem;
+    background-color: rgba(236, 72, 153, 0.03);
+    border-bottom: 1px solid var(--card-border);
+}
+
+.filterBarNew {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.filterControls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.filterDropdown {
+    position: relative;
+}
+
+.dropdownButton {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--page-background);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-color);
+}
+
+.dropdownButton:hover {
+    background-color: var(--sidebar-background);
+}
+
+.filterCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background-color: var(--text-color);
+    color: var(--card-background);
+    border-radius: 10px;
+    font-size: 0.75rem;
+}
+
+.dropdownArrow {
+    font-size: 0.75rem;
+}
+
+.dropdownContent {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.5rem;
+    background-color: var(--page-background);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    min-width: 200px;
+    max-height: 300px;
+    overflow-y: auto;
+    color: var(--text-color);
+}
+
+.dropdownItem {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    color: var(--text-color);
+}
+
+.dropdownItem:hover {
+    background-color: var(--sidebar-background);
+}
+
+.dropdownItem input[type="checkbox"] {
+    margin: 0;
+}

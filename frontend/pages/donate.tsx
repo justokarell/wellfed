@@ -89,6 +89,12 @@ const Donate = () => {
     <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
       <div className={styles.mainContent}>
+        <div className={styles.filterBarContainer}>
+          <FilterBar
+            onFilterChange={handleFilterChange}
+            locations={locations}
+          />
+        </div>
         <div className={styles.container}>
           <div className={styles.sidebar}>
             <h1>Donate Food</h1>
@@ -99,11 +105,6 @@ const Donate = () => {
                 {error}
               </div>
             )}
-
-            <FilterBar
-              onFilterChange={handleFilterChange}
-              locations={locations}
-            />
 
             <div className={styles.locationList}>
               {isLoading ? (
