@@ -78,7 +78,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
               id: location.ein,
               name: location.name,
               address: location.address,
-              type: location.nteeCdDescription,
+              type: location.nteeCdDescription.split(' - ')[0],
             },
             geometry: {
               type: 'Point',
@@ -101,11 +101,11 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
           'circle-color': [
             'step',
             ['get', 'point_count'],
-            '#ff6b6b',
+            '#fca5a5',  // Light red for small clusters
             5,
-            '#ff4040',
+            '#ef4444',  // Medium red for medium clusters
             10,
-            '#ff0000'
+            '#dc2626'   // Dark red for large clusters
           ],
           'circle-radius': [
             'step',
@@ -142,10 +142,28 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
           'circle-color': [
             'match',
             ['get', 'type'],
-            'Community Fridge', '#2563eb',
-            'Food Bank', '#22c55e',
-            'Donation Center', '#dc2626',
-            '#ff4040'  // default color if no match
+            'Food Programs', '#2563eb',  // blue
+            'Food Bank', '#22c55e',      // green
+            'Soup Kitchen', '#dc2626',   // red
+            'Meals on Wheels', '#7c3aed', // purple
+            'K30', '#2563eb',            // blue
+            'K31', '#22c55e',            // green
+            'K35', '#7c3aed',            // purple (changed from red)
+            'K36', '#7c3aed',            // purple
+            'X19', '#eab308',            // yellow
+            'X20', '#eab308',
+            'X21', '#eab308',
+            'X22', '#eab308',
+            'X30', '#eab308',
+            'X40', '#eab308',
+            'X50', '#eab308',
+            'X70', '#eab308',
+            'X90', '#eab308',
+            'X99', '#eab308',
+            'Y40', '#ec4899',            // pink
+            'Y41', '#ec4899',
+            'Y42', '#ec4899',
+            '#eab308'  // default to yellow if no match
           ],
           'circle-radius': 12,
           'circle-stroke-width': 1,
@@ -295,7 +313,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
             id: location.ein,
             name: location.name,
             address: location.address,
-            type: location.nteeCdDescription,
+            type: location.nteeCdDescription.split(' - ')[0],
           },
           geometry: {
             type: 'Point',
