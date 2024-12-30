@@ -82,17 +82,36 @@ public class ClosestPointsService {
         return new double[]{north, south, east, west};
     }
 
-    private List<Double> calculateCentroid(List<ExemptOrgFrontEndSingleDTO> projections, Point userLocation) {
+    private List<Double> calculateCentroid(List<ExemptOrgFrontEndSingleDTO> dtos, Point userLocation) {
         double sumX = userLocation.getX();
         double sumY = userLocation.getY();
-        int count = projections.size() + 1; // Have to include user's location
+        int count = dtos.size() + 1; // Have to include user's location
 
-        for (ExemptOrgFrontEndSingleDTO exemptOrg : projections) {
-            sumX += exemptOrg.getLongitude();
-            sumY += exemptOrg.getLatitude();
+        for (ExemptOrgFrontEndSingleDTO dto : dtos) {
+            sumX += dto.getLongitude();
+            sumY += dto.getLatitude();
             }
 
         return List.of(sumX / count, sumY / count);
+    }
+
+    private List<Double[]> calculateMinMaxCoordinates(List<ExemptOrgFrontEndSingleDTO> projections, Point userLocation) {
+        double minLat = userLocation.getY();
+        double maxLat = userLocation.getY();
+        double minLon = userLocation.getX();
+        double maxLon = userLocation.getX();
+
+        for (ExemptOrgFrontEndSingleDTO exemptOrg : projections) {
+            double lat = exemptOrg.getLatitude();
+            double lon = exemptOrg.getLongitude();
+
+            if (lat < minLat) minLat = lat;
+            if (lat > maxLat) maxLat = lat;
+            if (lon < minLon) minLon = lon;
+            if (lon > maxLon) maxLon = lon;
+        }
+
+        return List.of(new Double[]{minLat, maxLat}, new Double[]{minLon, maxLon});
     }
 
     private List<ExemptOrgFrontEndSingleDTO> transformProjectionToDTO(List<ExemptOrgFrontEndSingleProjection> projections) {
