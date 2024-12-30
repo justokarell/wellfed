@@ -83,6 +83,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
               name: location.name,
               address: location.address,
               type: location.nteeCdDescription.split(' - ')[0],
+              description: location.nteeCdDescription.split(' - ')[1] || '',
             },
             geometry: {
               type: 'Point',
@@ -221,7 +222,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
             <div class="${styles.popup}">
               <h3>${properties?.name}</h3>
               <p>${properties?.address}</p>
-              <p>Type: ${properties?.type}</p>
+              <p>${properties?.type} - ${properties?.description}</p>
             </div>
           `)
           .addTo(currentMap);
@@ -318,6 +319,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
             name: location.name,
             address: location.address,
             type: location.nteeCdDescription.split(' - ')[0],
+            description: location.nteeCdDescription.split(' - ')[1] || '',
           },
           geometry: {
             type: 'Point',
