@@ -1,5 +1,6 @@
 package com.freefare.backend.services;
 
+import com.freefare.backend.dtos.BoundingBoxDTO;
 import com.freefare.backend.dtosFrontend.ExemptOrgFrontEndSingleDTO;
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.projections.ExemptOrgFrontEndSingleProjection;
@@ -28,45 +29,43 @@ public class ClosestPointsService {
     private static final double METER_DISTANCE_FROM_INPUT_COORDINATE = 1000.0;
 
     public ExemptOrgFrontEndResponseDTO findNearbyLocations(String firebaseUid) {
-        List<ExemptOrgFrontEndSingleDTO> organizations;
-        List<Double> centroid;
+        List<ExemptOrgFrontEndSingleDTO> organizationDTOs;
 
         // Find user
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
 
         Point userLocation = user.getCoordinates();
-        double[] bounds = calculateBounds(userLocation);
+        BoundingBoxDTO userBounds = calculateUserBounds(userLocation);
 
         // Try finding locations in the bounding box
-        List<ExemptOrgFrontEndSingleProjection> boundingBoxLocations = exemptOrganizationRepository
-                .findOrganizationsInBounds(bounds[0], bounds[1], bounds[2], bounds[3]);
+        List<ExemptOrgFrontEndSingleProjection> boundingBoxOrganizationProjections = exemptOrganizationRepository
+                .findOrganizationsInBounds(userBounds.getWest(), userBounds.getSouth(), userBounds.getEast(), userBounds.getNorth());
 
-        if (!boundingBoxLocations.isEmpty()) {
-            organizations = transformProjectionToDTO(boundingBoxLocations);
-            centroid = List.of(userLocation.getX(), userLocation.getY());
-            return new ExemptOrgFrontEndResponseDTO(organizations, centroid);
+        if (!boundingBoxOrganizationProjections.isEmpty()) {
+            organizationDTOs = transformProjectionToDTO(boundingBoxOrganizationProjections);
+            return new ExemptOrgFrontEndResponseDTO(organizationDTOs, userBounds);
 
         // If bounding box locations are empty, find the nearest 20
         } else {
             List<ExemptOrgFrontEndSingleProjection> nearestOrganizationProjections = exemptOrganizationRepository
                     .findNearestOrganizations(userLocation.getX(), userLocation.getY());
-            organizations = transformProjectionToDTO(nearestOrganizationProjections);
+            organizationDTOs = transformProjectionToDTO(nearestOrganizationProjections);
             
-            // Calculate the centroid including the user's location
-            centroid = calculateCentroid(organizations, userLocation);
-            return new ExemptOrgFrontEndResponseDTO(organizations, centroid);
+            // Calculate the bounding box to center the map, including the user's location
+            BoundingBoxDTO loadingBoundingBox = calculateLoadingBoundingBox(organizationDTOs, userLocation);
+            return new ExemptOrgFrontEndResponseDTO(organizationDTOs, loadingBoundingBox);
         }
     }
 
     public ExemptOrgFrontEndResponseDTO findLocationsInBounds(double north, double south, double east, double west) {
         List<ExemptOrgFrontEndSingleDTO> organizations = transformProjectionToDTO(
-                exemptOrganizationRepository.findOrganizationsInBounds(north, south, east, west));
+                exemptOrganizationRepository.findOrganizationsInBounds(west, south, east, north));
 
-        return new ExemptOrgFrontEndResponseDTO(organizations, null);
+        return new ExemptOrgFrontEndResponseDTO(organizations);
     }
 
-    private double[] calculateBounds(Point userLocation) {
+    private BoundingBoxDTO calculateUserBounds(Point userLocation) {
         double latitude = userLocation.getY();
         double longitude = userLocation.getX();
 
@@ -79,31 +78,31 @@ public class ClosestPointsService {
         double east = longitude + metersToDegreesLon;
         double west = longitude - metersToDegreesLon;
 
-        return new double[]{north, south, east, west};
+        return new BoundingBoxDTO(west, south, east, north);
     }
 
-    private List<Double> calculateCentroid(List<ExemptOrgFrontEndSingleDTO> dtos, Point userLocation) {
-        double sumX = userLocation.getX();
-        double sumY = userLocation.getY();
-        int count = dtos.size() + 1; // Have to include user's location
+    private BoundingBoxDTO calculateLoadingBoundingBox(List<ExemptOrgFrontEndSingleDTO> dtos, Point userLocation) {
+        // Validate input
+        if (dtos == null || dtos.isEmpty()) {
+            return new BoundingBoxDTO(userLocation.getX(), userLocation.getY(), userLocation.getX(), userLocation.getY());
+        }
 
-        for (ExemptOrgFrontEndSingleDTO dto : dtos) {
-            sumX += dto.getLongitude();
-            sumY += dto.getLatitude();
-            }
+        // Initialize boundaries with user's location
+        double minLon = userLocation.getX(); // West
+        double minLat = userLocation.getY(); // South
 
-        return List.of(sumX / count, sumY / count);
-    }
+        double maxLon = userLocation.getX(); // East
+        double maxLat = userLocation.getY(); // North
 
-    private List<Double[]> calculateMinMaxCoordinates(List<ExemptOrgFrontEndSingleDTO> projections, Point userLocation) {
-        double minLat = Double.MAX_VALUE;
-        double maxLat = Double.MIN_VALUE;
-        double minLon = Double.MAX_VALUE;
-        double maxLon = Double.MIN_VALUE;
+        for (ExemptOrgFrontEndSingleDTO exemptOrg : dtos) {
 
-        for (ExemptOrgFrontEndSingleDTO exemptOrg : projections) {
             double lat = exemptOrg.getLatitude();
             double lon = exemptOrg.getLongitude();
+
+            // Validate coordinates
+            if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                throw new IllegalArgumentException("Invalid latitude or longitude value in projections");
+            }
 
             minLat = Math.min(minLat, lat);
             maxLat = Math.max(maxLat, lat);
@@ -111,7 +110,13 @@ public class ClosestPointsService {
             maxLon = Math.max(maxLon, lon);
         }
 
-        return List.of(new Double[]{minLat, maxLat}, new Double[]{minLon, maxLon});
+        // Handle International Date Line wraparound
+        if (Math.abs(maxLon - minLon) > 180) {
+            maxLon = maxLon < 0 ? maxLon + 360 : maxLon;
+            minLon = minLon < 0 ? minLon + 360 : minLon;
+        }
+
+        return new BoundingBoxDTO(minLon, minLat, maxLon, maxLat);
     }
 
     private List<ExemptOrgFrontEndSingleDTO> transformProjectionToDTO(List<ExemptOrgFrontEndSingleProjection> projections) {

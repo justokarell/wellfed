@@ -54,9 +54,9 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
              AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42');
         """, nativeQuery = true)
     List<ExemptOrgFrontEndSingleProjection> findOrganizationsInBounds(
-        @Param("north") double north,
+        @Param("west") double west,
         @Param("south") double south,
         @Param("east") double east,
-        @Param("west") double west
+        @Param("north") double north
     );
 }
