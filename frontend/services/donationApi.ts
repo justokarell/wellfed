@@ -1,9 +1,8 @@
-import type { DonationLocation, MapBounds } from '../types/types';
+import type { DonationLocation, MapBounds, DonationResponse } from '../types/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-export const getNearbyDonationLocations = async (firebaseUid: string): Promise<DonationLocation[]> => {
-    console.log('Calling API:', `${API_BASE_URL}/donation-locations/nearby/${firebaseUid}`);
+export const getNearbyDonationLocations = async (firebaseUid: string): Promise<DonationResponse> => {
     const response = await fetch(`${API_BASE_URL}/donation-locations/nearby/${firebaseUid}`);
 
     if (!response.ok) {
@@ -35,5 +34,6 @@ export const getDonationLocationsInBounds = async (bounds: MapBounds): Promise<D
         throw new Error(errorData.message || 'Failed to fetch locations in bounds');
     }
 
-    return response.json();
+    const data = await response.json();
+    return data.organizations;
 }; 

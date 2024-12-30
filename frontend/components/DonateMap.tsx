@@ -13,9 +13,10 @@ interface DonateMapProps {
   locations: DonationLocation[];
   selectedLocation: DonationLocation | null;
   setLocations: (locations: DonationLocation[]) => void;
+  initialCenter: [number, number] | null;
 }
 
-const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps) => {
+const DonateMap = ({ locations, selectedLocation, setLocations, initialCenter }: DonateMapProps) => {
   const { isDarkMode } = useTheme();
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
@@ -46,10 +47,25 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
 
+    console.log('Initializing map with center:', initialCenter);
+    console.log('Mapbox token exists:', !!mapboxgl.accessToken);
+    console.log('Locations available:', locations.length);
+
+    if (!mapboxgl.accessToken) {
+      console.error('Mapbox token is missing!');
+      return;
+    }
+
+    // Wait for initialCenter to be available
+    if (!initialCenter) {
+      console.log('Waiting for initial center to be available...');
+      return;
+    }
+
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/streets-v12',
-      center: [-73.935242, 40.730610], // Default to NYC coordinates
+      center: initialCenter,
       zoom: 12,
       pitch: 0,
       bearing: 0,
@@ -58,15 +74,14 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
 
     const currentMap = map.current;
 
-    // Add navigation control back
-    currentMap.addControl(
-      new mapboxgl.NavigationControl({
-        showCompass: false
-      }),
-      'bottom-right'
-    );
+    // Add error handling
+    currentMap.on('error', (e) => {
+      console.error('Mapbox error:', e);
+    });
 
+    // Add load handler
     currentMap.on('load', () => {
+      console.log('Map loaded successfully');
       // Only set up initial source and layers, don't fetch new data
       currentMap.addSource('donations', {
         type: 'geojson',
@@ -82,7 +97,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
             },
             geometry: {
               type: 'Point',
-              coordinates: location.coordinates
+              coordinates: [location.longitude, location.latitude]
             }
           }))
         },
@@ -241,7 +256,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
     return () => {
       map.current?.remove();
     };
-  }, [mapContainer]); // Remove isDarkMode dependency since we're using streets style
+  }, [mapContainer, initialCenter, locations]);
 
   // Add this function to handle manual refresh
   const handleRefresh = async () => {
@@ -279,14 +294,14 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
 
     // First fly to the location
     currentMap.flyTo({
-      center: selectedLocation.coordinates,
+      center: [selectedLocation.longitude, selectedLocation.latitude],
       zoom: 15,
       essential: true
     });
 
     // Then create and store the new popup
     currentPopup.current = new mapboxgl.Popup()
-      .setLngLat(selectedLocation.coordinates)
+      .setLngLat([selectedLocation.longitude, selectedLocation.latitude])
       .setHTML(`
         <div class="${styles.popup}">
           <h3>${selectedLocation.name}</h3>
@@ -317,7 +332,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations }: DonateMapProps
           },
           geometry: {
             type: 'Point',
-            coordinates: location.coordinates
+            coordinates: [location.longitude, location.latitude]
           }
         }))
       });

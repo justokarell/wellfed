@@ -23,6 +23,7 @@ const Donate = () => {
   const [locations, setLocations] = useState<DonationLocation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [initialCenter, setInitialCenter] = useState<[number, number] | null>(null);
 
   useEffect(() => {
     const fetchInitialLocations = async () => {
@@ -34,7 +35,8 @@ const Donate = () => {
         console.log('Fetching locations for user:', currentUser.uid);
         const data = await getNearbyDonationLocations(currentUser.uid);
         console.log('Received locations:', data);
-        setLocations(data);
+        setLocations(data.organizations);
+        setInitialCenter(data.centroid);
       } catch (err) {
         console.error('Detailed error:', err);
         if (err instanceof Error && err.message.includes('complete your profile')) {
@@ -95,6 +97,7 @@ const Donate = () => {
               locations={locations}
               selectedLocation={selectedLocation}
               setLocations={setLocations}
+              initialCenter={initialCenter}
             />
           </div>
         </div>

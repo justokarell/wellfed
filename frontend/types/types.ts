@@ -3,7 +3,8 @@ export interface DonationLocation {
   name: string;
   address: string;
   nteeCdDescription: string;
-  coordinates: [number, number]; // [longitude, latitude]
+  longitude: number;
+  latitude: number;
 }
 
 export interface MapBounds {
@@ -11,4 +12,9 @@ export interface MapBounds {
   south: number;
   east: number;
   west: number;
+}
+
+export interface DonationResponse {
+  organizations: DonationLocation[];
+  centroid: [number, number]; // [longitude, latitude]
 } 
