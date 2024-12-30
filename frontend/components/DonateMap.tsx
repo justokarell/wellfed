@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import type { DonationLocation } from '../types/types';
+import type { DonationLocation, BoundingBox } from '../types/types';
 import { useTheme } from '../context/ThemeContext';
 import styles from '../styles/Donate.module.css';
 import { getDonationLocationsInBounds } from '../services/donationApi';
@@ -13,10 +13,10 @@ interface DonateMapProps {
   locations: DonationLocation[];
   selectedLocation: DonationLocation | null;
   setLocations: (locations: DonationLocation[]) => void;
-  initialCenter: [number, number] | null;
+  initialBounds: BoundingBox | null;
 }
 
-const DonateMap = ({ locations, selectedLocation, setLocations, initialCenter }: DonateMapProps) => {
+const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }: DonateMapProps) => {
   const { isDarkMode } = useTheme();
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
@@ -45,13 +45,16 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialCenter }:
 
   // Initialize map
   useEffect(() => {
-    if (!mapContainer.current || map.current || !initialCenter) return; // Don't initialize until we have initialCenter
+    if (!mapContainer.current || map.current || !initialBounds) return;
 
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/streets-v12',
-      center: initialCenter,
-      zoom: 12,
+      bounds: [
+        [initialBounds.west, initialBounds.south],
+        [initialBounds.east, initialBounds.north]
+      ],
+      fitBoundsOptions: { padding: 50 },
       pitch: 0,
       bearing: 0,
       antialias: true
@@ -242,7 +245,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialCenter }:
     return () => {
       map.current?.remove();
     };
-  }, [mapContainer, initialCenter]);
+  }, [mapContainer, initialBounds]);
 
   // Add this function to handle manual refresh
   const handleRefresh = async () => {

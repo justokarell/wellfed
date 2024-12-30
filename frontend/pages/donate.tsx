@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import type { DonationLocation } from '../types/types';
+import type { DonationLocation, BoundingBox } from '../types/types';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useTheme } from '../context/ThemeContext';
@@ -23,7 +23,7 @@ const Donate = () => {
   const [locations, setLocations] = useState<DonationLocation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [initialCenter, setInitialCenter] = useState<[number, number] | null>(null);
+  const [initialBounds, setInitialBounds] = useState<BoundingBox | null>(null);
 
   useEffect(() => {
     const fetchInitialLocations = async () => {
@@ -36,8 +36,8 @@ const Donate = () => {
         const data = await getNearbyDonationLocations(currentUser.uid);
         console.log('Received locations:', data);
         setLocations(data.organizations);
-        if (data.centroid) {
-          setInitialCenter(data.centroid);
+        if (data.boundingBox) {
+          setInitialBounds(data.boundingBox);
         }
       } catch (err) {
         console.error('Detailed error:', err);
@@ -99,7 +99,7 @@ const Donate = () => {
               locations={locations}
               selectedLocation={selectedLocation}
               setLocations={setLocations}
-              initialCenter={initialCenter}
+              initialBounds={initialBounds}
             />
           </div>
         </div>

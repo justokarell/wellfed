@@ -14,8 +14,15 @@ export interface MapBounds {
   west: number;
 }
 
+export interface BoundingBox {
+  west: number;   // min longitude
+  south: number;  // min latitude
+  east: number;   // max longitude
+  north: number;  // max latitude
+}
+
 // Add new interface for the API response
 export interface DonationLocationsResponse {
   organizations: DonationLocation[];
-  centroid: [number, number];
+  boundingBox: BoundingBox;
 } 
