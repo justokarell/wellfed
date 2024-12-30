@@ -1,8 +1,8 @@
-import type { DonationLocation, MapBounds, DonationResponse } from '../types/types';
+import type { DonationLocation, MapBounds, DonationLocationsResponse } from '../types/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-export const getNearbyDonationLocations = async (firebaseUid: string): Promise<DonationResponse> => {
+export const getNearbyDonationLocations = async (firebaseUid: string): Promise<DonationLocationsResponse> => {
     const response = await fetch(`${API_BASE_URL}/donation-locations/nearby/${firebaseUid}`);
 
     if (!response.ok) {

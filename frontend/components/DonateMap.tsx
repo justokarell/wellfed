@@ -45,22 +45,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialCenter }:
 
   // Initialize map
   useEffect(() => {
-    if (!mapContainer.current || map.current) return;
-
-    console.log('Initializing map with center:', initialCenter);
-    console.log('Mapbox token exists:', !!mapboxgl.accessToken);
-    console.log('Locations available:', locations.length);
-
-    if (!mapboxgl.accessToken) {
-      console.error('Mapbox token is missing!');
-      return;
-    }
-
-    // Wait for initialCenter to be available
-    if (!initialCenter) {
-      console.log('Waiting for initial center to be available...');
-      return;
-    }
+    if (!mapContainer.current || map.current || !initialCenter) return; // Don't initialize until we have initialCenter
 
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
@@ -74,14 +59,15 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialCenter }:
 
     const currentMap = map.current;
 
-    // Add error handling
-    currentMap.on('error', (e) => {
-      console.error('Mapbox error:', e);
-    });
+    // Add navigation control back
+    currentMap.addControl(
+      new mapboxgl.NavigationControl({
+        showCompass: false
+      }),
+      'bottom-right'
+    );
 
-    // Add load handler
     currentMap.on('load', () => {
-      console.log('Map loaded successfully');
       // Only set up initial source and layers, don't fetch new data
       currentMap.addSource('donations', {
         type: 'geojson',
@@ -256,7 +242,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialCenter }:
     return () => {
       map.current?.remove();
     };
-  }, [mapContainer, initialCenter, locations]);
+  }, [mapContainer, initialCenter]);
 
   // Add this function to handle manual refresh
   const handleRefresh = async () => {

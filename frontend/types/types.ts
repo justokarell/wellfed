@@ -14,7 +14,8 @@ export interface MapBounds {
   west: number;
 }
 
-export interface DonationResponse {
+// Add new interface for the API response
+export interface DonationLocationsResponse {
   organizations: DonationLocation[];
-  centroid: [number, number]; // [longitude, latitude]
+  centroid: [number, number];
 } 

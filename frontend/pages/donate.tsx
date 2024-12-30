@@ -36,7 +36,9 @@ const Donate = () => {
         const data = await getNearbyDonationLocations(currentUser.uid);
         console.log('Received locations:', data);
         setLocations(data.organizations);
-        setInitialCenter(data.centroid);
+        if (data.centroid) {
+          setInitialCenter(data.centroid);
+        }
       } catch (err) {
         console.error('Detailed error:', err);
         if (err instanceof Error && err.message.includes('complete your profile')) {
