@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { getNearbyDonationLocations } from '../services/donationApi';
 import styles from '../styles/Donate.module.css';
+import { useRouter } from 'next/router';
 
 const DonateMap = dynamic(
   () => import('../components/DonateMap'),
@@ -18,12 +19,31 @@ const DonateMap = dynamic(
 
 const Donate = () => {
   const { isDarkMode } = useTheme();
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [selectedLocation, setSelectedLocation] = useState<DonationLocation | null>(null);
   const [locations, setLocations] = useState<DonationLocation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialBounds, setInitialBounds] = useState<BoundingBox | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !currentUser) {
+      router.replace('/login');
+    }
+  }, [currentUser, authLoading, router]);
+
+  if (authLoading || !currentUser) {
+    return (
+      <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+        <NavBar />
+        <div className={styles.mainContent}>
+          <div className={styles.loading}>Loading...</div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   useEffect(() => {
     const fetchInitialLocations = async () => {
