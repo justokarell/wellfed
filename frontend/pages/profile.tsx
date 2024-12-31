@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useEffect } from 'react';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
@@ -8,11 +8,16 @@ import { useAuth } from '../context/AuthContext';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import ProfileSidebar from '../components/ProfileSidebar';
+import InventoryTab from '../components/profile/InventoryTab';
+import DonationsTab from '../components/profile/DonationsTab';
+import SettingsTab from '../components/profile/SettingsTab';
 
 const Profile: React.FC = () => {
     const { isDarkMode } = useTheme();
     const { currentUser } = useAuth();
     const router = useRouter();
+    const [activeTab, setActiveTab] = useState('overview');
 
     useEffect(() => {
         // If no user is logged in, redirect to login page
@@ -40,80 +45,102 @@ const Profile: React.FC = () => {
         { type: 'donation', title: 'Catering Surplus', date: '2 weeks ago', status: 'expired' },
     ];
 
+    const renderTabContent = () => {
+        switch (activeTab) {
+            case 'inventory':
+                return <InventoryTab />;
+            case 'donations':
+                return <DonationsTab />;
+            case 'settings':
+                return <SettingsTab />;
+            default:
+                return (
+                    <>
+                        <div className={styles.statsGrid}>
+                            <div className={styles.statCard}>
+                                <span className={styles.statNumber}>{userStats.donationsPosted}</span>
+                                <span className={styles.statLabel}>Donations Posted</span>
+                            </div>
+                            <div className={styles.statCard}>
+                                <span className={styles.statNumber}>{userStats.foodSaved}</span>
+                                <span className={styles.statLabel}>Food Saved</span>
+                            </div>
+                            <div className={styles.statCard}>
+                                <span className={styles.statNumber}>{userStats.peopleHelped}</span>
+                                <span className={styles.statLabel}>People Helped</span>
+                            </div>
+                            <div className={styles.statCard}>
+                                <span className={styles.statNumber}>{userStats.memberSince}</span>
+                                <span className={styles.statLabel}>Member Since</span>
+                            </div>
+                        </div>
+
+                        <div className={styles.activitySection}>
+                            <h2 className={styles.sectionTitle}>Recent Activity</h2>
+                            <div className={styles.activityList}>
+                                {recentActivity.map((activity, index) => (
+                                    <div key={index} className={styles.activityCard}>
+                                        <div className={styles.activityInfo}>
+                                            <h3 className={styles.activityTitle}>{activity.title}</h3>
+                                            <span className={styles.activityDate}>{activity.date}</span>
+                                        </div>
+                                        <span className={`${styles.activityStatus} ${styles[activity.status]}`}>
+                                            {activity.status}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className={styles.actionButtons}>
+                            <Link href="/donate" className={styles.primaryButton}>
+                                Post New Donation
+                            </Link>
+                            <Link href="/my-donations" className={styles.secondaryButton}>
+                                View All Donations
+                            </Link>
+                        </div>
+                    </>
+                );
+        }
+    };
+
     return (
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
             <NavBar />
 
             <div className={styles.content}>
-                <div className={styles.profileHeader}>
-                    <div className={styles.profileImage}>
-                        {currentUser?.photoURL ? (
-                            <Image
-                                src={currentUser.photoURL}
-                                alt="Profile"
-                                width={120}
-                                height={120}
-                                className={styles.avatar}
-                            />
-                        ) : (
-                            <div className={styles.avatarPlaceholder}>
-                                {currentUser?.displayName?.[0] || currentUser?.email?.[0] || '?'}
+                <div className={styles.layout}>
+                    <ProfileSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+                    <div className={styles.mainContent}>
+                        <div className={styles.profileHeader}>
+                            <div className={styles.profileImage}>
+                                {currentUser?.photoURL ? (
+                                    <Image
+                                        src={currentUser.photoURL}
+                                        alt="Profile"
+                                        width={120}
+                                        height={120}
+                                        className={styles.avatar}
+                                    />
+                                ) : (
+                                    <div className={styles.avatarPlaceholder}>
+                                        {currentUser?.displayName?.[0] || currentUser?.email?.[0] || '?'}
+                                    </div>
+                                )}
                             </div>
-                        )}
-                    </div>
 
-                    <div className={styles.profileInfo}>
-                        <h1 className={styles.userName}>
-                            {currentUser?.displayName || currentUser?.email?.split('@')[0]}
-                        </h1>
-                        <p className={styles.userEmail}>{currentUser?.email}</p>
-                        <button className={styles.editButton}>Edit Profile</button>
-                    </div>
-                </div>
-
-                <div className={styles.statsGrid}>
-                    <div className={styles.statCard}>
-                        <span className={styles.statNumber}>{userStats.donationsPosted}</span>
-                        <span className={styles.statLabel}>Donations Posted</span>
-                    </div>
-                    <div className={styles.statCard}>
-                        <span className={styles.statNumber}>{userStats.foodSaved}</span>
-                        <span className={styles.statLabel}>Food Saved</span>
-                    </div>
-                    <div className={styles.statCard}>
-                        <span className={styles.statNumber}>{userStats.peopleHelped}</span>
-                        <span className={styles.statLabel}>People Helped</span>
-                    </div>
-                    <div className={styles.statCard}>
-                        <span className={styles.statNumber}>{userStats.memberSince}</span>
-                        <span className={styles.statLabel}>Member Since</span>
-                    </div>
-                </div>
-
-                <div className={styles.activitySection}>
-                    <h2 className={styles.sectionTitle}>Recent Activity</h2>
-                    <div className={styles.activityList}>
-                        {recentActivity.map((activity, index) => (
-                            <div key={index} className={styles.activityCard}>
-                                <div className={styles.activityInfo}>
-                                    <h3 className={styles.activityTitle}>{activity.title}</h3>
-                                    <span className={styles.activityDate}>{activity.date}</span>
-                                </div>
-                                <span className={`${styles.activityStatus} ${styles[activity.status]}`}>
-                                    {activity.status}
-                                </span>
+                            <div className={styles.profileInfo}>
+                                <h1 className={styles.userName}>
+                                    {currentUser?.displayName || currentUser?.email?.split('@')[0]}
+                                </h1>
+                                <p className={styles.userEmail}>{currentUser?.email}</p>
+                                <button className={styles.editButton}>Edit Profile</button>
                             </div>
-                        ))}
-                    </div>
-                </div>
+                        </div>
 
-                <div className={styles.actionButtons}>
-                    <Link href="/donate" className={styles.primaryButton}>
-                        Post New Donation
-                    </Link>
-                    <Link href="/my-donations" className={styles.secondaryButton}>
-                        View All Donations
-                    </Link>
+                        {renderTabContent()}
+                    </div>
                 </div>
             </div>
 

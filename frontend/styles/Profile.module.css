@@ -58,7 +58,7 @@
 }
 
 .content {
-    max-width: 1000px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 8rem 2rem 2rem;
     position: relative;
@@ -128,7 +128,7 @@
 
 .statsGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: 1.5rem;
     margin-bottom: 3rem;
 }
@@ -256,7 +256,34 @@
     color: var(--text-primary);
 }
 
+.layout {
+    display: flex;
+    gap: 2rem;
+    min-height: calc(100vh - 200px);
+    /* Adjust based on your navbar/footer height */
+}
+
+.mainContent {
+    flex: 1;
+    padding: 2rem 1rem 2rem 3rem;
+}
+
+@media (max-width: 1024px) {
+    .statsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 768px) {
+    .layout {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .mainContent {
+        padding: 1rem;
+    }
+
     .profileHeader {
         flex-direction: column;
         text-align: center;
