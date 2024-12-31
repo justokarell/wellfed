@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import type { DonationLocation, BoundingBox } from '../types/types';
+import type { DonateMapRef } from '../components/DonateMap';
 import NavBar from '../components/NavBar';
 import Footer from '../components/Footer';
 import { useTheme } from '../context/ThemeContext';
@@ -11,7 +12,7 @@ import { useRouter } from 'next/router';
 import FilterBar from '../components/FilterBar';
 
 const DonateMap = dynamic(
-  () => import('../components/DonateMap'),
+  () => import('../components/DonateMap').then((mod) => mod.default),
   {
     ssr: false,
     loading: () => <div>Loading map...</div>
@@ -28,6 +29,8 @@ const Donate = () => {
   const [error, setError] = useState<string | null>(null);
   const [initialBounds, setInitialBounds] = useState<BoundingBox | null>(null);
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [flyToUserFn, setFlyToUserFn] = useState<(() => void) | null>(null);
 
   useEffect(() => {
     if (!authLoading && !currentUser) {
@@ -58,6 +61,9 @@ const Donate = () => {
         setLocations(data.organizations);
         if (data.boundingBox) {
           setInitialBounds(data.boundingBox);
+        }
+        if (data.userCoordinates) {
+          setUserLocation(data.userCoordinates);
         }
       } catch (err) {
         console.error('Detailed error:', err);
@@ -91,6 +97,8 @@ const Donate = () => {
           <FilterBar
             onFilterChange={handleFilterChange}
             locations={locations}
+            userLocation={userLocation}
+            onFindMe={() => flyToUserFn && flyToUserFn()}
           />
         </div>
         <div className={styles.container}>
@@ -135,6 +143,8 @@ const Donate = () => {
               selectedLocation={selectedLocation}
               setLocations={setLocations}
               initialBounds={initialBounds}
+              userLocation={userLocation}
+              onFlyToUser={(fn) => setFlyToUserFn(() => fn)}
             />
           </div>
         </div>

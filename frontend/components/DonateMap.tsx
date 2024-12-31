@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo, forwardRef, useImperativeHandle } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import type { DonationLocation, BoundingBox } from '../types/types';
@@ -9,19 +9,26 @@ import { getDonationLocationsInBounds } from '../services/donationApi';
 // Set your Mapbox token
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
 
+export interface DonateMapRef {
+  flyToUser: () => void;
+}
+
 interface DonateMapProps {
   locations: DonationLocation[];
   selectedLocation: DonationLocation | null;
   setLocations: (locations: DonationLocation[]) => void;
   initialBounds: BoundingBox | null;
+  userLocation: [number, number] | null;
+  onFlyToUser: (fn: () => void) => void;
 }
 
-const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }: DonateMapProps) => {
+const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
   const { isDarkMode } = useTheme();
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const currentPopup = useRef<mapboxgl.Popup | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
+  const userMarkerRef = useRef<mapboxgl.Marker | null>(null);
 
   // Create a temporary div to extract computed styles
   const getTypeColor = useMemo(() => {
@@ -45,14 +52,14 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
 
   // Initialize map
   useEffect(() => {
-    if (!mapContainer.current || map.current || !initialBounds) return;
+    if (!mapContainer.current || map.current || !props.initialBounds) return;
 
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/streets-v12',
       bounds: [
-        [initialBounds.west, initialBounds.south],
-        [initialBounds.east, initialBounds.north]
+        [props.initialBounds.west, props.initialBounds.south],
+        [props.initialBounds.east, props.initialBounds.north]
       ],
       fitBoundsOptions: { padding: 50 },
       pitch: 0,
@@ -76,7 +83,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
         type: 'geojson',
         data: {
           type: 'FeatureCollection',
-          features: locations.map(location => ({
+          features: props.locations.map(location => ({
             type: 'Feature',
             properties: {
               id: location.ein,
@@ -246,12 +253,17 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
     return () => {
       map.current?.remove();
     };
-  }, [mapContainer, initialBounds]);
+  }, [mapContainer, props.initialBounds]);
 
   // Add this function to handle manual refresh
   const handleRefresh = async () => {
     const currentMap = map.current;
     if (!currentMap || isUpdating) return;
+
+    // Close any existing popup
+    if (currentPopup.current) {
+      currentPopup.current.remove();
+    }
 
     const bounds = currentMap.getBounds();
     if (!bounds) return;
@@ -264,7 +276,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
         east: bounds.getEast(),
         west: bounds.getWest()
       });
-      setLocations(newLocations);
+      props.setLocations(newLocations);
     } catch (err) {
       console.error('Error updating locations:', err);
     } finally {
@@ -275,7 +287,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
   // Add this effect back for handling selected location
   useEffect(() => {
     const currentMap = map.current;
-    if (!currentMap || !selectedLocation) return;
+    if (!currentMap || !props.selectedLocation) return;
 
     // Close existing popup if there is one
     if (currentPopup.current) {
@@ -284,24 +296,24 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
 
     // First fly to the location
     currentMap.flyTo({
-      center: [selectedLocation.longitude, selectedLocation.latitude],
+      center: [props.selectedLocation.longitude, props.selectedLocation.latitude],
       zoom: 15,
       essential: true
     });
 
     // Then create and store the new popup
     currentPopup.current = new mapboxgl.Popup()
-      .setLngLat([selectedLocation.longitude, selectedLocation.latitude])
+      .setLngLat([props.selectedLocation.longitude, props.selectedLocation.latitude])
       .setHTML(`
         <div class="${styles.popup}">
-          <h3>${selectedLocation.name}</h3>
-          <p>${selectedLocation.address}</p>
-          <p>${selectedLocation.nteeCdDescription}</p>
+          <h3>${props.selectedLocation.name}</h3>
+          <p>${props.selectedLocation.address}</p>
+          <p>${props.selectedLocation.nteeCdDescription}</p>
         </div>
       `)
       .addTo(currentMap);
 
-  }, [selectedLocation]);
+  }, [props.selectedLocation]);
 
   // Add this effect for updating map data when locations change
   useEffect(() => {
@@ -312,7 +324,7 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
     if (source) {
       source.setData({
         type: 'FeatureCollection',
-        features: locations.map(location => ({
+        features: props.locations.map(location => ({
           type: 'Feature',
           properties: {
             id: location.ein,
@@ -328,7 +340,42 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
         }))
       });
     }
-  }, [locations]);
+  }, [props.locations]);
+
+  // Add user marker
+  useEffect(() => {
+    if (!map.current || !props.userLocation) return;
+
+    if (userMarkerRef.current) {
+      userMarkerRef.current.remove();
+    }
+
+    const el = document.createElement('div');
+    el.className = styles.userMarker;
+    el.innerHTML = '★';
+
+    userMarkerRef.current = new mapboxgl.Marker(el)
+      .setLngLat(props.userLocation)
+      .addTo(map.current);
+
+    return () => {
+      userMarkerRef.current?.remove();
+    };
+  }, [props.userLocation]);
+
+  const flyToUser = () => {
+    if (!map.current || !props.userLocation) return;
+    map.current.flyTo({
+      center: props.userLocation,
+      zoom: 15,
+      essential: true
+    });
+  };
+
+  // Use useEffect to set the callback
+  useEffect(() => {
+    props.onFlyToUser(flyToUser);
+  }, [props.onFlyToUser]);
 
   return (
     <div className={styles.mapWrapper}>
@@ -342,6 +389,8 @@ const DonateMap = ({ locations, selectedLocation, setLocations, initialBounds }:
       <div ref={mapContainer} className={styles.map} />
     </div>
   );
-};
+});
+
+(DonateMap as any).displayName = 'DonateMap';
 
 export default DonateMap; 

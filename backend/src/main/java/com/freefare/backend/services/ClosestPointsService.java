@@ -15,6 +15,7 @@ import com.freefare.backend.dtosFrontend.ExemptOrgFrontEndResponseDTO;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.Arrays;
 
 @Service
 public class ClosestPointsService {
@@ -38,13 +39,16 @@ public class ClosestPointsService {
         Point userLocation = user.getCoordinates();
         BoundingBoxDTO userBounds = calculateUserBounds(userLocation);
 
+        // Create user coordinates list
+        List<Double> userCoordinates = Arrays.asList(userLocation.getX(), userLocation.getY());
+
         // Try finding locations in the bounding box
         List<ExemptOrgFrontEndSingleProjection> boundingBoxOrganizationProjections = exemptOrganizationRepository
                 .findOrganizationsInBounds(userBounds.getWest(), userBounds.getSouth(), userBounds.getEast(), userBounds.getNorth());
 
         if (!boundingBoxOrganizationProjections.isEmpty()) {
             organizationDTOs = transformProjectionToDTO(boundingBoxOrganizationProjections);
-            return new ExemptOrgFrontEndResponseDTO(organizationDTOs, userBounds);
+            return new ExemptOrgFrontEndResponseDTO(organizationDTOs, userBounds, userCoordinates);
 
         // If bounding box locations are empty, find the nearest 20
         } else {
@@ -54,7 +58,7 @@ public class ClosestPointsService {
             
             // Calculate the bounding box to center the map, including the user's location
             BoundingBoxDTO loadingBoundingBox = calculateLoadingBoundingBox(organizationDTOs, userLocation);
-            return new ExemptOrgFrontEndResponseDTO(organizationDTOs, loadingBoundingBox);
+            return new ExemptOrgFrontEndResponseDTO(organizationDTOs, loadingBoundingBox, userCoordinates);
         }
     }
 

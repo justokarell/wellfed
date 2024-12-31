@@ -25,4 +25,5 @@ export interface BoundingBox {
 export interface DonationLocationsResponse {
   organizations: DonationLocation[];
   boundingBox: BoundingBox;
+  userCoordinates?: [number, number]; // [longitude, latitude]
 } 

@@ -509,3 +509,41 @@
 .dropdownItem input[type="checkbox"] {
     margin: 0;
 }
+
+.findMeButton {
+    margin-left: auto;
+    padding: 0.5rem 1rem;
+    background-color: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-color);
+    transition: all 0.2s ease;
+}
+
+.findMeButton:hover {
+    background-color: var(--sidebar-background);
+}
+
+.findMeButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.userMarker {
+    font-size: 70px;
+    color: #eab308;
+    text-shadow:
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000,
+        0 0 5px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.userMarker:hover {
+    transform: scale(1.1);
+}

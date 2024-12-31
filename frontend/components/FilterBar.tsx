@@ -6,9 +6,11 @@ interface FilterBarProps {
     locations: Array<{
         nteeCdDescription: string;
     }>;
+    userLocation: [number, number] | null;
+    onFindMe: () => void;
 }
 
-const FilterBar = ({ onFilterChange, locations }: FilterBarProps) => {
+const FilterBar = ({ onFilterChange, locations, userLocation, onFindMe }: FilterBarProps) => {
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -96,6 +98,14 @@ const FilterBar = ({ onFilterChange, locations }: FilterBarProps) => {
                         Clear All
                     </button>
                 )}
+
+                <button
+                    onClick={onFindMe}
+                    className={styles.findMeButton}
+                    disabled={!userLocation}
+                >
+                    Find Me!
+                </button>
             </div>
         </div>
     );

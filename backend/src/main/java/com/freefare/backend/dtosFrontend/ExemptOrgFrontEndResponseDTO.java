@@ -13,11 +13,13 @@ import java.util.List;
 public class ExemptOrgFrontEndResponseDTO {
     private List<ExemptOrgFrontEndSingleDTO> organizations;
     private BoundingBoxDTO boundingBox;
+    private List<Double> userCoordinates;  // [longitude, latitude]
 
-    // Constructor for initializing with only organizations
+    // Constructor for bounds endpoint (no user coordinates)
     public ExemptOrgFrontEndResponseDTO(List<ExemptOrgFrontEndSingleDTO> organizations) {
         this.organizations = organizations;
-        this.boundingBox = null; // Default or empty bounding box
+        this.boundingBox = null;
+        this.userCoordinates = null;
     }
 }
 
