@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo, forwardRef, useImperativeHandle } from 'react';
+import { useEffect, useRef, useState, useMemo, forwardRef, useImperativeHandle, useCallback } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import type { DonationLocation, BoundingBox } from '../types/types';
@@ -363,19 +363,19 @@ const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
     };
   }, [props.userLocation]);
 
-  const flyToUser = () => {
+  const flyToUser = useCallback(() => {
     if (!map.current || !props.userLocation) return;
     map.current.flyTo({
       center: props.userLocation,
       zoom: 15,
       essential: true
     });
-  };
+  }, [props.userLocation]);
 
   // Use useEffect to set the callback
   useEffect(() => {
     props.onFlyToUser(flyToUser);
-  }, [props.onFlyToUser]);
+  }, [flyToUser, props.onFlyToUser]);
 
   return (
     <div className={styles.mapWrapper}>

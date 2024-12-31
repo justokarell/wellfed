@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import type { DonationLocation, BoundingBox } from '../types/types';
 import type { DonateMapRef } from '../components/DonateMap';
@@ -89,6 +89,10 @@ const Donate = () => {
     activeFilters.includes(location.nteeCdDescription.split(' - ')[0])
   );
 
+  const handleFlyToUser = useCallback((fn: () => void) => {
+    setFlyToUserFn(() => fn);
+  }, []);
+
   return (
     <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
@@ -144,7 +148,7 @@ const Donate = () => {
               setLocations={setLocations}
               initialBounds={initialBounds}
               userLocation={userLocation}
-              onFlyToUser={(fn) => setFlyToUserFn(() => fn)}
+              onFlyToUser={handleFlyToUser}
             />
           </div>
         </div>
