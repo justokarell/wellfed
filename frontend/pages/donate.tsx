@@ -32,23 +32,15 @@ const Donate = () => {
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [flyToUserFn, setFlyToUserFn] = useState<(() => void) | null>(null);
 
+  const handleFlyToUser = useCallback((fn: () => void) => {
+    setFlyToUserFn(() => fn);
+  }, []);
+
   useEffect(() => {
     if (!authLoading && !currentUser) {
       router.replace('/login');
     }
   }, [currentUser, authLoading, router]);
-
-  if (authLoading || !currentUser) {
-    return (
-      <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
-        <NavBar />
-        <div className={styles.mainContent}>
-          <div className={styles.loading}>Loading...</div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
 
   useEffect(() => {
     const fetchInitialLocations = async () => {
@@ -89,9 +81,17 @@ const Donate = () => {
     activeFilters.includes(location.nteeCdDescription.split(' - ')[0])
   );
 
-  const handleFlyToUser = useCallback((fn: () => void) => {
-    setFlyToUserFn(() => fn);
-  }, []);
+  if (authLoading || !currentUser) {
+    return (
+      <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+        <NavBar />
+        <div className={styles.mainContent}>
+          <div className={styles.loading}>Loading...</div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
