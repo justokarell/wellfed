@@ -63,7 +63,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     const logout = async () => {
         await signOut(auth);
-        router.push('/');
+        router.push('/login');
     };
 
     useEffect(() => {
