@@ -32,7 +32,7 @@ const LoginHandler = ({ formData, children }: LoginHandlerProps) => {
                 throw new Error('Please verify your email before logging in');
             }
 
-            router.push('/');
+            router.push('/donate');
         } catch (err: any) {
             if (err.code === 'auth/invalid-credential') {
                 setError('Invalid username or password');

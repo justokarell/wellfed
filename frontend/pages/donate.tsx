@@ -54,9 +54,7 @@ const Donate = () => {
       try {
         setIsLoading(true);
         setError(null);
-        console.log('Fetching locations for user:', currentUser.uid);
         const data = await getNearbyDonationLocations(currentUser.uid);
-        console.log('Received locations:', data);
         setLocations(data.organizations);
         if (data.boundingBox) {
           setInitialBounds(data.boundingBox);
@@ -98,7 +96,7 @@ const Donate = () => {
         <div className={styles.container}>
           <div className={styles.sidebar}>
             <h1>Donate Food</h1>
-            <p>Find nearby locations to donate food</p>
+            <p>Total Locations: {filteredLocations.length}</p>
 
             {error && (
               <div className={styles.error}>
