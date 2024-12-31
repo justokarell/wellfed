@@ -16,13 +16,14 @@ const Login = () => {
     const { isDarkMode } = useTheme();
     const { currentUser, loading: authLoading } = useAuth();
     const router = useRouter();
+    const [isLoggingIn, setIsLoggingIn] = useState(false);
     const [formData, setFormData] = useState({
         email: '',
         password: ''
     });
 
     useEffect(() => {
-        if (!authLoading && currentUser) {
+        if (!authLoading && currentUser && !isLoggingIn) {
             router.replace('/');
         }
     }, [currentUser, router, authLoading]);
@@ -49,7 +50,7 @@ const Login = () => {
                     <h1 className={styles.title}>Welcome Back</h1>
                     <p className={styles.subtitle}>Sign in to continue</p>
 
-                    <LoginHandler formData={formData}>
+                    <LoginHandler formData={formData} setIsLoggingIn={setIsLoggingIn}>
                         {(error, loading, handleSubmit) => (
                             <>
                                 {error && (

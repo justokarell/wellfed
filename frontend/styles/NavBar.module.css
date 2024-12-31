@@ -391,12 +391,17 @@
   background-color: #5544d4;
 }
 
-.welcomeText {
-  color: var(--text-color);
-  /* This will use the same color as other nav items */
+.profileLink {
+  color: #cbd5e1;
   font-size: 1rem;
   font-weight: 500;
   margin-right: 1rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.profileLink:hover {
+  color: #fff;
 }
 
 .logoutButton {
@@ -431,4 +436,13 @@
 :global(.dark-mode) .logoutButton:hover {
   background-color: #b91c1c;
   /* Even darker red on hover in dark mode */
+}
+
+/* Light mode styles */
+:global(.light-mode) .profileLink {
+  color: #475569;
+}
+
+:global(.light-mode) .profileLink:hover {
+  color: #0f172a;
 }

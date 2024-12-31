@@ -69,9 +69,9 @@ const NavBar: React.FC = () => {
         <div className={styles.authButtons}>
           {currentUser ? (
             <>
-              <span className={styles.welcomeText}>
-                Welcome, {currentUser.displayName || currentUser.email}
-              </span>
+              <Link href="/profile" className={styles.profileLink}>
+                My Profile
+              </Link>
               <button onClick={handleLogout} className={styles.logoutButton}>
                 Log Out
               </button>

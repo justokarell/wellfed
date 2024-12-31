@@ -8,10 +8,11 @@ interface LoginHandlerProps {
         email: string;
         password: string;
     };
+    setIsLoggingIn: (value: boolean) => void;
     children: (error: string, loading: boolean, handleSubmit: (e: React.FormEvent) => Promise<void>) => React.ReactNode;
 }
 
-const LoginHandler = ({ formData, children }: LoginHandlerProps) => {
+const LoginHandler = ({ formData, children, setIsLoggingIn }: LoginHandlerProps) => {
     const router = useRouter();
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -20,6 +21,7 @@ const LoginHandler = ({ formData, children }: LoginHandlerProps) => {
         e.preventDefault();
         setError('');
         setLoading(true);
+        setIsLoggingIn(true);
 
         try {
             const { user } = await signInWithEmailAndPassword(
@@ -32,7 +34,7 @@ const LoginHandler = ({ formData, children }: LoginHandlerProps) => {
                 throw new Error('Please verify your email before logging in');
             }
 
-            router.push('/donate');
+            await router.replace('/profile');
         } catch (err: any) {
             if (err.code === 'auth/invalid-credential') {
                 setError('Invalid username or password');
@@ -40,6 +42,7 @@ const LoginHandler = ({ formData, children }: LoginHandlerProps) => {
                 setError(err.message || 'Failed to log in');
             }
             console.error(err);
+            setIsLoggingIn(false);
         }
 
         setLoading(false);
