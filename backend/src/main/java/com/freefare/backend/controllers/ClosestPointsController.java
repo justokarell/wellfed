@@ -13,7 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/donation-locations")
-@CrossOrigin(origins = "${frontend.url}")
+@CrossOrigin(
+    origins = "${frontend.url}",
+    allowedHeaders = {"Accept-Encoding", "Content-Type"},
+    exposedHeaders = {"Content-Encoding"}
+)
 public class ClosestPointsController {
 
     @Autowired
