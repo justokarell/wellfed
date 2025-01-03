@@ -1,0 +1,163 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import dynamic from 'next/dynamic';
+import type { DonationLocation, BoundingBox } from '@/src/types/api/types';
+import NavBar from '@/src/common/components/layout/NavBar';
+import Footer from '@/src/common/components/layout/Footer';
+import { useTheme } from '@/src/context/ThemeContext';
+import { useAuth } from '@/src/context/AuthContext';
+import { getNearbyDonationLocations } from '@/src/services/donationApi';
+import styles from '@/src/styles/Donate.module.css';
+import { useRouter } from 'next/router';
+import FilterBar from '@/src/app/donate/components/FilterBar';
+
+const DonateMap = dynamic(
+  () => import('../app/donate/components/DonateMap').then((mod) => mod.default),
+  {
+    ssr: false,
+    loading: () => <div>Loading map...</div>
+  }
+);
+
+const Donate = () => {
+  const { isDarkMode } = useTheme();
+  const { currentUser, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const [selectedLocation, setSelectedLocation] = useState<DonationLocation | null>(null);
+  const [locations, setLocations] = useState<DonationLocation[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [initialBounds, setInitialBounds] = useState<BoundingBox | null>(null);
+  const [activeFilters, setActiveFilters] = useState<string[]>([]);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [flyToUserFn, setFlyToUserFn] = useState<(() => void) | null>(null);
+
+  const handleFlyToUser = useCallback((fn: () => void) => {
+    setFlyToUserFn(() => fn);
+  }, []);
+
+  useEffect(() => {
+    if (!authLoading && !currentUser) {
+      router.replace('/login');
+    }
+  }, [currentUser, authLoading, router]);
+
+  useEffect(() => {
+    const fetchInitialLocations = async () => {
+      if (!currentUser?.uid) return;
+
+      try {
+        setIsLoading(true);
+        setError(null);
+        const data = await getNearbyDonationLocations(currentUser.uid);
+        setLocations(data.organizations);
+        if (data.boundingBox) {
+          setInitialBounds(data.boundingBox);
+        }
+        if (data.userCoordinates) {
+          setUserLocation(data.userCoordinates);
+        }
+      } catch (err) {
+        console.error('Detailed error:', err);
+        if (err instanceof Error && err.message.includes('complete your profile')) {
+          setError('Please complete your profile setup to see nearby donation locations. This helps us find locations near you.');
+        } else {
+          setError('Failed to load donation locations. Please try again later.');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchInitialLocations();
+  }, [currentUser?.uid]);
+
+  const handleFilterChange = (selectedTypes: string[]) => {
+    setActiveFilters(selectedTypes);
+  };
+
+  const filteredLocations = locations.filter(location =>
+    activeFilters.length === 0 ||
+    activeFilters.includes(location.nteeCdDescription.split(' - ')[0])
+  );
+
+  if (authLoading || !currentUser) {
+    return (
+      <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+        <NavBar />
+        <div className={styles.mainContent}>
+          <div className={styles.loading}>Loading...</div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+      <NavBar />
+      <div className={styles.mainContent}>
+        <div className={styles.filterBarContainer}>
+          <FilterBar
+            onFilterChange={handleFilterChange}
+            locations={locations}
+            userLocation={userLocation}
+            onFindMe={() => flyToUserFn && flyToUserFn()}
+          />
+        </div>
+        <div className={styles.container}>
+          <div className={styles.sidebar}>
+            <h1>Donate Food</h1>
+            <p>Total Locations: {filteredLocations.length}</p>
+
+            {error && (
+              <div className={styles.error}>
+                {error}
+              </div>
+            )}
+
+            <div className={styles.locationList}>
+              {isLoading ? (
+                <div className={styles.loading}>Loading locations...</div>
+              ) : filteredLocations.length === 0 ? (
+                <div className={styles.noLocations}>
+                  No donation locations found with selected filters.
+                </div>
+              ) : (
+                filteredLocations.map(location => (
+                  <div
+                    key={location.ein}
+                    className={`${styles.locationCard} ${selectedLocation?.ein === location.ein ? styles.selected : ''}`}
+                    onClick={() => setSelectedLocation(location)}
+                  >
+                    <h3>{location.name}</h3>
+                    <p>{location.address}</p>
+                    <span className={`${styles.locationType} ${styles[location.nteeCdDescription.split(' - ')[0].toLowerCase()]}`}>
+                      {location.nteeCdDescription}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className={styles.mapContainer}>
+            <DonateMap
+              locations={filteredLocations}
+              selectedLocation={selectedLocation}
+              setLocations={setLocations}
+              initialBounds={initialBounds}
+              userLocation={userLocation}
+              onFlyToUser={handleFlyToUser}
+            />
+          </div>
+        </div>
+        <div className={styles.disclaimer}>
+          This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+};
+
+export default Donate; 
