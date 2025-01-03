@@ -29,7 +29,15 @@ public class ClosestPointsService {
     private static final double METERS_TO_DEGREE_CONVERSION = 111139.0;
     private static final double METER_DISTANCE_FROM_INPUT_COORDINATE = 1000.0;
 
-    public ExemptOrgFrontEndResponseDTO findNearbyLocations(String firebaseUid) {
+    public ExemptOrgFrontEndResponseDTO findNearbyLocationsEntryPoint(String firebaseUid) {
+        return findNearbyLocations(firebaseUid);
+    }
+
+    public ExemptOrgFrontEndResponseDTO findLocationsInBoundsEntryPoint(double north, double south, double east, double west) {
+        return findLocationsInBounds(north, south, east, west);
+    }
+
+    private ExemptOrgFrontEndResponseDTO findNearbyLocations(String firebaseUid) {
         List<ExemptOrgFrontEndSingleDTO> organizationDTOs;
 
         // Find user
@@ -62,7 +70,7 @@ public class ClosestPointsService {
         }
     }
 
-    public ExemptOrgFrontEndResponseDTO findLocationsInBounds(double north, double south, double east, double west) {
+    private ExemptOrgFrontEndResponseDTO findLocationsInBounds(double north, double south, double east, double west) {
         List<ExemptOrgFrontEndSingleDTO> organizations = transformProjectionToDTO(
                 exemptOrganizationRepository.findOrganizationsInBounds(west, south, east, north));
 

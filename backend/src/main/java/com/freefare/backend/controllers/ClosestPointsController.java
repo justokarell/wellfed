@@ -25,7 +25,7 @@ public class ClosestPointsController {
 
     @GetMapping("/nearby/{firebaseUid}")
     public ResponseEntity<ExemptOrgFrontEndResponseDTO> getNearbyLocations(@PathVariable String firebaseUid) {
-        ExemptOrgFrontEndResponseDTO locations = closestPointsService.findNearbyLocations(firebaseUid);
+        ExemptOrgFrontEndResponseDTO locations = closestPointsService.findNearbyLocationsEntryPoint(firebaseUid);
         return ResponseEntity.ok(locations);
     }
 
@@ -35,7 +35,7 @@ public class ClosestPointsController {
             @RequestParam double south,
             @RequestParam double east,
             @RequestParam double west) {
-        ExemptOrgFrontEndResponseDTO locations = closestPointsService.findLocationsInBounds(north, south, east, west);
+        ExemptOrgFrontEndResponseDTO locations = closestPointsService.findLocationsInBoundsEntryPoint(north, south, east, west);
         return ResponseEntity.ok(locations);
     }
 }

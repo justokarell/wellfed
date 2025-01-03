@@ -24,7 +24,7 @@ public class AddressValidationService {
 
     public record GeocodingResult(double latitude, double longitude, String street, String city, String state, String zip) {}
 
-    public GeocodingResult validateAndGeocode(String street, String city, String state, String zip) {
+    protected GeocodingResult validateAndGeocode(String street, String city, String state, String zip) {
         JsonNode addressMatch = getAddressMatch(street, city, state, zip);
         if (addressMatch == null) {
             throw new InvalidAddressException("Unable to validate address");

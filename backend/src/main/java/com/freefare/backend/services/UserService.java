@@ -20,6 +20,13 @@ public class UserService {
     @Autowired
     private AddressValidationService addressValidationService;
 
+    public UserEntity createUserEntryPoint(String firebaseUid, String email, String displayName,
+                                           boolean emailVerified, String street, String city,
+                                           String state, String zip) {
+
+        return createUser(firebaseUid, email, displayName, emailVerified, street, city, state, zip);
+    }
+
     private String capitalize(String str) {
         if (StringUtils.isBlank(str)) {
             throw new RuntimeException("Address fields cannot be blank");
@@ -27,7 +34,7 @@ public class UserService {
         return str.toUpperCase();
     }
 
-    public UserEntity createUser(String firebaseUid, String email, String displayName, 
+    private UserEntity createUser(String firebaseUid, String email, String displayName,
                                boolean emailVerified, String street, String city, 
                                String state, String zip) {
         if (userRepository.existsByFirebaseUid(firebaseUid)) {
