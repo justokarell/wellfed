@@ -1,9 +1,21 @@
 import type { DonationLocation, MapBounds, DonationLocationsResponse } from '../types/api/types';
+import { auth } from '@/src/config/firebase';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
+const getAuthHeaders = async () => {
+    const token = await auth.currentUser?.getIdToken();
+    return {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+    };
+};
+
 export const getNearbyDonationLocations = async (firebaseUid: string): Promise<DonationLocationsResponse> => {
-    const response = await fetch(`${API_BASE_URL}/donation-locations/nearby/${firebaseUid}`);
+    const headers = await getAuthHeaders();
+    const response = await fetch(`${API_BASE_URL}/donation-locations/nearby/${firebaseUid}`, {
+        headers
+    });
 
     if (!response.ok) {
         const errorData = await response.json();
@@ -14,6 +26,7 @@ export const getNearbyDonationLocations = async (firebaseUid: string): Promise<D
 };
 
 export const getDonationLocationsInBounds = async (bounds: MapBounds): Promise<DonationLocation[]> => {
+    const headers = await getAuthHeaders();
     const params = new URLSearchParams({
         north: bounds.north.toString(),
         south: bounds.south.toString(),
@@ -21,7 +34,9 @@ export const getDonationLocationsInBounds = async (bounds: MapBounds): Promise<D
         west: bounds.west.toString()
     });
 
-    const response = await fetch(`${API_BASE_URL}/donation-locations/bounds?${params}`);
+    const response = await fetch(`${API_BASE_URL}/donation-locations/bounds?${params}`, {
+        headers
+    });
 
     if (!response.ok) {
         const errorData = await response.json();

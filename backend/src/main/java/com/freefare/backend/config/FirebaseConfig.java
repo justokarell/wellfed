@@ -1,0 +1,47 @@
+package com.freefare.backend.config;
+
+import com.google.auth.oauth2.GoogleCredentials;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+
+import javax.annotation.PostConstruct;
+import java.io.FileInputStream;
+import java.io.IOException;
+
+@Slf4j
+@Configuration
+public class FirebaseConfig {
+
+    @Value("${google.application.credentials.path}")
+    private String googleApplicationCredentialsPath;
+
+    @PostConstruct
+    public void initialize() {
+        try {
+            GoogleCredentials credentials;
+            
+            if (googleApplicationCredentialsPath != null && !googleApplicationCredentialsPath.isEmpty()) {
+                // Try to read from file path first
+                try (FileInputStream serviceAccount = new FileInputStream(googleApplicationCredentialsPath)) {
+                    credentials = GoogleCredentials.fromStream(serviceAccount);
+                    log.info("Firebase Admin SDK initialized successfully using credentials file");
+                }
+            } else {
+                log.error("GOOGLE_APPLICATION_CREDENTIALS environment variable not found");
+                throw new RuntimeException("Firebase credentials file path not found in environment variables");
+            }
+
+            FirebaseOptions options = FirebaseOptions.builder()
+                    .setCredentials(credentials)
+                    .build();
+
+            FirebaseApp.initializeApp(options);
+        } catch (IOException e) {
+            log.error("Failed to initialize Firebase Admin SDK: {}", e.getMessage());
+            throw new RuntimeException("Failed to initialize Firebase Admin SDK", e);
+        }
+    }
+} 

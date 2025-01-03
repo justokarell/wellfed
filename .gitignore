@@ -56,7 +56,7 @@ tsconfig.tsbuildinfo
 # Environment variables and private keys
 *.env
 frontend/.env.local
-frontend/firebase_private_key.json
+backend/src/main/resources/firebase_private_key.json
 
 # Miscellaneous
 .shelf/
@@ -68,8 +68,9 @@ CONVENTIONS.md
 .DS_Store
 *.map
 
-#Exempt Org Csvs
+#Exempt Org Csvs + Other Docs
 backend/Exempt_Org_Docs
+backend/Security_Flow_Frontend_to_Backend.md
 
 
 # Uncomment if needed

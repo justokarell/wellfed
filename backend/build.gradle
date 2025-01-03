@@ -56,6 +56,12 @@ dependencies {
 
 	// Optional: Enables debugging of tests when using JUnit
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// Spring Security
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+
+	// Firebase Admin SDK
+	implementation 'com.google.firebase:firebase-admin:9.4.2'
 }
 
 
