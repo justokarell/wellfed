@@ -77,6 +77,10 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
         return user;
     };
 
+    const clearToast = () => {
+        setToast(prev => ({ ...prev, isVisible: false }));
+    };
+
     const handleBackendUserCreation = async (user: any) => {
         showToast('Validating address...', 'info');
         try {
@@ -95,9 +99,9 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
             setVerificationSent(true);
             showToast('Successfully onboarded!', 'success');
         } catch (error: any) {
-            // Check if it's an address validation error
+            clearToast();
             if (error.response?.data?.message?.includes('Invalid address')) {
-                showToast('Could not validate the provided address. Please check and try again.', 'error');
+                setError('Could not validate the provided address. Please check and try again.');
             }
             throw error;
         }
@@ -119,31 +123,28 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
             try {
                 await handleBackendUserCreation(user);
             } catch (backendError: any) {
+                clearToast();
                 await user.delete();
                 if (backendError.response?.status === 422) {
-                    showToast('Could not validate the provided address. Please check and try again.', 'error');
                     setError('Could not validate the provided address. Please check and try again.');
                 } else if (backendError.response?.status === 409) {
-                    showToast('Account already exists with this ID', 'error');
                     setError('An account already exists with this ID. Please try logging in.');
                 } else {
-                    showToast('Signup failed', 'error');
                     setError('Failed to complete signup. Please try again.');
                 }
                 setLoading(false);
                 return;
             }
         } catch (err: any) {
+            clearToast();
             if (err.user) {
                 await err.user.delete();
             }
-            // Check for Firebase email-already-in-use error
             if (err.code === 'auth/email-already-in-use') {
                 setError('The provided email address is already in use with an associated account');
             } else {
                 setError(err.message || 'Failed to create an account');
             }
-            showToast('Signup failed', 'error');
             console.error(err);
             setLoading(false);
             return;
