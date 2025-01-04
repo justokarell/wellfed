@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { getAuth, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { getAnalytics, isSupported } from 'firebase/analytics';
 
 const firebaseConfig = {
@@ -24,5 +24,7 @@ if (typeof window !== 'undefined') {
 
 // Get Auth instance
 export const auth = getAuth(app);
+// Set persistence to LOCAL (this is actually the default)
+setPersistence(auth, browserLocalPersistence);
 export { analytics };
 export default app; 

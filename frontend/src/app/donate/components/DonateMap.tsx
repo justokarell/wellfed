@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, useMemo, forwardRef, useImperativeHandle, useCallback } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import type { DonationLocation, BoundingBox } from '../../../types/api/types';
-import { useTheme } from '../../../context/ThemeContext';
-import styles from '../../../styles/Donate.module.css';
-import { getDonationLocationsInBounds } from '../../../services/donationApi';
+import type { DonationLocation, BoundingBox } from '@/src/types/api/types';
+import { useTheme } from '@/src/context/ThemeContext';
+import styles from '@/src/styles/Donate.module.css';
+import { getDonationLocationsInBounds } from '@/src/services/donationApi';
 
 // Set your Mapbox token
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
@@ -64,20 +64,35 @@ const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
       fitBoundsOptions: { padding: 50 },
       pitch: 0,
       bearing: 0,
-      antialias: true
+      antialias: true,
+      maxZoom: 20,
+      localIdeographFontFamily: "'Noto Sans', 'Noto Sans CJK SC', sans-serif",
+      transformRequest: (url, resourceType) => {
+        if (resourceType === 'Tile' && url.startsWith('mapbox://')) {
+          return {
+            url: url,
+            headers: {
+              'Cache-Control': 'max-age=86400'
+            },
+            credentials: 'same-origin'
+          };
+        }
+        return { url };
+      }
     });
 
     const currentMap = map.current;
 
-    // Add navigation control back
-    currentMap.addControl(
-      new mapboxgl.NavigationControl({
-        showCompass: false
-      }),
-      'bottom-right'
-    );
-
+    // Wait for the map to load before adding controls
     currentMap.on('load', () => {
+      // Add navigation control here instead
+      currentMap.addControl(
+        new mapboxgl.NavigationControl({
+          showCompass: false
+        }),
+        'bottom-right'
+      );
+
       // Only set up initial source and layers, don't fetch new data
       currentMap.addSource('donations', {
         type: 'geojson',
@@ -250,8 +265,20 @@ const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
       });
     });
 
+    // After map initialization, add this code to enable offline support
+    if (mapboxgl.supported() && 'serviceWorker' in navigator) {
+      // Create a unique cache name for this user/session
+      const cacheName = `mapbox-tiles-${Date.now()}`;
+
+      // Register a service worker for caching tiles
+      navigator.serviceWorker.register('/mapbox-sw.js')
+    }
+
     return () => {
-      map.current?.remove();
+      if (map.current) {
+        map.current.remove();
+        map.current = null;
+      }
     };
   }, [mapContainer, props.initialBounds]);
 
@@ -278,7 +305,6 @@ const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
       });
       props.setLocations(newLocations);
     } catch (err) {
-      console.error('Error updating locations:', err);
     } finally {
       setIsUpdating(false);
     }
@@ -346,20 +372,38 @@ const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
   useEffect(() => {
     if (!map.current || !props.userLocation) return;
 
-    if (userMarkerRef.current) {
-      userMarkerRef.current.remove();
+    // Ensure the map is loaded before adding the marker
+    if (!map.current.loaded()) {
+      map.current.on('load', () => {
+        addUserMarker();
+      });
+    } else {
+      addUserMarker();
     }
 
-    const el = document.createElement('div');
-    el.className = styles.userMarker;
-    el.innerHTML = '★';
+    function addUserMarker() {
+      // Early return if either value is null
+      if (!map.current || !props.userLocation) return;
 
-    userMarkerRef.current = new mapboxgl.Marker(el)
-      .setLngLat(props.userLocation)
-      .addTo(map.current);
+      if (userMarkerRef.current) {
+        userMarkerRef.current.remove();
+      }
+
+      const el = document.createElement('div');
+      el.className = styles.userMarker;
+      el.innerHTML = '★';
+
+      // TypeScript now knows these can't be null
+      userMarkerRef.current = new mapboxgl.Marker(el)
+        .setLngLat(props.userLocation as [number, number])
+        .addTo(map.current);
+    }
 
     return () => {
-      userMarkerRef.current?.remove();
+      if (userMarkerRef.current) {
+        userMarkerRef.current.remove();
+        userMarkerRef.current = null;
+      }
     };
   }, [props.userLocation]);
 
@@ -376,6 +420,16 @@ const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
   useEffect(() => {
     props.onFlyToUser(flyToUser);
   }, [flyToUser, props.onFlyToUser]);
+
+  // Popup cleanup
+  useEffect(() => {
+    return () => {
+      if (currentPopup.current) {
+        currentPopup.current.remove();
+        currentPopup.current = null;
+      }
+    };
+  }, [props.selectedLocation]);
 
   return (
     <div className={styles.mapWrapper}>
