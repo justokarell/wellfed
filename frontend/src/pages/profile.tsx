@@ -35,7 +35,7 @@ const Profile: React.FC = () => {
     const userStats = {
         donationsPosted: 12,
         foodSaved: "234 lbs",
-        peopleHelped: 89,
+        organizationsHelped: 5,
         memberSince: "January 2024"
     };
 
@@ -66,8 +66,8 @@ const Profile: React.FC = () => {
                                 <span className={styles.statLabel}>Food Saved</span>
                             </div>
                             <div className={styles.statCard}>
-                                <span className={styles.statNumber}>{userStats.peopleHelped}</span>
-                                <span className={styles.statLabel}>People Helped</span>
+                                <span className={styles.statNumber}>{userStats.organizationsHelped}</span>
+                                <span className={styles.statLabel}>Organizations Helped</span>
                             </div>
                             <div className={styles.statCard}>
                                 <span className={styles.statNumber}>{userStats.memberSince}</span>

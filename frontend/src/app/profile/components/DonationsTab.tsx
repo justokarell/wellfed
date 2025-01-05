@@ -5,7 +5,7 @@ const DonationsTab: React.FC = () => {
     return (
         <div>
             <h2 className={styles.sectionTitle}>Donation History</h2>
-            <p>Donation history coming soon...</p>
+            <p className={styles.comingSoonMessage}>Donation history coming soon...</p>
         </div>
     );
 };

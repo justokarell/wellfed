@@ -452,7 +452,6 @@
     cursor: pointer;
     font-size: 0.875rem;
     color: var(--text-color);
-    transition: all 0.2s ease;
 }
 
 .dropdownButton:hover {
@@ -520,7 +519,6 @@
     cursor: pointer;
     font-size: 0.875rem;
     color: var(--text-color);
-    transition: all 0.2s ease;
 }
 
 .findMeButton:hover {

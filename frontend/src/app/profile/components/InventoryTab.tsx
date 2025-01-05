@@ -5,7 +5,7 @@ const InventoryTab: React.FC = () => {
     return (
         <div>
             <h2 className={styles.sectionTitle}>Inventory Management</h2>
-            <p>Inventory management coming soon...</p>
+            <p className={styles.comingSoonMessage}>Inventory management coming soon...</p>
         </div>
     );
 };

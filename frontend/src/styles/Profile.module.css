@@ -307,3 +307,10 @@
         padding: 6rem 1rem 1rem;
     }
 }
+
+.comingSoonMessage {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    text-align: center;
+    padding: 2rem;
+}

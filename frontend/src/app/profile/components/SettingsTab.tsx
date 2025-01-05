@@ -5,7 +5,7 @@ const SettingsTab: React.FC = () => {
     return (
         <div>
             <h2 className={styles.sectionTitle}>Settings</h2>
-            <p>Settings coming soon...</p>
+            <p className={styles.comingSoonMessage}>Settings coming soon...</p>
         </div>
     );
 };
