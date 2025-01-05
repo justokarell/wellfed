@@ -80,7 +80,7 @@ const steps = [
     ]
   },
   {
-    title: "Browse Donations and Donate",
+    title: "Browse Donations and DonateMapComponent",
     description: [
       "When donating, be sure to request a receipt for any donation you make, in order to help qualify for the enhanced tax deduction offered by the PATH Act."
     ],

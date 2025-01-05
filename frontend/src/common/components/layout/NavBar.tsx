@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import styles from '../../../styles/NavBar.module.css';
-import { useTheme } from '../../../context/ThemeContext';
-import { useAuth } from '../../../context/AuthContext';
+import styles from '@/src/styles/NavBar.module.css';
+import { useTheme } from '@/src/context/ThemeContext';
+import { useAuth } from '@/src/context/AuthContext';
 import { useRouter } from 'next/router';
 
 const NavBar: React.FC = () => {
@@ -28,7 +28,7 @@ const NavBar: React.FC = () => {
         </Link>
 
         <div className={styles.navLinks}>
-          <Link href="/donate" className={styles.link}>Donate Food</Link>
+          <Link href="/donation-map" className={styles.link}>Donation Map</Link>
           {/* <Link href="/find-donors" className={styles.link}>Find Donors</Link>
           <Link href="/free-food" className={styles.link}>Free Food</Link> */}
           <Link href="/about-us" className={styles.link}>About Us</Link>

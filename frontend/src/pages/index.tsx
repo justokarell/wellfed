@@ -18,7 +18,7 @@ const Home: React.FC = () => {
             <TypewriterText
               phrases={[
                 "Get enhanced tax deductions!",
-                "Donate to local nonprofits",
+                "DonateMapComponent to local nonprofits",
                 "Find food donations",
                 "Solve hunger"
               ]}

@@ -93,7 +93,7 @@ const Profile: React.FC = () => {
                         </div>
 
                         <div className={styles.actionButtons}>
-                            <Link href="/donate" className={styles.primaryButton}>
+                            <Link href="/donation-map" className={styles.primaryButton}>
                                 Post New Donation
                             </Link>
                             <Link href="/my-donations" className={styles.secondaryButton}>

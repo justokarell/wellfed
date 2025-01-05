@@ -10,15 +10,15 @@ import styles from '@/src/styles/Donate.module.css';
 import { useRouter } from 'next/router';
 import FilterBar from '@/src/app/donate/components/FilterBar';
 
-const DonateMap = dynamic(
-  () => import('../app/donate/components/DonateMap').then((mod) => mod.default),
+const DonationMap = dynamic(
+  () => import('../app/donate/components/DonateMapComponent').then((mod) => mod.default),
   {
     ssr: false,
     loading: () => <div>Loading map...</div>
   }
 );
 
-const Donate = () => {
+const DonateMap = () => {
   const { isDarkMode } = useTheme();
   const { currentUser, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -141,7 +141,7 @@ const Donate = () => {
           </div>
 
           <div className={styles.mapContainer}>
-            <DonateMap
+            <DonationMap
               locations={filteredLocations}
               selectedLocation={selectedLocation}
               setLocations={setLocations}
@@ -160,4 +160,4 @@ const Donate = () => {
   );
 };
 
-export default Donate; 
+export default DonateMap;

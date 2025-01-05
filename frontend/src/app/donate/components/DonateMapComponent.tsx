@@ -22,7 +22,7 @@ interface DonateMapProps {
   onFlyToUser: (fn: () => void) => void;
 }
 
-const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
+const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
   const { isDarkMode } = useTheme();
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
@@ -445,6 +445,6 @@ const DonateMap = forwardRef<DonateMapRef, DonateMapProps>((props, ref) => {
   );
 });
 
-(DonateMap as any).displayName = 'DonateMap';
+(DonateMapComponent as any).displayName = 'DonateMapComponent';
 
-export default DonateMap; 
+export default DonateMapComponent;

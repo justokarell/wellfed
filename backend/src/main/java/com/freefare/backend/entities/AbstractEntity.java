@@ -11,7 +11,6 @@ import jakarta.persistence.TemporalType;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Date;
 import java.util.UUID;
 
 @MappedSuperclass
