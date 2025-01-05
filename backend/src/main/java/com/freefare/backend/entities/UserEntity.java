@@ -3,9 +3,13 @@ package com.freefare.backend.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Table;
 import lombok.Data;
 import org.locationtech.jts.geom.Point;
+
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -38,4 +42,10 @@ public class UserEntity extends AbstractEntity {
 
     @JsonIgnore //Can't be directly serialized by Jackson. Causes an infinite recursion issue
     private Point coordinates;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<InventoryItemEntity> inventoryItems;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<DonationEventEntity> donationEvents;
 } 

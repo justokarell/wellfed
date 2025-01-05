@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="1736109330-create-inventory-items-table" author="maxmattappillil">
+        <createTable tableName="inventory_items">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ext_id" type="VARCHAR(255)" defaultValue="uuid_generate_v4()">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_inventory_user" references="users(id)"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cost" type="DECIMAL(10,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="inventory_items"
+                baseColumnNames="user_id"
+                referencedTableName="users"
+                referencedColumnNames="id"
+                constraintName="fk_inventory_user"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- Create Donation Events Table -->
+    <changeSet id="create-donation-events-table" author="maxmattappillil">
+        <createTable tableName="donation_events">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ext_id" type="VARCHAR(255)" defaultValue="uuid_generate_v4()">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="exempt_org_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="donation_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_value" type="DECIMAL(10,2)"/>
+        </createTable>
+
+        <!-- Add Foreign Key Constraints -->
+        <addForeignKeyConstraint
+                baseTableName="donation_events"
+                baseColumnNames="user_id"
+                referencedTableName="users"
+                referencedColumnNames="id"
+                constraintName="fk_donation_event_user"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="donation_events"
+                baseColumnNames="exempt_org_id"
+                referencedTableName="exempt_organizations"
+                referencedColumnNames="id"
+                constraintName="fk_donation_event_exempt_org"/>
+    </changeSet>
+
+    <!-- Create Donation Items Table -->
+    <changeSet id="create-donation-items-table" author="maxmattappillil">
+        <createTable tableName="donation_items">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ext_id" type="VARCHAR(255)" defaultValue="uuid_generate_v4()">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP(6)" defaultValueComputed="now()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="donation_event_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="unit_cost_at_donation" type="DECIMAL(9,2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- Add Foreign Key Constraint -->
+        <addForeignKeyConstraint
+                baseTableName="donation_items"
+                baseColumnNames="donation_event_id"
+                referencedTableName="donation_events"
+                referencedColumnNames="id"
+                constraintName="fk_donation_item_donation_event"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog> 
