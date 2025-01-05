@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="1736112501-update-timestamps-to-offsetdatetime" author="maxmattappillil">
+        <!-- Users table -->
+        <modifyDataType tableName="users" columnName="created_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+        <modifyDataType tableName="users" columnName="updated_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+
+        <!-- Inventory Items table -->
+        <modifyDataType tableName="inventory_items" columnName="created_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+        <modifyDataType tableName="inventory_items" columnName="updated_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+
+        <!-- Exempt Organizations table -->
+        <modifyDataType tableName="exempt_organizations" columnName="created_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+        <modifyDataType tableName="exempt_organizations" columnName="updated_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+
+        <!-- Donation Items table -->
+        <modifyDataType tableName="donation_items" columnName="created_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+        <modifyDataType tableName="donation_items" columnName="updated_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+
+        <!-- Donation Events table -->
+        <modifyDataType tableName="donation_events" columnName="created_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+        <modifyDataType tableName="donation_events" columnName="updated_at" newDataType="TIMESTAMP WITH TIME ZONE"/>
+    </changeSet>
+
+</databaseChangeLog> 
