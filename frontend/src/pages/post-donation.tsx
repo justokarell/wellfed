@@ -6,6 +6,7 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useRouter } from 'next/router';
 import Toast from '@/src/common/components/layout/Toast';
 import styles from '@/src/styles/PostDonation.module.css';
+import { STATES } from '@/src/common/constants/states';
 
 interface DonationItem {
     id: number;
@@ -75,6 +76,9 @@ const PostDonation: React.FC = () => {
             costPerItem: ''
         }))
     ]);
+
+    const [selectedState, setSelectedState] = useState('');
+    const [donationLocation, setDonationLocation] = useState('');
 
     const showToast = (message: string, type: 'info' | 'success' | 'error') => {
         setToast({ message, type, isVisible: true });
@@ -176,6 +180,51 @@ const PostDonation: React.FC = () => {
                         Submit
                     </button>
                 </div>
+
+                <div className={styles.locationSection}>
+                    <div className={styles.locationInputs}>
+                        <div className={styles.inputGroup}>
+                            <label htmlFor="ein">EIN</label>
+                            <input
+                                type="text"
+                                id="ein"
+                                placeholder="Enter organization's EIN"
+                                className={styles.locationInput}
+                            />
+                        </div>
+                        <div className={styles.separator}>|</div>
+                        <div className={styles.locationFields}>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="state">State</label>
+                                <div className={styles.stateInputWrapper}>
+                                    <select
+                                        id="state"
+                                        value={selectedState}
+                                        onChange={(e) => setSelectedState(e.target.value)}
+                                        className={styles.stateInput}
+                                    >
+                                        <option value="">Select state</option>
+                                        {STATES.map(state => (
+                                            <option key={state} value={state}>{state}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                            <div className={styles.inputGroup}>
+                                <label htmlFor="location">Donation Location</label>
+                                <input
+                                    type="text"
+                                    id="location"
+                                    value={donationLocation}
+                                    onChange={(e) => setDonationLocation(e.target.value)}
+                                    placeholder="Enter donation location"
+                                    className={styles.locationInput}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div className={styles.tableContainer}>
                     <table className={styles.table}>
                         <thead>
