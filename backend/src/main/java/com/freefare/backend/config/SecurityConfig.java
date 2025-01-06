@@ -48,6 +48,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/donation-locations/**").authenticated()
+                .requestMatchers("/api/donate/**").authenticated()
                 .anyRequest().permitAll()
             )
             .sessionManagement(session -> session
