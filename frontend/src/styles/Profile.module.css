@@ -14,6 +14,8 @@
     --gradient-mid: rgba(236, 72, 153, 0.1);
     --gradient-end: rgba(59, 130, 246, 0.1);
     --noise-opacity: 0.3;
+    --donate-button-bg: #2563eb;
+    --donate-button-hover: #1d4ed8;
 }
 
 .darkTheme {
@@ -26,6 +28,8 @@
     --gradient-mid: rgba(236, 72, 153, 0.12);
     --gradient-end: rgba(14, 165, 233, 0.12);
     --noise-opacity: 0.4;
+    --donate-button-bg: #6c55ec;
+    --donate-button-hover: #5544d4;
 }
 
 .container::before {
@@ -96,6 +100,15 @@
 
 .profileInfo {
     flex-grow: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.nameSection {
+    flex: 1;
+    min-width: 200px;
 }
 
 .userName {
@@ -118,7 +131,6 @@
     color: var(--text-secondary);
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
 }
 
 .editButton:hover {
@@ -220,35 +232,19 @@
 
 .actionButtons {
     display: flex;
-    gap: 1rem;
+    justify-content: center;
     margin-bottom: 2rem;
 }
 
-.primaryButton,
 .secondaryButton {
     padding: 0.75rem 1.5rem;
     border-radius: 8px;
-    font-weight: 500;
-    text-decoration: none;
-    text-align: center;
-    transition: all 0.2s ease;
-}
-
-.primaryButton {
-    background: #6c55ec;
-    color: white;
-    flex: 2;
-}
-
-.primaryButton:hover {
-    background: #5544d4;
-}
-
-.secondaryButton {
     background: transparent;
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
-    flex: 1;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
 }
 
 .secondaryButton:hover {
@@ -296,6 +292,17 @@
     .actionButtons {
         flex-direction: column;
     }
+
+    .profileInfo {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .profileActions {
+        justify-content: center;
+        width: 100%;
+    }
 }
 
 @media (max-width: 480px) {
@@ -313,4 +320,26 @@
     font-size: 1.1rem;
     text-align: center;
     padding: 2rem;
+}
+
+.profileActions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+}
+
+.donateButton {
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    background: var(--donate-button-bg);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.donateButton:hover {
+    background: var(--donate-button-hover);
 }

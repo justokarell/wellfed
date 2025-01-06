@@ -93,9 +93,6 @@ const Profile: React.FC = () => {
                         </div>
 
                         <div className={styles.actionButtons}>
-                            <Link href="/donation-map" className={styles.primaryButton}>
-                                Post New Donation
-                            </Link>
                             <Link href="/my-donations" className={styles.secondaryButton}>
                                 View All Donations
                             </Link>
@@ -131,11 +128,18 @@ const Profile: React.FC = () => {
                             </div>
 
                             <div className={styles.profileInfo}>
-                                <h1 className={styles.userName}>
-                                    {currentUser?.displayName || currentUser?.email?.split('@')[0]}
-                                </h1>
-                                <p className={styles.userEmail}>{currentUser?.email}</p>
-                                <button className={styles.editButton}>Edit Profile</button>
+                                <div className={styles.nameSection}>
+                                    <h1 className={styles.userName}>
+                                        {currentUser?.displayName || currentUser?.email?.split('@')[0]}
+                                    </h1>
+                                    <p className={styles.userEmail}>{currentUser?.email}</p>
+                                </div>
+                                <div className={styles.profileActions}>
+                                    <button className={styles.editButton}>Edit Profile</button>
+                                    <Link href="/donation-map" className={styles.donateButton}>
+                                        Post New Donation
+                                    </Link>
+                                </div>
                             </div>
                         </div>
 
