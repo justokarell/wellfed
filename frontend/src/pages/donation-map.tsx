@@ -80,12 +80,13 @@ const DonateMap = () => {
     activeFilters.includes(location.nteeCdDescription.split(' - ')[0])
   );
 
+  // Show loading screen if user is not logged in
   if (authLoading || !currentUser) {
     return (
       <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
         <NavBar />
         <div className={styles.mainContent}>
-          <div className={styles.loading}>Loading...</div>
+          <div className={styles.loading}></div>
         </div>
         <Footer />
       </div>

@@ -67,24 +67,6 @@ const PostDonation: React.FC = () => {
         isVisible: false
     });
 
-    useEffect(() => {
-        if (!authLoading && !currentUser) {
-            router.replace('/login');
-        }
-    }, [currentUser, authLoading, router]);
-
-    if (authLoading || !currentUser) {
-        return (
-            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
-                <NavBar />
-                <div className={styles.content}>
-                    <div className={styles.loading}>Loading...</div>
-                </div>
-                <Footer />
-            </div>
-        );
-    }
-
     const [items, setItems] = useState<DonationItem[]>([
         ...Array(10).fill(null).map((_, index) => ({
             id: index,
@@ -100,6 +82,39 @@ const PostDonation: React.FC = () => {
             setToast(prev => ({ ...prev, isVisible: false }));
         }, 3000);
     };
+
+    const handleInputChange = useCallback((id: number, field: keyof DonationItem, value: string) => {
+        setItems(prevItems => {
+            const itemIndex = prevItems.findIndex(item => item.id === id);
+            if (itemIndex === -1) return prevItems;
+
+            const newItems = [...prevItems];
+            newItems[itemIndex] = {
+                ...newItems[itemIndex],
+                [field]: value
+            };
+            return newItems;
+        });
+    }, []);
+
+    useEffect(() => {
+        if (!authLoading && !currentUser) {
+            router.replace('/login');
+        }
+    }, [currentUser, authLoading, router]);
+
+    // Show loading screen if user is not logged in
+    if (authLoading || !currentUser) {
+        return (
+            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+                <NavBar />
+                <div className={styles.content}>
+                    <div className={styles.loading}></div>
+                </div>
+                <Footer />
+            </div>
+        );
+    }
 
     const addNewRow = () => {
         setItems(prevItems => [
@@ -118,20 +133,6 @@ const PostDonation: React.FC = () => {
         const hasAllValues = Boolean(item.itemName && item.quantity && item.costPerItem);
         return !hasAnyValue || hasAllValues;
     };
-
-    const handleInputChange = useCallback((id: number, field: keyof DonationItem, value: string) => {
-        setItems(prevItems => {
-            const itemIndex = prevItems.findIndex(item => item.id === id);
-            if (itemIndex === -1) return prevItems;
-
-            const newItems = [...prevItems];
-            newItems[itemIndex] = {
-                ...newItems[itemIndex],
-                [field]: value
-            };
-            return newItems;
-        });
-    }, []);
 
     const handleSubmit = () => {
         // Only count rows that have data (not empty rows)
