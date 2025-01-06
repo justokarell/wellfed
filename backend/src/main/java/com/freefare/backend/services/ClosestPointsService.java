@@ -1,7 +1,7 @@
 package com.freefare.backend.services;
 
 import com.freefare.backend.dtos.BoundingBoxDTO;
-import com.freefare.backend.dtosFrontend.ExemptOrgFrontEndSingleDTO;
+import com.freefare.backend.dtosToFrontend.ExemptOrgFrontEndSingleDTO;
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.projections.ExemptOrgFrontEndSingleProjection;
 import com.freefare.backend.repositories.ExemptOrgRepository;
@@ -10,7 +10,7 @@ import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.freefare.backend.exceptions.UserNotFoundException;
-import com.freefare.backend.dtosFrontend.ExemptOrgFrontEndResponseDTO;
+import com.freefare.backend.dtosToFrontend.ExemptOrgFrontEndResponseDTO;
 
 import java.util.List;
 import java.util.Map;

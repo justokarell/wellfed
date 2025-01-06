@@ -1,9 +1,7 @@
-package com.freefare.backend.dtosFrontend;
+package com.freefare.backend.dtosToFrontend;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor

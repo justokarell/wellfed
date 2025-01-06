@@ -1,6 +1,6 @@
 package com.freefare.backend.controllers;
 
-import com.freefare.backend.dtosFrontend.ExemptOrgFrontEndResponseDTO;
+import com.freefare.backend.dtosToFrontend.ExemptOrgFrontEndResponseDTO;
 import com.freefare.backend.services.ClosestPointsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
