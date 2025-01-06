@@ -29,8 +29,7 @@ const NavBar: React.FC = () => {
 
         <div className={styles.navLinks}>
           <Link href="/donation-map" className={styles.link}>Donation Map</Link>
-          {/* <Link href="/find-donors" className={styles.link}>Find Donors</Link>
-          <Link href="/free-food" className={styles.link}>Free Food</Link> */}
+          <Link href="/post-donation" className={styles.link}>Post Donation</Link>
           <Link href="/about-us" className={styles.link}>About Us</Link>
           <div
             className={styles.dropdownContainer}
