@@ -8,12 +8,14 @@ import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import lombok.Data;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
 
 @MappedSuperclass
+@Data
 public abstract class AbstractEntity {
 
     @Id
@@ -39,5 +41,4 @@ public abstract class AbstractEntity {
         updatedAt = OffsetDateTime.now(ZoneOffset.UTC);
     }
 
-    // Getters and setters
 }

@@ -1,5 +1,6 @@
 package com.freefare.backend.services;
 
+import com.freefare.backend.projections.InventoryItemsResponseProjection;
 import com.freefare.backend.repositories.UserRepository;
 import com.freefare.backend.repositories.InventoryItemRepository;
 import com.freefare.backend.entities.UserEntity;
@@ -19,11 +20,11 @@ public class ProfileService {
     @Autowired
     private InventoryItemRepository inventoryItemRepository;
 
-    public List<InventoryItemEntity> getInventoryItemsEntryPoint(String firebaseUid) {
+    public List<InventoryItemsResponseProjection> getInventoryItemsEntryPoint(String firebaseUid) {
         return getInventoryItems(firebaseUid);
     }
 
-    private List<InventoryItemEntity> getInventoryItems(String firebaseUid) {
+    private List<InventoryItemsResponseProjection> getInventoryItems(String firebaseUid) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
 

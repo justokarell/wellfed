@@ -1,6 +1,7 @@
 package com.freefare.backend.controllers;
 
 import com.freefare.backend.entities.InventoryItemEntity;
+import com.freefare.backend.projections.InventoryItemsResponseProjection;
 import com.freefare.backend.services.ProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +23,9 @@ public class ProfileController {
     private ProfileService profileService;
 
     @GetMapping("/inventory-list")
-    public ResponseEntity<List<InventoryItemEntity>> getInventoryList(Authentication authentication) {
+    public ResponseEntity<List<InventoryItemsResponseProjection>> getInventoryList(Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
-        List<InventoryItemEntity> inventoryItems = profileService.getInventoryItemsEntryPoint(firebaseUid);
+        List<InventoryItemsResponseProjection> inventoryItems = profileService.getInventoryItemsEntryPoint(firebaseUid);
         return ResponseEntity.ok(inventoryItems);
     }
 } 

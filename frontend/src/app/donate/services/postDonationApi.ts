@@ -9,7 +9,6 @@ interface DonationLineItem {
 }
 
 interface DonationRequest {
-    firebaseUid: string;
     ein: string;
     timeZone: string;
     lineItems: DonationLineItem[];
@@ -54,7 +53,6 @@ export const postDonation = async (
         }
 
         const donationRequest: DonationRequest = {
-            firebaseUid: user.uid,
             ein: ein,
             timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             lineItems: validItems.map(item => ({

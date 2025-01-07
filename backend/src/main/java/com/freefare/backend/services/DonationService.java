@@ -49,8 +49,8 @@ public class DonationService {
     }
 
     @Transactional
-    public void createDonationEntryPoint(DonationRequestDTO donationRequestDTO) {
-        createDonation(donationRequestDTO);
+    public void createDonationEntryPoint(DonationRequestDTO donationRequestDTO, String firebaseUid) {
+        createDonation(donationRequestDTO, firebaseUid);
     }
 
     private List<ExemptOrgAutocompleteLookupDTO> einLookup(String ein) {
@@ -96,13 +96,12 @@ public class DonationService {
             .collect(Collectors.toList());
     }
 
-    private void createDonation(DonationRequestDTO donationRequest) {
-
+    private void createDonation(DonationRequestDTO donationRequest, String firebaseUid) {
         // Initialize totalValue as a BigDecimal
         final BigDecimal[] totalValue = {BigDecimal.ZERO};
 
         // 1. Get the user from firebase auth id
-        UserEntity user = userRepository.findByFirebaseUid(donationRequest.getFirebaseUid())
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         // 2. Get the exempt organization

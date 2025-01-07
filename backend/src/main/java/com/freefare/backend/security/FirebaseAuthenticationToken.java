@@ -25,6 +25,6 @@ public class FirebaseAuthenticationToken extends AbstractAuthenticationToken {
 
     @Override
     public Object getPrincipal() {
-        return token;
+        return token.getClaims().get("sub");
     }
 } 

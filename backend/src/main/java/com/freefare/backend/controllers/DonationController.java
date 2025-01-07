@@ -6,6 +6,7 @@ import com.freefare.backend.services.DonationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -22,8 +23,9 @@ public class DonationController {
     private DonationService donationService;
 
     @PostMapping("/create-donation")
-    public ResponseEntity<?> createDonation(@RequestBody DonationRequestDTO donationRequest) {
-        donationService.createDonationEntryPoint(donationRequest);
+    public ResponseEntity<?> createDonation(@RequestBody DonationRequestDTO donationRequest, Authentication authentication) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        donationService.createDonationEntryPoint(donationRequest, firebaseUid);
         return ResponseEntity.ok().build();
     }
 
