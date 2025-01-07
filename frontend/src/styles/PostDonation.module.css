@@ -264,3 +264,22 @@
     font-size: 2rem;
     padding-bottom: 0.5rem;
 }
+
+.inputGroup :global(.EinLookupAutocomplete_container__xxxxx) {
+    width: 100%;
+}
+
+.inputGroup :global(.EinLookupAutocomplete_input__xxxxx) {
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-background);
+    color: var(--text-primary);
+    font-size: 1rem;
+    width: 100%;
+}
+
+.inputGroup :global(.EinLookupAutocomplete_input__xxxxx:focus) {
+    outline: none;
+    border-color: var(--button-background);
+}

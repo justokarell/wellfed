@@ -7,6 +7,8 @@ import { useRouter } from 'next/router';
 import Toast from '@/src/common/components/layout/Toast';
 import styles from '@/src/styles/PostDonation.module.css';
 import { STATES } from '@/src/common/constants/states';
+import { EinLookupAutocomplete } from '@/src/app/donate/components/EinLookupAutocomplete';
+import { ExemptOrgAutocompleteLookupDTO } from '@/src/app/donate/types/ExemptOrgAutocompleteLookupDTO';
 
 interface DonationItem {
     id: number;
@@ -78,7 +80,7 @@ const PostDonation: React.FC = () => {
     ]);
 
     const [selectedState, setSelectedState] = useState('');
-    const [donationLocation, setDonationLocation] = useState('');
+    const [orgName, setOrgName] = useState('');
 
     const showToast = (message: string, type: 'info' | 'success' | 'error') => {
         setToast({ message, type, isVisible: true });
@@ -167,6 +169,12 @@ const PostDonation: React.FC = () => {
         showToast('Donation items submitted successfully!', 'success');
     };
 
+    const handleOrgSelect = useCallback((org: ExemptOrgAutocompleteLookupDTO, state?: string) => {
+        console.log('Selected organization:', org);
+        setOrgName(org.name);
+        setSelectedState(state || '');
+    }, []);
+
     return (
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
             <NavBar />
@@ -185,12 +193,7 @@ const PostDonation: React.FC = () => {
                     <div className={styles.locationInputs}>
                         <div className={styles.inputGroup}>
                             <label htmlFor="ein">EIN</label>
-                            <input
-                                type="text"
-                                id="ein"
-                                placeholder="Enter organization's EIN"
-                                className={styles.locationInput}
-                            />
+                            <EinLookupAutocomplete onSelect={handleOrgSelect} />
                         </div>
                         <div className={styles.separator}>|</div>
                         <div className={styles.locationFields}>
@@ -211,13 +214,13 @@ const PostDonation: React.FC = () => {
                                 </div>
                             </div>
                             <div className={styles.inputGroup}>
-                                <label htmlFor="location">Donation Location</label>
+                                <label htmlFor="orgName">Organization Name</label>
                                 <input
                                     type="text"
-                                    id="location"
-                                    value={donationLocation}
-                                    onChange={(e) => setDonationLocation(e.target.value)}
-                                    placeholder="Enter donation location"
+                                    id="orgName"
+                                    value={orgName}
+                                    onChange={(e) => setOrgName(e.target.value)}
+                                    placeholder="Enter organization name"
                                     className={styles.locationInput}
                                 />
                             </div>
