@@ -145,7 +145,6 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
             } else {
                 setError(err.message || 'Failed to create an account');
             }
-            console.error(err);
             setLoading(false);
             return;
         }

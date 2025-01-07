@@ -38,7 +38,6 @@ export const EinLookupAutocomplete: React.FC<EinLookupAutocompleteProps> = ({ on
             setSuggestions(data);
             setShowDropdown(true);
         } catch (error) {
-            console.error('Error fetching EIN suggestions:', error);
             setSuggestions([]);
         } finally {
             setIsLoading(false);

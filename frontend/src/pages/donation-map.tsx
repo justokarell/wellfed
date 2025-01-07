@@ -57,7 +57,6 @@ const DonateMap = () => {
           setUserLocation(data.userCoordinates);
         }
       } catch (err) {
-        console.error('Detailed error:', err);
         if (err instanceof Error && err.message.includes('complete your profile')) {
           setError('Please complete your profile setup to see nearby donation locations. This helps us find locations near you.');
         } else {

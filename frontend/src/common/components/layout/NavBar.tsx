@@ -16,7 +16,6 @@ const NavBar: React.FC = () => {
     try {
       await logout();
     } catch (error) {
-      console.error('Failed to log out:', error);
     }
   };
 

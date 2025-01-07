@@ -36,13 +36,11 @@ export const fetchOrgSuggestions = async (
 
         if (!response.ok) {
             const errorText = await response.text();
-            console.error('Response not OK:', response.status, errorText);
             throw new Error(`Network response was not ok: ${errorText}`);
         }
 
         return await response.json();
     } catch (error) {
-        console.error('Error fetching organization suggestions:', error);
         throw error;
     }
 }; 

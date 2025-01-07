@@ -52,7 +52,6 @@ export const OrgNameLookupAutocomplete: React.FC<OrgNameLookupAutocompleteProps>
             setSuggestions(data);
             setShowDropdown(true);
         } catch (error) {
-            console.error('Error fetching organization suggestions:', error);
             setSuggestions([]);
             if (error instanceof Error) {
                 setError(error.message);

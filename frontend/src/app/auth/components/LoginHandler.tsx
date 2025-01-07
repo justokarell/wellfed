@@ -41,7 +41,6 @@ const LoginHandler = ({ formData, children, setIsLoggingIn }: LoginHandlerProps)
             } else {
                 setError(err.message || 'Failed to log in');
             }
-            console.error(err);
             setIsLoggingIn(false);
         }
 
