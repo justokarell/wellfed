@@ -269,7 +269,9 @@
     width: 100%;
 }
 
-.inputGroup :global(.EinLookupAutocomplete_input__xxxxx) {
+/* Update the searchSection styles to properly target the EIN input */
+.searchSection input,
+.searchSection :global(.EinLookupAutocomplete_input__xxxxx) {
     padding: 0.75rem;
     border: 1px solid var(--border-color);
     border-radius: 6px;
@@ -279,7 +281,142 @@
     width: 100%;
 }
 
-.inputGroup :global(.EinLookupAutocomplete_input__xxxxx:focus) {
+.searchSection input:focus,
+.searchSection :global(.EinLookupAutocomplete_input__xxxxx:focus) {
     outline: none;
     border-color: var(--button-background);
+}
+
+.mainLayout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.section {
+    background: var(--input-background);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.sectionTitle {
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sectionNumber {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: var(--button-background);
+    color: white;
+    border-radius: 50%;
+    font-size: 0.875rem;
+}
+
+.orDivider {
+    position: relative;
+    text-align: center;
+    margin: 1.5rem 0;
+}
+
+.orDivider::before,
+.orDivider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: calc(50% - 2rem);
+    height: 1px;
+    background: var(--border-color);
+}
+
+.orDivider::before {
+    left: 0;
+}
+
+.orDivider::after {
+    right: 0;
+}
+
+.orText {
+    background: var(--input-background);
+    color: var(--text-secondary);
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.selectedOrgSection {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.selectedOrgTitle {
+    font-size: 1rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+
+.readOnlyField {
+    margin-bottom: 1rem;
+}
+
+.readOnlyField label {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.readOnlyField input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-background);
+    color: var(--text-primary);
+    font-size: 1rem;
+    cursor: not-allowed;
+}
+
+.submitButtonContainer {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+@media (max-width: 1024px) {
+    .mainLayout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.searchSection h3 {
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+}
+
+/* Update readonly fields to match other inputs */
+.readOnlyField input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-background);
+    color: var(--text-primary);
+    font-size: 1rem;
+    cursor: not-allowed;
 }

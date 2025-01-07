@@ -9,6 +9,7 @@ import styles from '@/src/styles/PostDonation.module.css';
 import { STATES } from '@/src/common/constants/states';
 import { EinLookupAutocomplete } from '@/src/app/donate/components/EinLookupAutocomplete';
 import { ExemptOrgAutocompleteLookupDTO } from '@/src/app/donate/types/ExemptOrgAutocompleteLookupDTO';
+import { Tooltip } from '@/src/common/components/Tooltip';
 
 interface DonationItem {
     id: number;
@@ -29,7 +30,7 @@ const DonationItemRow = memo(({ item, onInputChange }: DonationItemRowProps) => 
                 type="text"
                 value={item.itemName}
                 onChange={(e) => onInputChange(item.id, 'itemName', e.target.value)}
-                placeholder="Enter item name"
+                placeholder="Item"
             />
         </td>
         <td>
@@ -80,7 +81,10 @@ const PostDonation: React.FC = () => {
     ]);
 
     const [selectedState, setSelectedState] = useState('');
-    const [orgName, setOrgName] = useState('');
+    const [searchOrgName, setSearchOrgName] = useState('');
+    const [selectedOrgName, setSelectedOrgName] = useState('');
+    const [address, setAddress] = useState('');
+    const [ein, setEin] = useState('');
 
     const showToast = (message: string, type: 'info' | 'success' | 'error') => {
         setToast({ message, type, isVisible: true });
@@ -171,34 +175,46 @@ const PostDonation: React.FC = () => {
 
     const handleOrgSelect = useCallback((org: ExemptOrgAutocompleteLookupDTO, state?: string) => {
         console.log('Selected organization:', org);
-        setOrgName(org.name);
-        setSelectedState(state || '');
+        setEin(org.ein);
+        setSelectedOrgName(org.name);
+        setAddress(org.address || '');
     }, []);
 
     return (
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
             <NavBar />
             <div className={styles.content}>
-                <div className={styles.header}>
-                    <h1 className={styles.title}>Post New Donation</h1>
-                    <button
-                        className={styles.submitButton}
-                        onClick={handleSubmit}
-                    >
-                        Submit
-                    </button>
-                </div>
+                <h1 className={styles.title}>Post New Donation</h1>
 
-                <div className={styles.locationSection}>
-                    <div className={styles.locationInputs}>
-                        <div className={styles.inputGroup}>
-                            <label htmlFor="ein">EIN</label>
+                <div className={styles.mainLayout}>
+                    {/* Left Column - Organization Selection */}
+                    <div className={styles.section}>
+                        <div className={styles.sectionTitle}>
+                            <span className={styles.sectionNumber}>1</span>
+                            SELECT ORGANIZATION
+                        </div>
+
+                        {/* EIN Search */}
+                        <div className={styles.searchSection}>
+                            <h3>
+                                Find by EIN (Recommended)
+                                <Tooltip text="An accurate EIN ensures a match since data comes directly from the IRS." />
+                            </h3>
                             <EinLookupAutocomplete onSelect={handleOrgSelect} />
                         </div>
-                        <div className={styles.separator}>|</div>
-                        <div className={styles.locationFields}>
-                            <div className={styles.inputGroup}>
-                                <label htmlFor="state">State</label>
+
+                        {/* OR Divider */}
+                        <div className={styles.orDivider}>
+                            <span className={styles.orText}>OR</span>
+                        </div>
+
+                        {/* Location Search */}
+                        <div className={styles.searchSection}>
+                            <h3>
+                                Find by Location
+                                <Tooltip text="Organizations may share names and addresses but have different EINs. Double-check the EIN on the donation map." />
+                            </h3>
+                            <div className={styles.locationFields}>
                                 <div className={styles.stateInputWrapper}>
                                     <select
                                         id="state"
@@ -212,47 +228,81 @@ const PostDonation: React.FC = () => {
                                         ))}
                                     </select>
                                 </div>
-                            </div>
-                            <div className={styles.inputGroup}>
-                                <label htmlFor="orgName">Organization Name</label>
                                 <input
                                     type="text"
                                     id="orgName"
-                                    value={orgName}
-                                    onChange={(e) => setOrgName(e.target.value)}
+                                    value={searchOrgName}
+                                    onChange={(e) => setSearchOrgName(e.target.value)}
                                     placeholder="Enter organization name"
                                     className={styles.locationInput}
                                 />
                             </div>
                         </div>
+
+                        {/* Selected Organization Details */}
+                        <div className={styles.selectedOrgSection}>
+                            <h3 className={styles.selectedOrgTitle}>Selected Organization</h3>
+                            <div className={styles.readOnlyField}>
+                                <label>EIN</label>
+                                <input type="text" value={ein} readOnly />
+                            </div>
+                            <div className={styles.readOnlyField}>
+                                <label>Name</label>
+                                <input type="text" value={selectedOrgName} readOnly />
+                            </div>
+                            <div className={styles.readOnlyField}>
+                                <label>
+                                    Address
+                                    <Tooltip text="May be null if the business address given to the IRS is unverified from the US Census Bureau for the chosen EIN." />
+                                </label>
+                                <input type="text" value={address} readOnly />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Right Column - Donation Items */}
+                    <div className={styles.section}>
+                        <div className={styles.sectionTitle}>
+                            <span className={styles.sectionNumber}>2</span>
+                            ITEMIZE DONATION
+                        </div>
+                        <div className={styles.tableContainer}>
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>Quantity</th>
+                                        <th>$Cost/Item</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {items.map((item) => (
+                                        <DonationItemRow
+                                            key={item.id}
+                                            item={item}
+                                            onInputChange={handleInputChange}
+                                        />
+                                    ))}
+                                </tbody>
+                            </table>
+                            <button
+                                className={styles.addRowButton}
+                                onClick={addNewRow}
+                                aria-label="Add new row"
+                            >
+                                +
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div className={styles.tableContainer}>
-                    <table className={styles.table}>
-                        <thead>
-                            <tr>
-                                <th>Item Name</th>
-                                <th>Quantity</th>
-                                <th>$Cost/Item</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {items.map((item) => (
-                                <DonationItemRow
-                                    key={item.id}
-                                    item={item}
-                                    onInputChange={handleInputChange}
-                                />
-                            ))}
-                        </tbody>
-                    </table>
+                {/* Submit Button */}
+                <div className={styles.submitButtonContainer}>
                     <button
-                        className={styles.addRowButton}
-                        onClick={addNewRow}
-                        aria-label="Add new row"
+                        className={styles.submitButton}
+                        onClick={handleSubmit}
                     >
-                        +
+                        Submit Donation
                     </button>
                 </div>
             </div>
