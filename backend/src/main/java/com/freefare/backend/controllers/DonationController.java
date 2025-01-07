@@ -2,7 +2,6 @@ package com.freefare.backend.controllers;
 
 import com.freefare.backend.dtosFromFrontend.DonationRequestDTO;
 import com.freefare.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
-import com.freefare.backend.projections.ExemptOrgFrontEndSingleProjection;
 import com.freefare.backend.services.DonationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -25,12 +24,6 @@ public class DonationController {
     @PostMapping("/create-donation")
     public ResponseEntity<?> createDonation(@RequestBody DonationRequestDTO donationRequest) {
         donationService.createDonationEntryPoint(donationRequest);
-        return ResponseEntity.ok().build();
-    }
-
-    @GetMapping("/inventory-list")
-    public ResponseEntity<?> getInventoryList() {
-        // TODO: Implement inventory list retrieval
         return ResponseEntity.ok().build();
     }
 

@@ -49,6 +49,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/donation-locations/**").authenticated()
                 .requestMatchers("/api/donate/**").authenticated()
+                .requestMatchers("/api/profile/**").authenticated()
                 .anyRequest().permitAll()
             )
             .sessionManagement(session -> session
