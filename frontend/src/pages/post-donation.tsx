@@ -11,17 +11,18 @@ import { EinLookupAutocomplete } from '@/src/app/donate/components/EinLookupAuto
 import { ExemptOrgAutocompleteLookupDTO } from '@/src/app/donate/types/ExemptOrgAutocompleteLookupDTO';
 import { Tooltip } from '@/src/common/components/Tooltip';
 import { OrgNameLookupAutocomplete } from '@/src/app/donate/components/OrgNameLookupAutocomplete';
+import { postDonation } from '@/src/app/donate/services/postDonationApi';
 
 interface DonationItem {
     id: number;
     itemName: string;
-    quantity: string;
-    costPerItem: string;
+    quantity: number;
+    costPerItem: number;
 }
 
 interface DonationItemRowProps {
     item: DonationItem;
-    onInputChange: (id: number, field: keyof DonationItem, value: string) => void;
+    onInputChange: (id: number, field: keyof DonationItem, value: string | number) => void;
 }
 
 const DonationItemRow = memo(({ item, onInputChange }: DonationItemRowProps) => (
@@ -37,8 +38,11 @@ const DonationItemRow = memo(({ item, onInputChange }: DonationItemRowProps) => 
         <td>
             <input
                 type="number"
-                value={item.quantity}
-                onChange={(e) => onInputChange(item.id, 'quantity', e.target.value)}
+                value={item.quantity || ''}
+                onChange={(e) => {
+                    const value = e.target.value ? Number(e.target.value) : 0;
+                    onInputChange(item.id, 'quantity', value);
+                }}
                 placeholder="0"
                 min="1"
             />
@@ -46,8 +50,11 @@ const DonationItemRow = memo(({ item, onInputChange }: DonationItemRowProps) => 
         <td>
             <input
                 type="number"
-                value={item.costPerItem}
-                onChange={(e) => onInputChange(item.id, 'costPerItem', e.target.value)}
+                value={item.costPerItem || ''}
+                onChange={(e) => {
+                    const value = e.target.value ? Number(e.target.value) : 0;
+                    onInputChange(item.id, 'costPerItem', value);
+                }}
                 placeholder="0.00"
                 step="0.01"
                 min="0"
@@ -76,8 +83,8 @@ const PostDonation: React.FC = () => {
         ...Array(10).fill(null).map((_, index) => ({
             id: index,
             itemName: '',
-            quantity: '',
-            costPerItem: ''
+            quantity: 0,
+            costPerItem: 0
         }))
     ]);
 
@@ -94,7 +101,7 @@ const PostDonation: React.FC = () => {
         }, 3000);
     };
 
-    const handleInputChange = useCallback((id: number, field: keyof DonationItem, value: string) => {
+    const handleInputChange = useCallback((id: number, field: keyof DonationItem, value: string | number) => {
         setItems(prevItems => {
             const itemIndex = prevItems.findIndex(item => item.id === id);
             if (itemIndex === -1) return prevItems;
@@ -133,8 +140,8 @@ const PostDonation: React.FC = () => {
             {
                 id: prevItems.length,
                 itemName: '',
-                quantity: '',
-                costPerItem: ''
+                quantity: 0,
+                costPerItem: 0
             }
         ]);
     };
@@ -145,37 +152,81 @@ const PostDonation: React.FC = () => {
         return !hasAnyValue || hasAllValues;
     };
 
-    const handleSubmit = () => {
-        // Only count rows that have data (not empty rows)
-        const filledRows = items.filter(item => item.itemName || item.quantity || item.costPerItem);
-        if (filledRows.length === 0) {
-            showToast('Please add at least one item to donate.', 'error');
-            return;
-        }
+    const handleSubmit = async () => {
+        try {
+            // Validate EIN is selected
+            if (!ein) {
+                showToast('Please select an organization first, either EIN or Location.', 'error');
+                return;
+            }
 
-        // Check for positive numbers
-        const invalidAmounts = filledRows.some(item =>
-            Number(item.quantity) <= 0 || Number(item.costPerItem) <= 0
-        );
-        if (invalidAmounts) {
-            showToast('Quantity and cost must be positive amounts.', 'error');
-            return;
-        }
+            // Only count rows that have data (not empty rows)
+            const filledRows = items.filter(item =>
+                item.itemName || item.quantity || item.costPerItem
+            );
 
-        // Make sure all rows have data
-        const invalidRows = items.filter(item => !validateRow(item));
-        if (invalidRows.length > 0) {
-            showToast('Please fill in all fields for rows where you\'ve started entering data.', 'error');
-            return;
-        }
+            if (filledRows.length === 0) {
+                showToast('Please add at least one item to donate.', 'error');
+                return;
+            }
 
-        // TODO: Implement submission logic
-        console.log('Submitting items:', items);
-        showToast('Donation items submitted successfully!', 'success');
+            // Check for rows with item names but zero quantities/costs
+            const invalidAmounts = filledRows.some(item => {
+                const hasItemName = Boolean(item.itemName && item.itemName.trim());
+                return hasItemName && (item.quantity <= 0 || item.costPerItem <= 0);
+            });
+
+            if (invalidAmounts) {
+                showToast('Quantity and cost must be positive numbers.', 'error');
+                return;
+            }
+
+            // Then check for partially filled rows
+            const partiallyFilledRows = filledRows.filter(item => {
+                const hasItemName = Boolean(item.itemName && item.itemName.trim());
+                const hasValidQuantity = item.quantity > 0;
+                const hasValidCost = item.costPerItem > 0;
+
+                const hasAnyValue = hasItemName || item.quantity || item.costPerItem;
+                const hasAllValidValues = hasItemName && hasValidQuantity && hasValidCost;
+
+                return hasAnyValue && !hasAllValidValues;
+            });
+
+            if (partiallyFilledRows.length > 0) {
+                showToast('Please fill in all fields for rows where you\'ve started entering data.', 'error');
+                return;
+            }
+
+            // Submit donation
+            await postDonation(ein, items.map(item => ({
+                itemName: item.itemName,
+                quantity: item.quantity.toString(),
+                costPerItem: item.costPerItem.toString()
+            })));
+
+            // Show success message
+            showToast('Donation submitted successfully!', 'success');
+
+            // Clear the form
+            setItems([
+                ...Array(10).fill(null).map((_, index) => ({
+                    id: index,
+                    itemName: '',
+                    quantity: 0,
+                    costPerItem: 0
+                }))
+            ]);
+
+        } catch (error) {
+            showToast(
+                error instanceof Error ? error.message : 'Failed to submit donation',
+                'error'
+            );
+        }
     };
 
     const handleOrgSelect = useCallback((org: ExemptOrgAutocompleteLookupDTO, state?: string) => {
-        console.log('Selected organization:', org);
         setEin(org.ein);
         setSelectedOrgName(org.name);
         setAddress(org.address || '');

@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 
 import org.springframework.data.repository.query.Param;
+import java.util.Optional;
 
 @Repository
 public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long> {
@@ -88,4 +89,5 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
         @Param("north") double north
     );
 
+    Optional<ExemptOrgEntity> findByEin(String ein);
 }

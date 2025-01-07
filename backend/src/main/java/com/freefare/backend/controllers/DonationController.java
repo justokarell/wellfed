@@ -1,5 +1,6 @@
 package com.freefare.backend.controllers;
 
+import com.freefare.backend.dtosFromFrontend.DonationRequestDTO;
 import com.freefare.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
 import com.freefare.backend.projections.ExemptOrgFrontEndSingleProjection;
 import com.freefare.backend.services.DonationService;
@@ -21,9 +22,9 @@ public class DonationController {
     @Autowired
     private DonationService donationService;
 
-    @PostMapping
-    public ResponseEntity<?> createDonation() {
-        // TODO: Implement donation creation
+    @PostMapping("/create-donation")
+    public ResponseEntity<?> createDonation(@RequestBody DonationRequestDTO donationRequest) {
+        donationService.createDonationEntryPoint(donationRequest);
         return ResponseEntity.ok().build();
     }
 

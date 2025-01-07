@@ -6,8 +6,9 @@ import java.util.List;
 
 @Data
 public class DonationRequestDTO {
-    private String state;
-    private String donationLocationExtId;
+    private String firebaseUid;
+    private String ein;
+    private String timeZone;
     private List<DonationRequestLineItemDTO> lineItems;
 
 } 

@@ -2,15 +2,23 @@ package com.freefare.backend.services;
 
 import com.freefare.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
 import com.freefare.backend.projections.ExemptOrgAutocompleteLookupProjection;
-import com.freefare.backend.projections.ExemptOrgFrontEndSingleProjection;
 import com.freefare.backend.repositories.UserRepository;
 import com.freefare.backend.repositories.DonationEventRepository;
 import com.freefare.backend.repositories.DonationItemRepository;
 import com.freefare.backend.repositories.ExemptOrgRepository;
+import com.freefare.backend.dtosFromFrontend.DonationRequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.freefare.backend.entities.DonationEventEntity;
+import com.freefare.backend.entities.DonationItemEntity;
+import com.freefare.backend.entities.UserEntity;
+import com.freefare.backend.entities.ExemptOrgEntity;
+import jakarta.transaction.Transactional;
 
-import java.util.ArrayList;
+import java.math.BigDecimal;
+
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,6 +43,11 @@ public class DonationService {
 
     public List<ExemptOrgAutocompleteLookupDTO> stateAndNameLookupEntryPoint(String state, String name) {
         return stateAndNameLookup(state, name);
+    }
+
+    @Transactional
+    public void createDonationEntryPoint(DonationRequestDTO donationRequestDTO) {
+        createDonation(donationRequestDTO);
     }
 
     private List<ExemptOrgAutocompleteLookupDTO> einLookup(String ein) {
@@ -78,5 +91,66 @@ public class DonationService {
                 projection.getAddress()
             ))
             .collect(Collectors.toList());
+    }
+
+    private void createDonation(DonationRequestDTO donationRequest) {
+
+        // Initialize totalValue as a BigDecimal
+        final BigDecimal[] totalValue = {BigDecimal.ZERO};
+
+        // 1. Get the user from firebase auth id
+        UserEntity user = userRepository.findByFirebaseUid(donationRequest.getFirebaseUid())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        // 2. Get the exempt organization
+        ExemptOrgEntity exemptOrg = exemptOrgRepository.findByEin(donationRequest.getEin())
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found"));
+
+        // 3. Create donation event
+        DonationEventEntity donationEvent = new DonationEventEntity();
+        donationEvent.setUser(user);
+        donationEvent.setDonationDate(ZonedDateTime.now(ZoneId.of(donationRequest.getTimeZone())));
+        donationEvent.setExemptOrg(exemptOrg);
+
+        // Save the donation event first to get its ID
+        donationEvent = donationEventRepository.save(donationEvent);
+
+        // 4. Create donation items and calculate totalValue
+        DonationEventEntity finalDonationEvent = donationEvent;
+        List<DonationItemEntity> donationItems = donationRequest.getLineItems().stream()
+                .map(lineItem -> {
+                    DonationItemEntity item = new DonationItemEntity();
+                    item.setDonationEvent(finalDonationEvent);
+                    item.setItemName(lineItem.getItemName());
+
+                    // Parse quantity and unit cost
+                    int quantity;
+                    BigDecimal unitCost;
+
+                    try {
+                        quantity = Integer.parseInt(lineItem.getQuantity());
+                        unitCost = new BigDecimal(lineItem.getUnitCost());
+                    } catch (NumberFormatException e) {
+                        throw new IllegalArgumentException("Invalid input for quantity or unit cost: "
+                                + lineItem.getQuantity() + ", "
+                                + lineItem.getUnitCost(), e);
+                    }
+
+                    // Set fields
+                    item.setQuantity(quantity);
+                    item.setUnitCostAtDonation(unitCost);
+
+                    // Accumulate totalValue
+                    totalValue[0] = totalValue[0].add(unitCost.multiply(BigDecimal.valueOf(quantity)));
+
+                    return item;
+                })
+                .collect(Collectors.toList());
+
+        //5. Set Total Value
+        donationEvent.setTotalValue(totalValue[0]);
+
+        // 6. Save all donation items
+        donationItemRepository.saveAll(donationItems);
     }
 } 

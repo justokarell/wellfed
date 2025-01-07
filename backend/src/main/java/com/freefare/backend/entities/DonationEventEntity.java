@@ -29,7 +29,7 @@ public class DonationEventEntity extends AbstractEntity {
 
     @ManyToOne
     @JoinColumn(name = "exempt_org_id", nullable = false)
-    private ExemptOrgEntity location;
+    private ExemptOrgEntity exemptOrg;
 
     @Column(precision = 10, scale = 2) // TotalValue Max: 99,999,999.99
     private BigDecimal totalValue;
