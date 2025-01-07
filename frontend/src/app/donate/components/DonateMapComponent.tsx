@@ -4,7 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import type { DonationLocation, BoundingBox } from '@/src/types/api/types';
 import { useTheme } from '@/src/context/ThemeContext';
 import styles from '@/src/styles/Donate.module.css';
-import { getDonationLocationsInBounds } from '@/src/services/donationApi';
+import { getDonationLocationsInBounds } from '@/src/app/donate/services/DonateMapApi';
 
 // Set your Mapbox token
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';

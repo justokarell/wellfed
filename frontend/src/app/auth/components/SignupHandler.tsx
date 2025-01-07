@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { auth } from '@/src/config/firebase';
 import { validatePassword } from '@/src/common/utils/passwordValidation';
-import { createBackendUser } from '@/src/services/userApi';
+import { createBackendUser } from '@/src/app/users/services/userApi';
 import Toast from '../../../common/components/layout/Toast';
 
 interface SignupHandlerProps {

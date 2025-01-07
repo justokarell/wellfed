@@ -5,7 +5,7 @@ import NavBar from '@/src/common/components/layout/NavBar';
 import Footer from '@/src/common/components/layout/Footer';
 import { useTheme } from '@/src/context/ThemeContext';
 import { useAuth } from '@/src/context/AuthContext';
-import { getNearbyDonationLocations } from '@/src/services/donationApi';
+import { getNearbyDonationLocations } from '@/src/app/donate/services/DonateMapApi';
 import styles from '@/src/styles/Donate.module.css';
 import { useRouter } from 'next/router';
 import FilterBar from '@/src/app/donate/components/FilterBar';

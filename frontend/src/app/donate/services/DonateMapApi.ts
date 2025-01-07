@@ -1,4 +1,4 @@
-import type { DonationLocation, MapBounds, DonationLocationsResponse } from '../types/api/types';
+import type { DonationLocation, MapBounds, DonationLocationsResponse } from '@/src/types/api/types';
 import { auth } from '@/src/config/firebase';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
