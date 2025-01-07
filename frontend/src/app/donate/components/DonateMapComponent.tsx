@@ -237,13 +237,14 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
           currentPopup.current.remove();
         }
 
-        // Create and store the new popup
+        // Create and store the new popup with EIN
         currentPopup.current = new mapboxgl.Popup()
           .setLngLat(coordinates)
           .setHTML(`
             <div class="${styles.popup}">
               <h3>${properties?.name}</h3>
               <p>${properties?.address}</p>
+              <p>EIN: ${properties?.id}</p>
               <p>${properties?.type} - ${properties?.description}</p>
             </div>
           `)
@@ -327,13 +328,14 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
       essential: true
     });
 
-    // Then create and store the new popup
+    // Then create and store the new popup with EIN
     currentPopup.current = new mapboxgl.Popup()
       .setLngLat([props.selectedLocation.longitude, props.selectedLocation.latitude])
       .setHTML(`
         <div class="${styles.popup}">
           <h3>${props.selectedLocation.name}</h3>
           <p>${props.selectedLocation.address}</p>
+          <p>EIN: ${props.selectedLocation.ein}</p>
           <p>${props.selectedLocation.nteeCdDescription}</p>
         </div>
       `)

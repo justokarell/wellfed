@@ -546,3 +546,15 @@
 .userMarker:hover {
     transform: scale(1.1);
 }
+
+.ein {
+    color: var(--text-color);
+    font-size: 0.9rem;
+    margin: 0 0 0.5rem 0;
+}
+
+.popup p.ein {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.9rem;
+    color: #475569;
+}

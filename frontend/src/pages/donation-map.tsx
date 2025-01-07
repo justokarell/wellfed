@@ -132,6 +132,7 @@ const DonateMap = () => {
                   >
                     <h3>{location.name}</h3>
                     <p>{location.address}</p>
+                    <p className={styles.ein}>EIN: {location.ein}</p>
                     <span className={`${styles.locationType} ${styles[location.nteeCdDescription.split(' - ')[0].toLowerCase()]}`}>
                       {location.nteeCdDescription}
                     </span>
