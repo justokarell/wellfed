@@ -21,24 +21,29 @@ public class FirebaseConfig {
     @PostConstruct
     public void initialize() {
         try {
-            GoogleCredentials credentials;
-            
-            if (googleApplicationCredentialsPath != null && !googleApplicationCredentialsPath.isEmpty()) {
-                // Try to read from file path first
-                try (FileInputStream serviceAccount = new FileInputStream(googleApplicationCredentialsPath)) {
-                    credentials = GoogleCredentials.fromStream(serviceAccount);
-                    log.info("Firebase Admin SDK initialized successfully using credentials file");
+            // Check if Firebase is already initialized
+            if (FirebaseApp.getApps().isEmpty()) {
+                GoogleCredentials credentials;
+                
+                if (googleApplicationCredentialsPath != null && !googleApplicationCredentialsPath.isEmpty()) {
+                    // Try to read from file path first
+                    try (FileInputStream serviceAccount = new FileInputStream(googleApplicationCredentialsPath)) {
+                        credentials = GoogleCredentials.fromStream(serviceAccount);
+                        log.info("Firebase Admin SDK initialized successfully using credentials file");
+                    }
+                } else {
+                    log.error("GOOGLE_APPLICATION_CREDENTIALS environment variable not found");
+                    throw new RuntimeException("Firebase credentials file path not found in environment variables");
                 }
+
+                FirebaseOptions options = FirebaseOptions.builder()
+                        .setCredentials(credentials)
+                        .build();
+
+                FirebaseApp.initializeApp(options);
             } else {
-                log.error("GOOGLE_APPLICATION_CREDENTIALS environment variable not found");
-                throw new RuntimeException("Firebase credentials file path not found in environment variables");
+                log.info("Firebase Admin SDK already initialized");
             }
-
-            FirebaseOptions options = FirebaseOptions.builder()
-                    .setCredentials(credentials)
-                    .build();
-
-            FirebaseApp.initializeApp(options);
         } catch (IOException e) {
             log.error("Failed to initialize Firebase Admin SDK: {}", e.getMessage());
             throw new RuntimeException("Failed to initialize Firebase Admin SDK", e);
