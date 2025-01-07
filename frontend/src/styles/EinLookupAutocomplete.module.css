@@ -92,3 +92,9 @@
         transform: rotate(360deg);
     }
 }
+
+.input.disabled {
+    background-color: var(--input-disabled-background);
+    cursor: not-allowed;
+    color: var(--text-secondary);
+}

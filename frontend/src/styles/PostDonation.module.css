@@ -43,6 +43,7 @@
     --button-background: #2563eb;
     --button-hover: #1d4ed8;
     --noise-opacity: 0.3;
+    --input-disabled-background: #f3f4f6;
 }
 
 .darkTheme {
@@ -56,6 +57,7 @@
     --button-background: #6c55ec;
     --button-hover: #5544d4;
     --noise-opacity: 0.4;
+    --input-disabled-background: #1f2937;
 }
 
 .content {
@@ -76,7 +78,7 @@
 .title {
     color: var(--text-primary);
     font-size: 2rem;
-    margin-bottom: 0;
+    margin-bottom: 1rem;
 }
 
 .tableContainer {

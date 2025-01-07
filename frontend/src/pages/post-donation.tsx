@@ -10,6 +10,7 @@ import { STATES } from '@/src/common/constants/states';
 import { EinLookupAutocomplete } from '@/src/app/donate/components/EinLookupAutocomplete';
 import { ExemptOrgAutocompleteLookupDTO } from '@/src/app/donate/types/ExemptOrgAutocompleteLookupDTO';
 import { Tooltip } from '@/src/common/components/Tooltip';
+import { OrgNameLookupAutocomplete } from '@/src/app/donate/components/OrgNameLookupAutocomplete';
 
 interface DonationItem {
     id: number;
@@ -228,13 +229,11 @@ const PostDonation: React.FC = () => {
                                         ))}
                                     </select>
                                 </div>
-                                <input
-                                    type="text"
-                                    id="orgName"
+                                <OrgNameLookupAutocomplete
+                                    state={selectedState}
                                     value={searchOrgName}
-                                    onChange={(e) => setSearchOrgName(e.target.value)}
-                                    placeholder="Enter organization name"
-                                    className={styles.locationInput}
+                                    onChange={setSearchOrgName}
+                                    onSelect={handleOrgSelect}
                                 />
                             </div>
                         </div>
