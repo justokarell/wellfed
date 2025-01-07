@@ -317,3 +317,11 @@
 .donateButton:hover {
     background: var(--donate-button-hover);
 }
+
+.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 200px);
+    color: var(--text-primary);
+}

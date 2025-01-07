@@ -15,20 +15,28 @@ import SettingsTab from '../app/profile/components/SettingsTab';
 
 const Profile: React.FC = () => {
     const { isDarkMode } = useTheme();
-    const { currentUser } = useAuth();
+    const { currentUser, loading: authLoading } = useAuth();
     const router = useRouter();
     const [activeTab, setActiveTab] = useState('overview');
 
     useEffect(() => {
         // If no user is logged in, redirect to login page
-        if (!currentUser) {
+        if (!authLoading && !currentUser) {
             router.push('/login');
         }
-    }, [currentUser, router]);
+    }, [currentUser, authLoading, router]);
 
-    // Show nothing while checking authentication
-    if (!currentUser) {
-        return null;
+    // Show loading state while checking authentication
+    if (authLoading || !currentUser) {
+        return (
+            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+                <NavBar />
+                <div className={styles.content}>
+                    <div className={styles.loading}></div>
+                </div>
+                <Footer />
+            </div>
+        );
     }
 
     // Placeholder data - in a real app, you'd fetch this from your backend
