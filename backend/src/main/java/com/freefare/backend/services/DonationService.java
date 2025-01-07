@@ -14,6 +14,9 @@ import com.freefare.backend.entities.DonationItemEntity;
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.entities.ExemptOrgEntity;
 import jakarta.transaction.Transactional;
+import com.freefare.backend.exceptions.UserNotFoundException;
+import com.freefare.backend.exceptions.ExemptOrgNotFoundException;
+import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 
 import java.math.BigDecimal;
 
@@ -52,7 +55,7 @@ public class DonationService {
 
     private List<ExemptOrgAutocompleteLookupDTO> einLookup(String ein) {
         if (ein.isEmpty()) {
-            throw new IllegalArgumentException("EIN cannot be empty");
+            throw new CustomIllegalArgumentException("EIN cannot be empty");
         }
 
         // Utilizes index in query if lowercase and '%' is appended afterwards
@@ -73,7 +76,7 @@ public class DonationService {
 
     private List<ExemptOrgAutocompleteLookupDTO> stateAndNameLookup(String state, String name) {
         if (state.isEmpty() || name.isEmpty()) {
-            throw new IllegalArgumentException("State and name cannot be empty");
+            throw new CustomIllegalArgumentException("State and name cannot be empty");
         }
 
         // Utilizes index in query if lowercase and '%' is appended afterwards
@@ -100,11 +103,11 @@ public class DonationService {
 
         // 1. Get the user from firebase auth id
         UserEntity user = userRepository.findByFirebaseUid(donationRequest.getFirebaseUid())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         // 2. Get the exempt organization
         ExemptOrgEntity exemptOrg = exemptOrgRepository.findByEin(donationRequest.getEin())
-                .orElseThrow(() -> new IllegalArgumentException("Organization not found"));
+                .orElseThrow(() -> new ExemptOrgNotFoundException("Organization not found"));
 
         // 3. Create donation event
         DonationEventEntity donationEvent = new DonationEventEntity();
@@ -131,9 +134,9 @@ public class DonationService {
                         quantity = Integer.parseInt(lineItem.getQuantity());
                         unitCost = new BigDecimal(lineItem.getUnitCost());
                     } catch (NumberFormatException e) {
-                        throw new IllegalArgumentException("Invalid input for quantity or unit cost: "
+                        throw new CustomIllegalArgumentException("Invalid input for quantity or unit cost: "
                                 + lineItem.getQuantity() + ", "
-                                + lineItem.getUnitCost(), e);
+                                + lineItem.getUnitCost());
                     }
 
                     // Set fields

@@ -3,6 +3,7 @@ package com.freefare.backend.services;
 import com.freefare.backend.dtos.BoundingBoxDTO;
 import com.freefare.backend.dtosToFrontend.ExemptOrgFrontEndSingleDTO;
 import com.freefare.backend.entities.UserEntity;
+import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 import com.freefare.backend.projections.ExemptOrgFrontEndSingleProjection;
 import com.freefare.backend.repositories.ExemptOrgRepository;
 import com.freefare.backend.repositories.UserRepository;
@@ -44,6 +45,7 @@ public class ClosestPointsService {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + firebaseUid));
 
+        // Calculate User Bounds
         Point userLocation = user.getCoordinates();
         BoundingBoxDTO userBounds = calculateUserBounds(userLocation);
 
@@ -113,7 +115,7 @@ public class ClosestPointsService {
 
             // Validate coordinates
             if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-                throw new IllegalArgumentException("Invalid latitude or longitude value in projections");
+                throw new CustomIllegalArgumentException("Invalid latitude or longitude value in projections");
             }
 
             minLat = Math.min(minLat, lat);

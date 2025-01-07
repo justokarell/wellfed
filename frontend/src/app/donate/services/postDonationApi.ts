@@ -72,10 +72,13 @@ export const postDonation = async (
         });
 
         if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`Failed to submit donation: ${errorText}`);
+            const errorJson = await response.json();
+            throw new Error(errorJson.message);
         }
     } catch (error) {
-        throw error;
+        if (error instanceof Error) {
+            throw error;
+        }
+        throw new Error('An unexpected error occurred');
     }
 }; 

@@ -97,7 +97,7 @@ public class AddressValidationService {
             return bestMatch;
         } catch (Exception e) {
             // Handle any exceptions that occur during parsing
-            throw new RuntimeException("Failed to parse address validation response", e);
+            throw new InvalidAddressException("Failed to parse address validation response");
         }
     }
 }

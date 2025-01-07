@@ -1,6 +1,7 @@
 package com.freefare.backend.services;
 
 import com.freefare.backend.entities.UserEntity;
+import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 import com.freefare.backend.repositories.UserRepository;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -29,7 +30,7 @@ public class UserService {
 
     private String capitalize(String str) {
         if (StringUtils.isBlank(str)) {
-            throw new RuntimeException("Address fields cannot be blank");
+            throw new CustomIllegalArgumentException("Address fields cannot be blank");
         }
         return str.toUpperCase();
     }
