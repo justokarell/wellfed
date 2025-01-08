@@ -1,8 +1,10 @@
 package com.freefare.backend.controllers;
 
+import com.freefare.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
 import com.freefare.backend.entities.InventoryItemEntity;
 import com.freefare.backend.projections.InventoryItemsResponseProjection;
 import com.freefare.backend.services.ProfileService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,7 @@ import java.util.List;
     allowedHeaders = {"Accept-Encoding", "Content-Type"},
     exposedHeaders = {"Content-Encoding"}
 )
+@Slf4j
 public class ProfileController {
 
     @Autowired
@@ -27,5 +30,16 @@ public class ProfileController {
         String firebaseUid = authentication.getPrincipal().toString();
         List<InventoryItemsResponseProjection> inventoryItems = profileService.getInventoryItemsEntryPoint(firebaseUid);
         return ResponseEntity.ok(inventoryItems);
+    }
+
+    @PostMapping("/update-inventory")
+    public ResponseEntity<?> updateInventory(
+            @RequestBody List<UpdateInventoryRequestDTO> updateRequest,
+            Authentication authentication) {
+
+        String firebaseUid = authentication.getPrincipal().toString();
+        profileService.updateInventoryEntryPoint(firebaseUid, updateRequest);
+        return ResponseEntity.ok().build();
+
     }
 } 
