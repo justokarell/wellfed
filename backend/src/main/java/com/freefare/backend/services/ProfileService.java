@@ -1,19 +1,26 @@
 package com.freefare.backend.services;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.freefare.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
+import com.freefare.backend.entities.DonationEventEntity;
+import com.freefare.backend.entities.DonationItemEntity;
 import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 import com.freefare.backend.projections.InventoryItemsResponseProjection;
 import com.freefare.backend.repositories.DonationEventRepository;
+import com.freefare.backend.repositories.DonationItemRepository;
 import com.freefare.backend.repositories.UserRepository;
 import com.freefare.backend.repositories.InventoryItemRepository;
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.entities.InventoryItemEntity;
 import com.freefare.backend.exceptions.UserNotFoundException;
 import com.freefare.backend.projections.DonationHistoryResponseProjection;
+import com.freefare.backend.projections.DonationItemsResponseProjection;
+import com.freefare.backend.dtosToFrontend.DonationHistoryResponseDTO;
+import com.freefare.backend.dtosToFrontend.DonationItemResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -21,9 +28,13 @@ import java.util.ArrayList;
 import java.math.BigDecimal;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.HashMap;
+import com.freefare.backend.exceptions.CustomResourceNotFoundException;
 
 @Service
 public class ProfileService {
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Autowired
     private UserRepository userRepository;
@@ -33,6 +44,9 @@ public class ProfileService {
 
     @Autowired
     private DonationEventRepository donationEventRepository;
+
+    @Autowired
+    private DonationItemRepository donationItemRepository;
 
     public List<InventoryItemsResponseProjection> getInventoryItemsEntryPoint(String firebaseUid) {
         return getInventoryItems(firebaseUid);
@@ -129,14 +143,69 @@ public class ProfileService {
         }
     }
 
-    public List<DonationHistoryResponseProjection> getDonationHistoryEntryPoint(String firebaseUid) {
-        return getDonationHistory(firebaseUid);
+    public Map<String, Object> getDonationHistoryEntryPoint(String firebaseUid, int page, int size) {
+        return getDonationHistory(firebaseUid, page, size);
     }
 
-    private List<DonationHistoryResponseProjection> getDonationHistory(String firebaseUid) {
+    private Map<String, Object> getDonationHistory(String firebaseUid, int page, int size) {
+
+
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        return donationEventRepository.findByUserIdOrderByDonationDateDesc(user.getId());
+        List<DonationHistoryResponseProjection> donations = 
+            donationEventRepository.findByUserIdWithItemsPaginated(user.getId(), size, page * size);
+        
+        int totalDonations = donationEventRepository.countByUserId(user.getId());
+
+        List<DonationHistoryResponseDTO> donationDTOs = donations.stream()
+                .map(donation -> {
+                    DonationHistoryResponseDTO dto = new DonationHistoryResponseDTO();
+                    dto.setDonationDate(donation.getDonationDate());
+                    dto.setExemptOrgName(donation.getExemptOrgName());
+                    dto.setTotalValue(donation.getTotalValue());
+
+                    try {
+                        List<DonationItemResponseDTO> itemDTOs = donation.getDonationItems().stream()
+                            .map(item -> {
+                                try {
+                                    String itemString = item.toString();
+                                    List<DonationItemResponseDTO> temp = objectMapper.readValue(
+                                            itemString, new TypeReference<List<DonationItemResponseDTO>>() {}
+                                    );
+                                    
+                                    return temp.stream().map(titem -> {
+                                        DonationItemResponseDTO itemDTO = new DonationItemResponseDTO();
+                                        itemDTO.setItemName(titem.getItemName());
+                                        itemDTO.setQuantity(titem.getQuantity());
+                                        itemDTO.setUnitCostAtDonation(titem.getUnitCostAtDonation());
+                                        return itemDTO;
+                                    }).toList();
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                    return null;
+                                }
+                            })
+                            .filter(items -> items != null)
+                            .flatMap(List::stream)
+                            .toList();
+
+                        dto.setDonationItems(itemDTOs);
+                    } catch (Exception e) {
+                        e.printStackTrace(); // Log the error and provide fallback
+                        dto.setDonationItems(new ArrayList<>());
+                    }
+
+                    return dto;
+                })
+                .toList();
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("donations", donationDTOs);
+        response.put("totalItems", totalDonations);
+        response.put("currentPage", page);
+        response.put("totalPages", (int) Math.ceil((double) totalDonations / size));
+        
+        return response;
     }
 } 
