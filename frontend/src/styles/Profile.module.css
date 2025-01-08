@@ -617,3 +617,12 @@
     opacity: 0.3;
     cursor: not-allowed;
 }
+
+.invalidInput {
+    border-color: #ef4444 !important;
+    background-color: rgba(239, 68, 68, 0.05) !important;
+}
+
+.invalidInput:focus {
+    box-shadow: 0 0 0 1px #ef4444 !important;
+}

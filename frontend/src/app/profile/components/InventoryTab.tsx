@@ -53,11 +53,32 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
         setEditedItems([]); // Clear edited items
     };
 
+    const hasValidDecimals = (value: string): boolean => {
+        const decimalParts = value.split('.');
+        return decimalParts.length === 1 || // No decimal point
+            (decimalParts.length === 2 && decimalParts[1].length <= 2); // Max 2 decimal places
+    };
+
+    const validateItems = (items: InventoryItem[]): boolean => {
+        return items.every(item => {
+            const cost = parseFloat(item.cost);
+            return item.name.trim() !== '' &&
+                !isNaN(cost) &&
+                cost >= 0 &&
+                hasValidDecimals(item.cost);
+        });
+    };
+
     const handleSubmit = async () => {
+        if (!validateItems(editedItems)) {
+            showToast('All items must have a name and a valid cost (max 2 decimal places)', 'error');
+            return;
+        }
+
         try {
             setIsProcessing(true);
             await updateInventoryItems(editedItems);
-            onUpdate(editedItems); // Update parent state
+            onUpdate(editedItems);
             setIsEditing(false);
             setEditedItems([]);
             showToast('Inventory updated successfully!', 'success');
@@ -72,6 +93,13 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
     };
 
     const handleItemChange = (extId: string, field: keyof InventoryItem, value: string) => {
+        if (field === 'cost') {
+            // Only allow valid decimal numbers
+            if (value !== '' && !/^\d*\.?\d{0,2}$/.test(value)) {
+                return;
+            }
+        }
+
         setEditedItems(prev =>
             prev.map(item =>
                 item.extId === extId
@@ -146,6 +174,21 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
 
     const handleDelete = (extId: string) => {
         setEditedItems(prev => prev.filter(item => item.extId !== extId));
+    };
+
+    const getInputValidationStyle = (value: string, type: 'name' | 'cost'): string => {
+        if (type === 'name' && value.trim() === '') {
+            return styles.invalidInput;
+        }
+        if (type === 'cost') {
+            const cost = parseFloat(value);
+            if (isNaN(cost) ||
+                cost < 0 ||
+                !hasValidDecimals(value)) {
+                return styles.invalidInput;
+            }
+        }
+        return '';
     };
 
     if (loading) {
@@ -233,7 +276,8 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
                                                 type="text"
                                                 value={item.name}
                                                 onChange={(e) => handleItemChange(item.extId, 'name', e.target.value)}
-                                                className={styles.editInput}
+                                                className={`${styles.editInput} ${getInputValidationStyle(item.name, 'name')}`}
+                                                placeholder="Item name"
                                             />
                                         ) : (
                                             item.name
@@ -245,9 +289,10 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
                                                 type="number"
                                                 value={item.cost}
                                                 onChange={(e) => handleItemChange(item.extId, 'cost', e.target.value)}
-                                                className={styles.editInput}
+                                                className={`${styles.editInput} ${getInputValidationStyle(item.cost, 'cost')}`}
                                                 step="0.01"
                                                 min="0"
+                                                placeholder="Cost"
                                             />
                                         ) : (
                                             `$${item.cost}`

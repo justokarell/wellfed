@@ -10,6 +10,6 @@ import java.util.Collection;
 @Repository
 public interface InventoryItemRepository extends JpaRepository<InventoryItemEntity, Long> {
     List<InventoryItemsResponseProjection> findByUserId(Long userId);
-    List<InventoryItemEntity> findAllByExtIdIn(Collection<String> extIds);
+    List<InventoryItemEntity> findAllByUserId(Long userId);
     void deleteAllByExtIdIn(Collection<String> extIds);
 } 
