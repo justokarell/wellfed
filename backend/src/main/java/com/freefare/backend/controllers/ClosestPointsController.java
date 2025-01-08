@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/donation-locations")
@@ -23,8 +24,9 @@ public class ClosestPointsController {
     @Autowired
     private ClosestPointsService closestPointsService;
 
-    @GetMapping("/nearby/{firebaseUid}")
-    public ResponseEntity<ExemptOrgFrontEndResponseDTO> getNearbyLocations(@PathVariable String firebaseUid) {
+    @GetMapping("/nearby")
+    public ResponseEntity<ExemptOrgFrontEndResponseDTO> getNearbyLocations(Authentication authentication) {
+        String firebaseUid = authentication.getPrincipal().toString();
         ExemptOrgFrontEndResponseDTO locations = closestPointsService.findNearbyLocationsEntryPoint(firebaseUid);
         return ResponseEntity.ok(locations);
     }

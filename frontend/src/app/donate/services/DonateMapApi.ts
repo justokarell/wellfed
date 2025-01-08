@@ -31,8 +31,7 @@ const getAuthHeaders = async () => {
     };
 };
 
-export const getNearbyDonationLocations = async (userId: string) => {
-    // Add auth headers here too
+export const getNearbyDonationLocations = async () => {
     const headers = await getAuthHeaders();
 
     // Check cache first
@@ -42,13 +41,12 @@ export const getNearbyDonationLocations = async (userId: string) => {
         if (isCacheValid(parsedCache.timestamp)) {
             return parsedCache.data;
         }
-        // Clear expired cache
-        localStorage.removeItem(CACHE_KEY_NEARBY);
+        localStorage.removeItem(CACHE_KEY_NEARBY); //Clear Expired Cache
     }
 
-    // If no valid cache, fetch from API
-    const response = await fetch(`${API_BASE_URL}/donation-locations/nearby/${userId}`, {
-        headers  // Add the headers here
+    // Update URL to remove userId
+    const response = await fetch(`${API_BASE_URL}/donation-locations/nearby`, {
+        headers
     });
     if (!response.ok) {
         throw new Error(await response.text());
