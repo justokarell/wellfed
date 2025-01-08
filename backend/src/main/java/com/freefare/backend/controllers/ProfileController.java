@@ -3,6 +3,7 @@ package com.freefare.backend.controllers;
 import com.freefare.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
 import com.freefare.backend.entities.InventoryItemEntity;
 import com.freefare.backend.projections.InventoryItemsResponseProjection;
+import com.freefare.backend.projections.DonationHistoryResponseProjection;
 import com.freefare.backend.services.ProfileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,5 +42,12 @@ public class ProfileController {
         profileService.updateInventoryEntryPoint(firebaseUid, updateRequest);
         return ResponseEntity.ok().build();
 
+    }
+
+    @GetMapping("/donation-history")
+    public ResponseEntity<List<DonationHistoryResponseProjection>> getDonationHistory(Authentication authentication) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        List<DonationHistoryResponseProjection> donationHistory = profileService.getDonationHistoryEntryPoint(firebaseUid);
+        return ResponseEntity.ok(donationHistory);
     }
 } 

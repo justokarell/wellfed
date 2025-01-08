@@ -3,11 +3,13 @@ package com.freefare.backend.services;
 import com.freefare.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
 import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 import com.freefare.backend.projections.InventoryItemsResponseProjection;
+import com.freefare.backend.repositories.DonationEventRepository;
 import com.freefare.backend.repositories.UserRepository;
 import com.freefare.backend.repositories.InventoryItemRepository;
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.entities.InventoryItemEntity;
 import com.freefare.backend.exceptions.UserNotFoundException;
+import com.freefare.backend.projections.DonationHistoryResponseProjection;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,9 @@ public class ProfileService {
 
     @Autowired
     private InventoryItemRepository inventoryItemRepository;
+
+    @Autowired
+    private DonationEventRepository donationEventRepository;
 
     public List<InventoryItemsResponseProjection> getInventoryItemsEntryPoint(String firebaseUid) {
         return getInventoryItems(firebaseUid);
@@ -122,5 +127,16 @@ public class ProfileService {
         } catch (NumberFormatException e) {
             throw new CustomIllegalArgumentException("Invalid cost format provided");
         }
+    }
+
+    public List<DonationHistoryResponseProjection> getDonationHistoryEntryPoint(String firebaseUid) {
+        return getDonationHistory(firebaseUid);
+    }
+
+    private List<DonationHistoryResponseProjection> getDonationHistory(String firebaseUid) {
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        return donationEventRepository.findByUserIdOrderByDonationDateDesc(user.getId());
     }
 } 

@@ -13,6 +13,8 @@ import ProfileSidebar from '../app/profile/components/ProfileSidebar';
 import InventoryTab from '../app/profile/components/InventoryTab';
 import DonationsTab from '../app/profile/components/DonationsTab';
 import SettingsTab from '../app/profile/components/SettingsTab';
+import { fetchDonationHistory } from '../app/profile/services/DonationHistoryApi';
+import { DonationHistory } from '../app/profile/types/DonationHistoryType';
 
 const Profile: React.FC = () => {
     const { isDarkMode } = useTheme();
@@ -22,6 +24,9 @@ const Profile: React.FC = () => {
     const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
     const [inventoryLoading, setInventoryLoading] = useState(true);
     const [inventoryError, setInventoryError] = useState<string | null>(null);
+    const [donationHistory, setDonationHistory] = useState<DonationHistory[]>([]);
+    const [donationHistoryLoading, setDonationHistoryLoading] = useState(true);
+    const [donationHistoryError, setDonationHistoryError] = useState<string | null>(null);
 
     useEffect(() => {
         // If no user is logged in, redirect to login page
@@ -44,6 +49,21 @@ const Profile: React.FC = () => {
         };
 
         loadInventory();
+    }, []);
+
+    useEffect(() => {
+        const loadDonationHistory = async () => {
+            try {
+                const data = await fetchDonationHistory();
+                setDonationHistory(data);
+            } catch (err) {
+                setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
+            } finally {
+                setDonationHistoryLoading(false);
+            }
+        };
+
+        loadDonationHistory();
     }, []);
 
     const handleInventoryUpdate = (updatedItems: InventoryItem[]) => {
@@ -90,7 +110,13 @@ const Profile: React.FC = () => {
                     />
                 );
             case 'donations':
-                return <DonationsTab />;
+                return (
+                    <DonationsTab
+                        donations={donationHistory}
+                        loading={donationHistoryLoading}
+                        error={donationHistoryError}
+                    />
+                );
             case 'settings':
                 return <SettingsTab />;
             default:
