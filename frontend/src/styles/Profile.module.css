@@ -549,3 +549,46 @@
 .sortableHeader.disabled:hover {
     background: none;
 }
+
+.addButton {
+    padding: 0.5rem 1rem;
+    background: var(--card-background);
+    border: 1px solid var(--donate-button-bg);
+    color: var(--donate-button-bg);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.addButton:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.submitWrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top-color: var(--text-primary);
+    border-right-color: var(--text-primary);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.submitButton:disabled,
+.cancelButton:disabled,
+.addButton:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}

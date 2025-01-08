@@ -25,6 +25,7 @@ const InventoryTab: React.FC = () => {
         key: 'name',
         direction: null
     });
+    const [isProcessing, setIsProcessing] = useState(false);
 
     const showToast = (message: string, type: 'success' | 'error') => {
         setToast({ message, type, isVisible: true });
@@ -60,6 +61,7 @@ const InventoryTab: React.FC = () => {
 
     const handleSubmit = async () => {
         try {
+            setIsProcessing(true);
             await updateInventoryItems(editedItems);
             setItems(editedItems);
             setIsEditing(false);
@@ -70,6 +72,8 @@ const InventoryTab: React.FC = () => {
                 error instanceof Error ? error.message : 'Failed to update inventory',
                 'error'
             );
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -85,7 +89,7 @@ const InventoryTab: React.FC = () => {
 
     const handleSort = (key: 'name' | 'cost') => {
         if (isEditing) return; // Don't allow sorting while editing
-        
+
         let direction: 'asc' | 'desc' | null = 'asc';
         if (sortConfig.key === key && sortConfig.direction === 'asc') {
             direction = 'desc';
@@ -133,6 +137,15 @@ const InventoryTab: React.FC = () => {
         );
     };
 
+    const handleAddItem = () => {
+        const newItem: InventoryItem = {
+            extId: `temp-${Date.now()}`, // Temporary ID for new items
+            name: '',
+            cost: '0.00'
+        };
+        setEditedItems(prev => [...prev, newItem]);
+    };
+
     if (loading) {
         return <div className={styles.loading}>Loading inventory...</div>;
     }
@@ -157,12 +170,32 @@ const InventoryTab: React.FC = () => {
                         </button>
                     ) : (
                         <>
-                            <button onClick={handleCancel} className={styles.cancelButton}>
+                            <button
+                                onClick={handleAddItem}
+                                className={styles.addButton}
+                                disabled={isProcessing}
+                            >
+                                Add Item
+                            </button>
+                            <button
+                                onClick={handleCancel}
+                                className={styles.cancelButton}
+                                disabled={isProcessing}
+                            >
                                 Cancel
                             </button>
-                            <button onClick={handleSubmit} className={styles.submitButton}>
-                                Submit
-                            </button>
+                            <div className={styles.submitWrapper}>
+                                <button
+                                    onClick={handleSubmit}
+                                    className={styles.submitButton}
+                                    disabled={isProcessing}
+                                >
+                                    Submit
+                                </button>
+                                {isProcessing && (
+                                    <div className={styles.spinner}></div>
+                                )}
+                            </div>
                         </>
                     )}
                 </div>
@@ -174,14 +207,14 @@ const InventoryTab: React.FC = () => {
                     <table className={styles.inventoryTable}>
                         <thead>
                             <tr>
-                                <th 
-                                    onClick={() => handleSort('name')} 
+                                <th
+                                    onClick={() => handleSort('name')}
                                     className={`${styles.sortableHeader} ${isEditing ? styles.disabled : ''}`}
                                 >
                                     Item Name {!isEditing && getSortIcon('name')}
                                 </th>
-                                <th 
-                                    onClick={() => handleSort('cost')} 
+                                <th
+                                    onClick={() => handleSort('cost')}
                                     className={`${styles.sortableHeader} ${isEditing ? styles.disabled : ''}`}
                                 >
                                     Unit Cost {!isEditing && getSortIcon('cost')}
