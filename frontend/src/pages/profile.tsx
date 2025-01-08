@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
+import { fetchInventoryItems } from '@/src/app/profile/services/InventoryItemsApi';
+import { InventoryItem } from '@/src/app/profile/types/InventoryItemType';
 import NavBar from '../common/components/layout/NavBar';
 import Footer from '../common/components/layout/Footer';
 import styles from '../styles/Profile.module.css';
@@ -18,6 +19,9 @@ const Profile: React.FC = () => {
     const { currentUser, loading: authLoading } = useAuth();
     const router = useRouter();
     const [activeTab, setActiveTab] = useState('overview');
+    const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
+    const [inventoryLoading, setInventoryLoading] = useState(true);
+    const [inventoryError, setInventoryError] = useState<string | null>(null);
 
     useEffect(() => {
         // If no user is logged in, redirect to login page
@@ -25,6 +29,27 @@ const Profile: React.FC = () => {
             router.push('/login');
         }
     }, [currentUser, authLoading, router]);
+
+    useEffect(() => {
+        const loadInventory = async () => {
+            try {
+                const data = await fetchInventoryItems();
+                const sortedData = [...data].sort((a, b) => a.name.localeCompare(b.name));
+                setInventoryItems(sortedData);
+            } catch (err) {
+                setInventoryError(err instanceof Error ? err.message : 'Failed to load inventory');
+            } finally {
+                setInventoryLoading(false);
+            }
+        };
+
+        loadInventory();
+    }, []);
+
+    const handleInventoryUpdate = (updatedItems: InventoryItem[]) => {
+        const sortedItems = [...updatedItems].sort((a, b) => a.name.localeCompare(b.name));
+        setInventoryItems(sortedItems);
+    };
 
     // Show loading state while checking authentication
     if (authLoading || !currentUser) {
@@ -56,7 +81,14 @@ const Profile: React.FC = () => {
     const renderTabContent = () => {
         switch (activeTab) {
             case 'inventory':
-                return <InventoryTab />;
+                return (
+                    <InventoryTab
+                        items={inventoryItems}
+                        loading={inventoryLoading}
+                        error={inventoryError}
+                        onUpdate={handleInventoryUpdate}
+                    />
+                );
             case 'donations':
                 return <DonationsTab />;
             case 'settings':

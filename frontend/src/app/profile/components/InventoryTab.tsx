@@ -1,14 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { fetchInventoryItems, updateInventoryItems } from '../services/InventoryItemsApi';
 import styles from '@/src/styles/Profile.module.css';
 import { InventoryItem } from '@/src/app/profile/types/InventoryItemType';
 
-const InventoryTab: React.FC = () => {
-    const [items, setItems] = useState<InventoryItem[]>([]);
+interface InventoryTabProps {
+    items: InventoryItem[];
+    loading: boolean;
+    error: string | null;
+    onUpdate: (items: InventoryItem[]) => void;
+}
+
+const InventoryTab: React.FC<InventoryTabProps> = ({
+    items = [],
+    loading = false,
+    error = null,
+    onUpdate
+}) => {
     const [editedItems, setEditedItems] = useState<InventoryItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [isEditing, setIsEditing] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
     const [toast, setToast] = useState<{
         message: string;
         type: 'success' | 'error';
@@ -25,7 +35,6 @@ const InventoryTab: React.FC = () => {
         key: 'name',
         direction: 'asc'
     });
-    const [isProcessing, setIsProcessing] = useState(false);
 
     const showToast = (message: string, type: 'success' | 'error') => {
         setToast({ message, type, isVisible: true });
@@ -33,22 +42,6 @@ const InventoryTab: React.FC = () => {
             setToast(prev => ({ ...prev, isVisible: false }));
         }, 3000);
     };
-
-    useEffect(() => {
-        const loadInventory = async () => {
-            try {
-                const data = await fetchInventoryItems();
-                const sortedData = [...data].sort((a, b) => a.name.localeCompare(b.name));
-                setItems(sortedData);
-            } catch (err) {
-                setError(err instanceof Error ? err.message : 'Failed to load inventory');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        loadInventory();
-    }, []);
 
     const handleEdit = () => {
         setEditedItems([...items]); // Create a copy for editing
@@ -64,11 +57,7 @@ const InventoryTab: React.FC = () => {
         try {
             setIsProcessing(true);
             await updateInventoryItems(editedItems);
-
-            const freshData = await fetchInventoryItems();
-            const sortedFreshData = [...freshData].sort((a, b) => a.name.localeCompare(b.name));
-            setItems(sortedFreshData);
-
+            onUpdate(editedItems); // Update parent state
             setIsEditing(false);
             setEditedItems([]);
             showToast('Inventory updated successfully!', 'success');
