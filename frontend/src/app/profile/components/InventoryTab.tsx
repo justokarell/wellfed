@@ -245,7 +245,7 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
                     )}
                 </div>
             </div>
-            {items.length === 0 ? (
+            {!isEditing && items.length === 0 ? (
                 <p className={styles.emptyMessage}>No inventory items found.</p>
             ) : (
                 <div className={styles.tableContainer}>
