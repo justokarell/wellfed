@@ -48,7 +48,7 @@ const DonateMap = () => {
       try {
         setIsLoading(true);
         setError(null);
-        const data = await getNearbyDonationLocations(currentUser.uid);
+        const data = await getNearbyDonationLocations();
         setLocations(data.organizations);
         if (data.boundingBox) {
           setInitialBounds(data.boundingBox);

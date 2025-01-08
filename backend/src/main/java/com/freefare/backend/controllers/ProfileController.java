@@ -37,8 +37,10 @@ public class ProfileController {
             @RequestBody List<UpdateInventoryRequestDTO> updateRequest,
             Authentication authentication) {
 
+        long start = System.currentTimeMillis();
         String firebaseUid = authentication.getPrincipal().toString();
         profileService.updateInventoryEntryPoint(firebaseUid, updateRequest);
+        log.info(System.currentTimeMillis()-start + "ms");
         return ResponseEntity.ok().build();
 
     }

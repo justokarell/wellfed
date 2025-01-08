@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.math.BigDecimal;
+import java.util.Set;
 
 @Service
 public class ProfileService {
@@ -45,39 +46,80 @@ public class ProfileService {
 
     private void updateInventory(String firebaseUid, List<UpdateInventoryRequestDTO> updateRequest) {
         try {
-            // 1. Get user
             UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-            // 2. Extract extIds and create a map for quick lookup
-            Map<String, UpdateInventoryRequestDTO> updateMap = updateRequest.stream()
-                .collect(Collectors.toMap(
-                    UpdateInventoryRequestDTO::getExtId,
-                    item -> item
-                ));
+            // Get all current items extIds from projections
+            Set<String> currentExtIds = inventoryItemRepository.findByUserId(user.getId())
+                .stream()
+                .map(InventoryItemsResponseProjection::getExtId)
+                .collect(Collectors.toSet());
 
-            // 3. Fetch all items in a single query
-            List<InventoryItemEntity> existingItems = inventoryItemRepository.findAllByExtIdIn(
-                new ArrayList<>(updateMap.keySet())
-            );
+            // Find extIds to delete (items in DB but not in update request)
+            Set<String> updatedExtIds = updateRequest.stream()
+                .map(UpdateInventoryRequestDTO::getExtId)
+                .filter(extId -> !extId.startsWith("temp-"))
+                .collect(Collectors.toSet());
 
-            // 4. Update only changed items
-            List<InventoryItemEntity> itemsToUpdate = existingItems.stream()
-                .filter(item -> {
-                    UpdateInventoryRequestDTO update = updateMap.get(item.getExtId());
-                    return !item.getName().equals(update.getName()) || 
-                           !item.getCost().equals(new BigDecimal(update.getCost()));
-                })
-                .peek(item -> {
-                    UpdateInventoryRequestDTO update = updateMap.get(item.getExtId());
-                    item.setName(update.getName());
-                    item.setCost(new BigDecimal(update.getCost()));
-                })
+            Set<String> extIdsToDelete = currentExtIds.stream()
+                .filter(extId -> !updatedExtIds.contains(extId))
+                .collect(Collectors.toSet());
+
+            // Delete removed items using their extIds
+            if (!extIdsToDelete.isEmpty()) {
+                inventoryItemRepository.deleteAllByExtIdIn(extIdsToDelete);
+            }
+
+            // 2. Separate new items from updates
+            List<UpdateInventoryRequestDTO> newItems = updateRequest.stream()
+                .filter(item -> item.getExtId().startsWith("temp-"))
                 .collect(Collectors.toList());
 
-            // 5. Batch update in a single transaction
-            if (!itemsToUpdate.isEmpty()) {
-                inventoryItemRepository.saveAll(itemsToUpdate);
+            List<UpdateInventoryRequestDTO> existingItems = updateRequest.stream()
+                .filter(item -> !item.getExtId().startsWith("temp-"))
+                .collect(Collectors.toList());
+
+            // 3. Handle existing items
+            if (!existingItems.isEmpty()) {
+                Map<String, UpdateInventoryRequestDTO> updateMap = existingItems.stream()
+                    .collect(Collectors.toMap(
+                        UpdateInventoryRequestDTO::getExtId,
+                        item -> item
+                    ));
+
+                List<InventoryItemEntity> itemsToUpdate = inventoryItemRepository
+                    .findAllByExtIdIn(new ArrayList<>(updateMap.keySet()))
+                    .stream()
+                    .filter(item -> {
+                        UpdateInventoryRequestDTO update = updateMap.get(item.getExtId());
+                        return !item.getName().equals(update.getName()) || 
+                               !item.getCost().equals(new BigDecimal(update.getCost()));
+                    })
+                    .peek(item -> {
+                        UpdateInventoryRequestDTO update = updateMap.get(item.getExtId());
+                        item.setName(update.getName());
+                        item.setCost(new BigDecimal(update.getCost()));
+                    })
+                    .collect(Collectors.toList());
+
+                if (!itemsToUpdate.isEmpty()) {
+                    inventoryItemRepository.saveAll(itemsToUpdate);
+                }
+            }
+
+            // 4. Handle new items
+            if (!newItems.isEmpty()) {
+                List<InventoryItemEntity> newEntities = newItems.stream()
+                    .map(item -> {
+                        InventoryItemEntity newItem = new InventoryItemEntity();
+                        newItem.setUser(user);
+                        newItem.setName(item.getName());
+                        newItem.setCost(new BigDecimal(item.getCost()));
+                        return newItem;
+                    })
+                    .collect(Collectors.toList());
+
+                inventoryItemRepository.saveAll(newEntities);
             }
         } catch (NumberFormatException e) {
             throw new CustomIllegalArgumentException("Invalid cost format provided");

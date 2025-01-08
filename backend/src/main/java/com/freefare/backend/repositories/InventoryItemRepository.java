@@ -11,4 +11,5 @@ import java.util.Collection;
 public interface InventoryItemRepository extends JpaRepository<InventoryItemEntity, Long> {
     List<InventoryItemsResponseProjection> findByUserId(Long userId);
     List<InventoryItemEntity> findAllByExtIdIn(Collection<String> extIds);
+    void deleteAllByExtIdIn(Collection<String> extIds);
 } 

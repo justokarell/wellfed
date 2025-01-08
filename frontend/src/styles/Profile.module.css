@@ -592,3 +592,28 @@
     opacity: 0.7;
     cursor: not-allowed;
 }
+
+.deleteCell {
+    width: 50px;
+    text-align: center;
+    padding: 0 !important;
+}
+
+.deleteButton {
+    padding: 0.5rem;
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.deleteButton:hover {
+    opacity: 1;
+}
+
+.deleteButton:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}

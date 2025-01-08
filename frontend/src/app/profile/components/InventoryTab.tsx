@@ -23,7 +23,7 @@ const InventoryTab: React.FC = () => {
         direction: 'asc' | 'desc' | null;
     }>({
         key: 'name',
-        direction: null
+        direction: 'asc'
     });
     const [isProcessing, setIsProcessing] = useState(false);
 
@@ -38,7 +38,8 @@ const InventoryTab: React.FC = () => {
         const loadInventory = async () => {
             try {
                 const data = await fetchInventoryItems();
-                setItems(data);
+                const sortedData = [...data].sort((a, b) => a.name.localeCompare(b.name));
+                setItems(sortedData);
             } catch (err) {
                 setError(err instanceof Error ? err.message : 'Failed to load inventory');
             } finally {
@@ -63,7 +64,11 @@ const InventoryTab: React.FC = () => {
         try {
             setIsProcessing(true);
             await updateInventoryItems(editedItems);
-            setItems(editedItems);
+
+            const freshData = await fetchInventoryItems();
+            const sortedFreshData = [...freshData].sort((a, b) => a.name.localeCompare(b.name));
+            setItems(sortedFreshData);
+
             setIsEditing(false);
             setEditedItems([]);
             showToast('Inventory updated successfully!', 'success');
@@ -100,7 +105,11 @@ const InventoryTab: React.FC = () => {
     };
 
     const getSortedItems = () => {
-        const itemsToSort = isEditing ? editedItems : items;
+        // During edit mode, just return the edited items without sorting
+        if (isEditing) return editedItems;
+
+        // Only sort when not in edit mode
+        const itemsToSort = items;
         if (!sortConfig.direction) return itemsToSort;
 
         return [...itemsToSort].sort((a, b) => {
@@ -144,6 +153,10 @@ const InventoryTab: React.FC = () => {
             cost: '0.00'
         };
         setEditedItems(prev => [...prev, newItem]);
+    };
+
+    const handleDelete = (extId: string) => {
+        setEditedItems(prev => prev.filter(item => item.extId !== extId));
     };
 
     if (loading) {
@@ -219,6 +232,7 @@ const InventoryTab: React.FC = () => {
                                 >
                                     Unit Cost {!isEditing && getSortIcon('cost')}
                                 </th>
+                                {isEditing && <th></th>}
                             </tr>
                         </thead>
                         <tbody>
@@ -250,6 +264,21 @@ const InventoryTab: React.FC = () => {
                                             `$${item.cost}`
                                         )}
                                     </td>
+                                    {isEditing && (
+                                        <td className={styles.deleteCell}>
+                                            <button
+                                                onClick={() => handleDelete(item.extId)}
+                                                className={styles.deleteButton}
+                                                disabled={isProcessing}
+                                                title="Delete Item"
+                                            >
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z" />
+                                                    <path fillRule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z" />
+                                                </svg>
+                                            </button>
+                                        </td>
+                                    )}
                                 </tr>
                             ))}
                         </tbody>
