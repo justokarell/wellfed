@@ -73,6 +73,7 @@ const PostDonation: React.FC = () => {
     const { isDarkMode } = useTheme();
     const { currentUser, loading: authLoading } = useAuth();
     const router = useRouter();
+    const { ein: einFromUrl, name: nameFromUrl, address: addressFromUrl } = router.query;
     const [toast, setToast] = useState<{
         message: string;
         type: 'info' | 'success' | 'error';
@@ -94,9 +95,13 @@ const PostDonation: React.FC = () => {
 
     const [selectedState, setSelectedState] = useState('');
     const [searchOrgName, setSearchOrgName] = useState('');
-    const [selectedOrgName, setSelectedOrgName] = useState('');
-    const [address, setAddress] = useState('');
-    const [ein, setEin] = useState('');
+    const [selectedOrgName, setSelectedOrgName] = useState(
+        typeof nameFromUrl === 'string' ? decodeURIComponent(nameFromUrl) : ''
+    );
+    const [address, setAddress] = useState(
+        typeof addressFromUrl === 'string' ? decodeURIComponent(addressFromUrl) : ''
+    );
+    const [ein, setEin] = useState(einFromUrl as string || '');
 
     const showToast = (message: string, type: 'info' | 'success' | 'error') => {
         setToast({ message, type, isVisible: true });

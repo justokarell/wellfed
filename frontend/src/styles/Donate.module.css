@@ -63,10 +63,18 @@
 
 .sidebar {
     width: 400px;
-    padding: 2rem;
     background-color: var(--sidebar-background);
     backdrop-filter: blur(8px);
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebarHeader {
+    padding: 2rem 2rem 1rem;
+    background-color: var(--sidebar-background);
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
 .sidebar h1 {
@@ -77,13 +85,15 @@
 
 .sidebar p {
     color: var(--text-color);
-    margin-bottom: 2rem;
+    margin-bottom: 0.0rem;
 }
 
 .locationList {
+    padding: 0.5rem 2rem 2rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    overflow-y: auto;
 }
 
 .locationCard {
@@ -557,4 +567,29 @@
     margin: 0 0 0.25rem 0;
     font-size: 0.9rem;
     color: #475569;
+}
+
+.postDonationButton {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 1rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--card-background);
+    color: var(--text-color);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.postDonationButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--card-shadow);
+}
+
+.totalLocations {
+    text-align: center;
 }

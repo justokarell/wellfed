@@ -9,6 +9,7 @@ import { getNearbyDonationLocations } from '@/src/app/donate/services/DonateMapA
 import styles from '@/src/styles/Donate.module.css';
 import { useRouter } from 'next/router';
 import FilterBar from '@/src/app/donate/components/FilterBar';
+import Link from 'next/link';
 
 const DonationMap = dynamic(
   () => import('../app/donate/components/DonateMapComponent').then((mod) => mod.default),
@@ -106,8 +107,18 @@ const DonateMap = () => {
         </div>
         <div className={styles.container}>
           <div className={styles.sidebar}>
-            <h1>Donate Food</h1>
-            <p>Total Locations: {filteredLocations.length}</p>
+            <div className={styles.sidebarHeader}>
+              <Link
+                href={selectedLocation
+                  ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
+                  : '/post-donation'
+                }
+                className={styles.postDonationButton}
+              >
+                Post Donation
+              </Link>
+              <p className={styles.totalLocations}>Total Locations: {filteredLocations.length}</p>
+            </div>
 
             {error && (
               <div className={styles.error}>
@@ -145,6 +156,7 @@ const DonateMap = () => {
             <DonationMap
               locations={filteredLocations}
               selectedLocation={selectedLocation}
+              setSelectedLocation={setSelectedLocation}
               setLocations={setLocations}
               initialBounds={initialBounds}
               userLocation={userLocation}

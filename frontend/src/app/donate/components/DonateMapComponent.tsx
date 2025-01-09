@@ -17,6 +17,7 @@ interface DonateMapProps {
   locations: DonationLocation[];
   selectedLocation: DonationLocation | null;
   setLocations: (locations: DonationLocation[]) => void;
+  setSelectedLocation: (location: DonationLocation | null) => void;
   initialBounds: BoundingBox | null;
   userLocation: [number, number] | null;
   onFlyToUser: (fn: () => void) => void;
@@ -49,6 +50,50 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
     document.body.removeChild(div);
     return colors;
   }, []);
+
+  // Extract click handler into a reusable function
+  const handlePointClick = useCallback((e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
+    if (!e.features?.length) return;
+
+    const coordinates = (e.features[0].geometry as any).coordinates.slice();
+    const properties = e.features[0].properties;
+
+    // Get the locations directly from the source data
+    const source = map.current?.getSource('donations') as mapboxgl.GeoJSONSource;
+    const data = source?.serialize()?.data as any;
+    const features = data?.features || [];
+
+    const clickedFeature = features.find((f: any) => f.properties.id === properties?.id);
+    const clickedLocation = props.locations.find(loc =>
+      loc.ein === properties?.id &&
+      loc.longitude === clickedFeature?.geometry.coordinates[0] &&
+      loc.latitude === clickedFeature?.geometry.coordinates[1]
+    );
+
+    if (clickedLocation) {
+      props.setSelectedLocation(clickedLocation);
+    }
+
+    while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
+      coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
+    }
+
+    if (currentPopup.current) {
+      currentPopup.current.remove();
+    }
+
+    currentPopup.current = new mapboxgl.Popup()
+      .setLngLat(coordinates)
+      .setHTML(`
+        <div class="${styles.popup}">
+          <h3>${properties?.name}</h3>
+          <p>${properties?.address}</p>
+          <p>EIN: ${properties?.id}</p>
+          <p>${properties?.type} - ${properties?.description}</p>
+        </div>
+      `)
+      .addTo(map.current!);
+  }, [props.locations, props.setSelectedLocation]);
 
   // Initialize map
   useEffect(() => {
@@ -224,32 +269,7 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
       });
 
       // Handle clicks on individual points
-      currentMap.on('click', 'unclustered-point', (e) => {
-        const coordinates = (e.features?.[0].geometry as any).coordinates.slice();
-        const properties = e.features?.[0].properties;
-
-        while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-          coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
-        }
-
-        // Close existing popup if there is one
-        if (currentPopup.current) {
-          currentPopup.current.remove();
-        }
-
-        // Create and store the new popup with EIN
-        currentPopup.current = new mapboxgl.Popup()
-          .setLngLat(coordinates)
-          .setHTML(`
-            <div class="${styles.popup}">
-              <h3>${properties?.name}</h3>
-              <p>${properties?.address}</p>
-              <p>EIN: ${properties?.id}</p>
-              <p>${properties?.type} - ${properties?.description}</p>
-            </div>
-          `)
-          .addTo(currentMap);
-      });
+      currentMap.on('click', 'unclustered-point', handlePointClick);
 
       // Change cursor on hover
       currentMap.on('mouseenter', 'clusters', () => {
@@ -293,6 +313,9 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
       currentPopup.current.remove();
     }
 
+    // Clear the current selection
+    props.setSelectedLocation(null);
+
     const bounds = currentMap.getBounds();
     if (!bounds) return;
 
@@ -304,6 +327,7 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
         east: bounds.getEast(),
         west: bounds.getWest()
       });
+
       props.setLocations(newLocations);
     } catch (err) {
     } finally {
@@ -350,6 +374,9 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
 
     const source = currentMap.getSource('donations') as mapboxgl.GeoJSONSource;
     if (source) {
+      // Remove existing click handler before updating data
+      currentMap.off('click', 'unclustered-point', handlePointClick);
+
       source.setData({
         type: 'FeatureCollection',
         features: props.locations.map(location => ({
@@ -367,6 +394,9 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
           }
         }))
       });
+
+      // Re-add click handler after data update
+      currentMap.on('click', 'unclustered-point', handlePointClick);
     }
   }, [props.locations]);
 
