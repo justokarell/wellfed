@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { DonationItem } from '../types/DonationItemType';
+import { downloadDonationHistory } from '../services/DonationHistoryApi';
 
 interface DonationsTabProps {
     donations: DonationHistory[];
@@ -21,6 +22,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     loadingMore = false
 }) => {
     const [expandedRow, setExpandedRow] = useState<string | null>(null);
+    const [exporting, setExporting] = useState(false);
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('en-US', {
@@ -39,6 +41,17 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
 
     const handleRowClick = (donationId: string) => {
         setExpandedRow(expandedRow === donationId ? null : donationId);
+    };
+
+    const handleExport = async () => {
+        try {
+            setExporting(true);
+            await downloadDonationHistory();
+        } catch (err) {
+            console.error('Failed to export donation history:', err);
+        } finally {
+            setExporting(false);
+        }
     };
 
     if (loading) {
@@ -63,8 +76,12 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Donation History</h2>
                 <div className={styles.tableActions}>
-                    <button className={styles.exportButton}>
-                        Export All
+                    <button
+                        className={styles.exportButton}
+                        onClick={handleExport}
+                        disabled={exporting}
+                    >
+                        {exporting ? 'Exporting...' : 'Export All'}
                     </button>
                 </div>
             </div>

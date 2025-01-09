@@ -40,4 +40,39 @@ export const fetchDonationHistory = async (
         }
         throw new Error('An unexpected error occurred');
     }
+};
+
+export const downloadDonationHistory = async () => {
+    try {
+        const headers = await getAuthHeaders();
+        const response = await fetch(
+            `${API_BASE_URL}/profile/donation-history-all`,
+            { headers }
+        );
+
+        if (!response.ok) {
+            const errorJson = await response.json();
+            throw new Error(errorJson.message);
+        }
+
+        // Get filename from Content-Disposition header or use default
+        const contentDisposition = response.headers.get('Content-Disposition');
+        const filename = contentDisposition?.split('filename=')[1]?.replace(/"/g, '') || 'donation_history.csv';
+
+        // Create blob from response and download
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    } catch (error) {
+        if (error instanceof Error) {
+            throw error;
+        }
+        throw new Error('An unexpected error occurred');
+    }
 }; 

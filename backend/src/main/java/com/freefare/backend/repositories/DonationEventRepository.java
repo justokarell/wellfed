@@ -37,10 +37,6 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
         @Param("offset") int offset
     );
 
-    @Query(value = "SELECT COUNT(DISTINCT de.id) FROM donation_events de WHERE de.user_id = :userId", 
-           nativeQuery = true)
-    int countByUserId(@Param("userId") Long userId);
-
     @Query(value = """
            SELECT
                COUNT(DISTINCT de.id) as totalDonations,
@@ -49,4 +45,25 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
            WHERE de.user_id = :userId
            """, nativeQuery = true)
     DonationStatsProjection getDonationStats(@Param("userId") Long userId);
+
+    @Query(value = """
+           SELECT
+               de.donation_date as donationDate,
+               eo.name as exemptOrgName,
+               de.total_value as totalValue,
+               json_agg(
+                         json_build_object(
+                             'itemName', di.item_name,
+                             'quantity', di.quantity,
+                             'unitCostAtDonation', di.unit_cost_at_donation
+                         ) ORDER BY di.item_name
+                     ) AS donationItems
+           FROM donation_events de
+                    JOIN exempt_organizations eo ON de.exempt_org_id = eo.id
+                    JOIN donation_items di ON de.id = di.donation_event_id
+           WHERE de.user_id = :userId
+           GROUP BY de.id, de.donation_date, eo.name
+           ORDER BY de.donation_date DESC
+        """, nativeQuery = true)
+    List<DonationHistoryResponseProjection> findAllByUserId(@Param("userId") Long userId);
 } 

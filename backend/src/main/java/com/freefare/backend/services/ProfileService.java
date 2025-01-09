@@ -31,6 +31,7 @@ import java.util.HashSet;
 import java.util.HashMap;
 import com.freefare.backend.exceptions.CustomResourceNotFoundException;
 import com.freefare.backend.projections.DonationStatsProjection;
+import java.nio.charset.StandardCharsets;
 
 @Service
 public class ProfileService {
@@ -197,8 +198,9 @@ public class ProfileService {
         try {
             String itemJson = item.toString();
             List<DonationItemResponseDTO> parsedItems = objectMapper.readValue(
-                itemJson, 
-                new TypeReference<List<DonationItemResponseDTO>>() {}
+                itemJson,
+                    new TypeReference<>() {
+                    }
             );
             
             return parsedItems.stream()
@@ -229,5 +231,50 @@ public class ProfileService {
         response.put("currentPage", currentPage);
         response.put("totalPages", (int) Math.ceil((double) totalItems / pageSize));
         return response;
+    }
+
+    public byte[] getAllDonationHistoryAsCsvEntryPoint(String firebaseUid) {
+        return getAllDonationHistoryAsCsv(firebaseUid);
+    }
+
+    private byte[] getAllDonationHistoryAsCsv(String firebaseUid) {
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        List<DonationHistoryResponseProjection> donations = 
+            donationEventRepository.findAllByUserId(user.getId());
+
+        StringBuilder csv = new StringBuilder();
+        csv.append("Description,Quantity,Total Estimated Value,Donee Organization,Date,Time\n");
+
+        for (DonationHistoryResponseProjection donation : donations) {
+            String orgName = donation.getExemptOrgName();
+            // Format date as "Month DD, YYYY"
+            String date = donation.getDonationDate()
+                .atZone(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+            
+            // Format time as "hh:mm a z" (e.g., "02:30 PM EDT")
+            String time = donation.getDonationDate()
+                .atZone(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a z"));
+
+            List<DonationItemResponseDTO> items = extractDonationItems(donation);
+            
+            for (DonationItemResponseDTO item : items) {
+                csv.append(String.format("\"%s, unit cost of $%.2f\",",
+                    item.getItemName(),
+                    item.getUnitCostAtDonation().doubleValue()
+                ));
+                csv.append(String.format("%d,", item.getQuantity()));
+                csv.append(String.format("$%.2f,", 
+                    item.getUnitCostAtDonation().multiply(BigDecimal.valueOf(item.getQuantity()))));
+                csv.append(String.format("\"%s\",", orgName));
+                csv.append(String.format("\"%s\",", date));
+                csv.append(String.format("\"%s\"\n", time));
+            }
+        }
+
+        return csv.toString().getBytes(StandardCharsets.UTF_8);
     }
 } 

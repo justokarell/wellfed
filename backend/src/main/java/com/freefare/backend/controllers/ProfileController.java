@@ -10,6 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ContentDisposition;
 
 import java.util.List;
 import java.util.Map;
@@ -54,5 +58,17 @@ public class ProfileController {
         String firebaseUid = authentication.getPrincipal().toString();
         Map<String, Object> donationHistory = profileService.getDonationHistoryEntryPoint(firebaseUid, page, size);
         return ResponseEntity.ok(donationHistory);
+    }
+
+    @GetMapping("/donation-history-all")
+    public ResponseEntity<byte[]> getAllDonationHistory(Authentication authentication) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        byte[] csvData = profileService.getAllDonationHistoryAsCsvEntryPoint(firebaseUid);
+        
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType("text/csv"));
+        headers.setContentDisposition(ContentDisposition.attachment().filename("donation_history.csv").build());
+        
+        return new ResponseEntity<>(csvData, headers, HttpStatus.OK);
     }
 } 
