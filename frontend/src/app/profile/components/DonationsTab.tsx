@@ -60,7 +60,14 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
 
     return (
         <div>
-            <h2 className={styles.sectionTitle}>Donation History</h2>
+            <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Donation History</h2>
+                <div className={styles.tableActions}>
+                    <button className={styles.exportButton}>
+                        Export All
+                    </button>
+                </div>
+            </div>
             <div className={styles.tableContainer}>
                 <table className={styles.inventoryTable}>
                     <thead>

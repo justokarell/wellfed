@@ -183,11 +183,17 @@
     margin-bottom: 3rem;
 }
 
+.sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
 .sectionTitle {
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--text-primary);
-    margin-bottom: 1.5rem;
 }
 
 .activityList {
@@ -736,4 +742,24 @@
 .loadMoreButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+.tableActions {
+    display: flex;
+    gap: 1rem;
+}
+
+.exportButton {
+    padding: 0.5rem 1rem;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.exportButton:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
 }
