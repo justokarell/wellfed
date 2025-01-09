@@ -30,7 +30,6 @@ const Profile: React.FC = () => {
     const [donationHistoryError, setDonationHistoryError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
-    const [loadingMore, setLoadingMore] = useState(false);
     const [uniqueOrganizations, setUniqueOrganizations] = useState(0);
 
     useEffect(() => {
@@ -79,19 +78,17 @@ const Profile: React.FC = () => {
         setInventoryItems(sortedItems);
     };
 
-    const handleLoadMore = async () => {
-        if (loadingMore || currentPage >= totalPages - 1) return;
-
-        setLoadingMore(true);
+    const handlePageChange = async (page: number) => {
+        setDonationHistoryLoading(true);
         try {
-            const response = await fetchDonationHistory(currentPage + 1);
-            setDonations(prev => [...prev, ...response.donations]);
+            const response = await fetchDonationHistory(page);
+            setDonations(response.donations);
             setCurrentPage(response.currentPage);
             setUniqueOrganizations(response.uniqueOrganizations);
         } catch (err) {
-            setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load more donations');
+            setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donations');
         } finally {
-            setLoadingMore(false);
+            setDonationHistoryLoading(false);
         }
     };
 
@@ -150,9 +147,9 @@ const Profile: React.FC = () => {
                             donations={donations}
                             loading={donationHistoryLoading}
                             error={donationHistoryError}
-                            hasMore={currentPage < totalPages - 1}
-                            onLoadMore={handleLoadMore}
-                            loadingMore={loadingMore}
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            onPageChange={handlePageChange}
                         />
                     </>
                 );

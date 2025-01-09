@@ -19,7 +19,7 @@ const getAuthHeaders = async () => {
 
 export const fetchDonationHistory = async (
     page: number = 0,
-    size: number = 10
+    size: number = 3
 ): Promise<DonationHistoryResponse> => {
     try {
         const headers = await getAuthHeaders();

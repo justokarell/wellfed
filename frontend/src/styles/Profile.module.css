@@ -713,6 +713,16 @@
     background: rgba(var(--text-primary-rgb), 0.05);
 }
 
+.paginationButton.active {
+    background: var(--donate-button-bg);
+    color: white;
+    border-color: var(--donate-button-bg);
+}
+
+.paginationButton.active:hover {
+    background: var(--donate-button-hover);
+}
+
 .pageInfo {
     color: var(--text-secondary);
     font-size: 0.875rem;
