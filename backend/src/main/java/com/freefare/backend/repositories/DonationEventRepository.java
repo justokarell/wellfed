@@ -13,6 +13,7 @@ import java.util.List;
 public interface DonationEventRepository extends JpaRepository<DonationEventEntity, Long> {
     @Query(value = """
            SELECT
+               de.ext_id as extId,
                de.donation_date as donationDate,
                eo.name as exemptOrgName,
                de.total_value as totalValue,

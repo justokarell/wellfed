@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 
 public interface DonationHistoryResponseProjection {
+    String getExtId();
     Instant getDonationDate();
     String getExemptOrgName();
     BigDecimal getTotalValue();

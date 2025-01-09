@@ -174,6 +174,7 @@ public class ProfileService {
 
     private DonationHistoryResponseDTO convertToDTO(DonationHistoryResponseProjection donation) {
         DonationHistoryResponseDTO dto = new DonationHistoryResponseDTO();
+        dto.setExtId(donation.getExtId());
         dto.setDonationDate(donation.getDonationDate());
         dto.setExemptOrgName(donation.getExemptOrgName());
         dto.setTotalValue(donation.getTotalValue());

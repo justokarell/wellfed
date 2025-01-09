@@ -386,26 +386,53 @@
 
 .tableContainer {
     margin-top: 1rem;
-    overflow-x: auto;
     position: relative;
+}
+
+.donationsTableContainer {
+    composes: tableContainer;
+    overflow-x: auto;
+    overflow-y: auto;
+    height: 600px;
+    min-width: 800px;
+    border-radius: 8px;
+    background: var(--card-background);
 }
 
 .inventoryTable {
     width: 100%;
     border-collapse: collapse;
     background: var(--card-background);
-    border-radius: 8px;
-    overflow: hidden;
+    margin-top: 0;
+    table-layout: fixed;
 }
 
-.inventoryTable th,
+.inventoryTable thead tr:first-child th:first-child {
+    border-top-left-radius: 8px;
+}
+
+.inventoryTable thead tr:first-child th:last-child {
+    border-top-right-radius: 8px;
+}
+
+.inventoryTable tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 8px;
+}
+
+.inventoryTable tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 8px;
+}
+
 .inventoryTable td {
     padding: 1rem;
-    text-align: left;
     border-bottom: 1px solid var(--border-color);
     color: var(--text-primary);
     font-size: 0.875rem;
     white-space: nowrap;
+}
+
+.inventoryTable tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .inventoryTable th {
@@ -413,10 +440,24 @@
     color: var(--text-primary);
     font-weight: 600;
     font-size: 0.875rem;
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 1px 0 0 var(--border-color);
+    background: var(--border-color);
+    background-clip: padding-box;
 }
 
-.inventoryTable tr:last-child td {
-    border-bottom: none;
+.inventoryTable thead::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 1px;
+    background: var(--border-color);
+    z-index: 2;
 }
 
 .inventoryTable tbody tr:hover {
@@ -493,6 +534,7 @@
     background: var(--card-background);
     color: var(--text-primary);
     font-size: 1rem;
+    text-align: center;
 }
 
 .editInput:focus {
@@ -504,6 +546,7 @@
 /* Make table cells with inputs have less padding */
 .inventoryTable td .editInput {
     margin: -0.5rem 0;
+    text-align: center;
 }
 
 .toast {
@@ -645,7 +688,6 @@
 }
 
 .donationRow {
-    cursor: pointer;
     transition: background-color 0.2s ease;
 }
 
@@ -664,12 +706,16 @@
 .expandedContent {
     padding: 1rem;
     border-top: 1px solid var(--border-color);
+    position: relative;
+    z-index: 1;
 }
 
 .nestedTable {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
+    position: relative;
+    z-index: 1;
 }
 
 .nestedTable th,
@@ -830,6 +876,9 @@
     display: flex;
     justify-content: flex-end;
     margin-bottom: 0.5rem;
+    position: absolute;
+    right: 0;
+    top: -2rem;
 }
 
 .spinnerContainer {
@@ -837,4 +886,73 @@
     display: flex;
     align-items: center;
     margin-right: 1rem;
+}
+
+.expandButton {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--card-background);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0;
+    transition: all 0.2s ease;
+}
+
+.expandButton:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+    border-color: var(--donate-button-bg);
+    color: var(--donate-button-bg);
+}
+
+.headerWithButton {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.headerExpandButton {
+    width: 20px;
+    height: 20px;
+    font-size: 1rem;
+    background: var(--card-background);
+    margin: auto;
+}
+
+.headerExpandButton:hover {
+    background: rgba(var(--text-primary-rgb), 0.1);
+}
+
+/* Add text overflow for organization column */
+.inventoryTable td:nth-child(3) {
+    /* Organization is the third column */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 0;
+    /* Required for text-overflow to work with table cells */
+}
+
+/* Remove any bottom margin/padding from the table */
+.donationsTableContainer table {
+    margin-bottom: 0;
+    border-spacing: 0;
+}
+
+/* Center align data for overview and inventory tables */
+.tableContainer:not(.donationsTableContainer) .inventoryTable td,
+.tableContainer:not(.donationsTableContainer) .inventoryTable th {
+    text-align: center;
+}
+
+/* Keep donation table headers left-aligned */
+.donationsTableContainer .inventoryTable td,
+.donationsTableContainer .inventoryTable th {
+    text-align: left;
 }

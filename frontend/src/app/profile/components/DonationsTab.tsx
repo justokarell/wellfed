@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { DonationItem } from '../types/DonationItemType';
@@ -22,10 +22,12 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     onPageChange
 }) => {
     const [expandedRow, setExpandedRow] = useState<string | null>(null);
+    const [allExpanded, setAllExpanded] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [startDate, setStartDate] = useState<string>('');
     const [endDate, setEndDate] = useState<string>('');
     const [dateError, setDateError] = useState<string>('');
+    const tableContainerRef = useRef<HTMLDivElement>(null);
 
     const validateDates = (start: string, end: string): boolean => {
         setDateError('');
@@ -81,7 +83,9 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     };
 
     const handleRowClick = (donationId: string) => {
+        const scrollPosition = window.scrollY;
         setExpandedRow(expandedRow === donationId ? null : donationId);
+        setTimeout(() => window.scrollTo(0, scrollPosition), 0);
     };
 
     const handleExport = async () => {
@@ -103,6 +107,17 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         } finally {
             setExporting(false);
         }
+    };
+
+    const handleExpandAll = () => {
+        if (allExpanded) {
+            setExpandedRow(null);
+        } else {
+            // Get all donation IDs as a comma-separated string
+            const allIds = donations.map(d => d.extId).join(',');
+            setExpandedRow(allIds);
+        }
+        setAllExpanded(!allExpanded);
     };
 
     const renderPagination = () => {
@@ -208,7 +223,10 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     </button>
                 </div>
             </div>
-            <div className={styles.tableContainer}>
+            <div
+                ref={tableContainerRef}
+                className={styles.donationsTableContainer}
+            >
                 <div className={styles.tableHeader}>
                     <div className={styles.spinnerContainer}>
                         {loading && <div className={styles.headerSpinner} />}
@@ -217,79 +235,100 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                 <table className={styles.inventoryTable}>
                     <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Organization</th>
-                            <th>Total Value</th>
+                            <th style={{ width: '40px' }}>
+                                <button
+                                    onClick={handleExpandAll}
+                                    className={`${styles.expandButton} ${styles.headerExpandButton}`}
+                                >
+                                    {allExpanded ? '−' : '+'}
+                                </button>
+                            </th>
+                            <th style={{ width: '250px' }}>Date</th>
+                            <th style={{ width: '400px' }}>Organization</th>
+                            <th style={{ width: '110px' }}>Total Value</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {donations.map((donation) => (
-                            <React.Fragment key={donation.extId}>
-                                <tr
-                                    onClick={() => handleRowClick(donation.extId)}
-                                    className={`${styles.donationRow} ${expandedRow === donation.extId ? styles.expanded : ''}`}
-                                >
-                                    <td>{formatDate(donation.donationDate)}</td>
-                                    <td>{donation.exemptOrgName}</td>
-                                    <td>{formatCurrency(donation.totalValue)}</td>
-                                </tr>
-                                {expandedRow === donation.extId && (
-                                    <tr className={styles.expandedRow}>
-                                        <td colSpan={3}>
-                                            <div className={styles.expandedContent}>
-                                                <table className={styles.nestedTable}>
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Item Name</th>
-                                                            <th>Quantity</th>
-                                                            <th>Unit Cost</th>
-                                                            <th>Total</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {(donation.donationItems || []).map((item, index) => (
-                                                            <tr key={index}>
-                                                                <td>{item.itemName}</td>
-                                                                <td>{item.quantity}</td>
-                                                                <td>{formatCurrency(item.unitCostAtDonation)}</td>
-                                                                <td>
-                                                                    {formatCurrency(
-                                                                        (parseFloat(item.unitCostAtDonation) * item.quantity).toString()
-                                                                    )}
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            </div>
+                        {donations.map((donation) => {
+                            console.log('Rendering donation:', donation, 'expandedRow:', expandedRow);
+                            return (
+                                <React.Fragment key={donation.extId}>
+                                    <tr
+                                        className={`${styles.donationRow} ${(expandedRow === donation.extId || expandedRow?.includes(donation.extId)) ? styles.expanded : ''
+                                            }`}
+                                    >
+                                        <td>
+                                            <button
+                                                onClick={() => handleRowClick(donation.extId)}
+                                                className={styles.expandButton}
+                                            >
+                                                {(expandedRow === donation.extId || expandedRow?.includes(donation.extId)) ? '−' : '+'}
+                                            </button>
                                         </td>
+                                        <td>{formatDate(donation.donationDate)}</td>
+                                        <td>{donation.exemptOrgName}</td>
+                                        <td>{formatCurrency(donation.totalValue)}</td>
                                     </tr>
-                                )}
-                            </React.Fragment>
-                        ))}
+                                    {(expandedRow === donation.extId || expandedRow?.includes(donation.extId)) && (
+                                        <tr className={styles.expandedRow}>
+                                            <td colSpan={4}>
+                                                <div className={styles.expandedContent}>
+                                                    <table className={styles.nestedTable}>
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Item Name</th>
+                                                                <th>Quantity</th>
+                                                                <th>Unit Cost</th>
+                                                                <th>Total</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {(donation.donationItems || []).map((item, index) => (
+                                                                <tr key={index}>
+                                                                    <td>{item.itemName}</td>
+                                                                    <td>{item.quantity}</td>
+                                                                    <td>{formatCurrency(item.unitCostAtDonation)}</td>
+                                                                    <td>
+                                                                        {formatCurrency(
+                                                                            (parseFloat(item.unitCostAtDonation) * item.quantity).toString()
+                                                                        )}
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </React.Fragment>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
-            {totalPages > 1 && (
-                <div className={styles.pagination}>
-                    <button
-                        onClick={() => onPageChange(Math.max(0, currentPage - 1))}
-                        disabled={currentPage === 0}
-                        className={styles.paginationButton}
-                    >
-                        Previous
-                    </button>
-                    {renderPagination()}
-                    <button
-                        onClick={() => onPageChange(Math.min(totalPages - 1, currentPage + 1))}
-                        disabled={currentPage === totalPages - 1}
-                        className={styles.paginationButton}
-                    >
-                        Next
-                    </button>
-                </div>
-            )}
-        </div>
+            {
+                totalPages > 1 && (
+                    <div className={styles.pagination}>
+                        <button
+                            onClick={() => onPageChange(Math.max(0, currentPage - 1))}
+                            disabled={currentPage === 0}
+                            className={styles.paginationButton}
+                        >
+                            Previous
+                        </button>
+                        {renderPagination()}
+                        <button
+                            onClick={() => onPageChange(Math.min(totalPages - 1, currentPage + 1))}
+                            disabled={currentPage === totalPages - 1}
+                            className={styles.paginationButton}
+                        >
+                            Next
+                        </button>
+                    </div>
+                )
+            }
+        </div >
     );
 };
 

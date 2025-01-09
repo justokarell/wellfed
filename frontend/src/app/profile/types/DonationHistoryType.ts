@@ -5,7 +5,7 @@ export interface DonationHistory {
     donationDate: string;
     exemptOrgName: string;
     totalValue: string;
-    donationItems: DonationItem[] | null;
+    donationItems: DonationItem[];
 }
 
 export interface DonationHistoryResponse {
