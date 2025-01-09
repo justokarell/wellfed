@@ -17,7 +17,6 @@ const navItems: NavItem[] = [
     { label: 'Overview', id: 'overview' },
     { label: 'Inventory', id: 'inventory' },
     { label: 'Donation History', id: 'donations' },
-    { label: 'Settings', id: 'settings' },
 ];
 
 const ProfileSidebar: React.FC<ProfileSidebarProps> = ({ activeTab, onTabChange }) => {

@@ -156,8 +156,6 @@ const Profile: React.FC = () => {
                         />
                     </>
                 );
-            case 'settings':
-                return <SettingsTab />;
             default:
                 return (
                     <>
@@ -227,7 +225,6 @@ const Profile: React.FC = () => {
                                     </p>
                                 </div>
                                 <div className={styles.profileActions}>
-                                    <button className={styles.editButton}>Edit Profile</button>
                                     <Link href="/post-donation" className={styles.donateButton}>
                                         Post New Donation
                                     </Link>
