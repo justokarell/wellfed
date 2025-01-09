@@ -31,6 +31,7 @@ const Profile: React.FC = () => {
     const [currentPage, setCurrentPage] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
     const [loadingMore, setLoadingMore] = useState(false);
+    const [uniqueOrganizations, setUniqueOrganizations] = useState(0);
 
     useEffect(() => {
         // If no user is logged in, redirect to login page
@@ -62,6 +63,7 @@ const Profile: React.FC = () => {
                 setDonations(response.donations);
                 setCurrentPage(response.currentPage);
                 setTotalPages(response.totalPages);
+                setUniqueOrganizations(response.uniqueOrganizations);
             } catch (err) {
                 setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
             } finally {
@@ -85,11 +87,19 @@ const Profile: React.FC = () => {
             const response = await fetchDonationHistory(currentPage + 1);
             setDonations(prev => [...prev, ...response.donations]);
             setCurrentPage(response.currentPage);
+            setUniqueOrganizations(response.uniqueOrganizations);
         } catch (err) {
             setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load more donations');
         } finally {
             setLoadingMore(false);
         }
+    };
+
+    const formatMemberSince = (timestamp: number) => {
+        return new Date(timestamp).toLocaleDateString('en-US', {
+            month: 'long',
+            year: 'numeric'
+        });
     };
 
     // Show loading state while checking authentication
@@ -104,11 +114,6 @@ const Profile: React.FC = () => {
             </div>
         );
     }
-
-    // Placeholder data - in a real app, you'd fetch this from your backend
-    const userStats = {
-        memberSince: "January 2024"
-    };
 
     // Placeholder data for favorite organizations
     const favoriteOrgs = [
@@ -133,11 +138,11 @@ const Profile: React.FC = () => {
                     <>
                         <div className={styles.statsGrid}>
                             <div className={styles.statCard}>
-                                <span className={styles.statNumber}>{userStats.donationsPosted}</span>
+                                <span className={styles.statNumber}>{donations.length}</span>
                                 <span className={styles.statLabel}>Donations Posted</span>
                             </div>
                             <div className={styles.statCard}>
-                                <span className={styles.statNumber}>{userStats.organizationsHelped}</span>
+                                <span className={styles.statNumber}>{uniqueOrganizations}</span>
                                 <span className={styles.statLabel}>Organizations Helped</span>
                             </div>
                         </div>
@@ -215,7 +220,11 @@ const Profile: React.FC = () => {
                                         {currentUser?.displayName || currentUser?.email?.split('@')[0]}
                                     </h1>
                                     <p className={styles.userEmail}>{currentUser?.email}</p>
-                                    <p className={styles.memberSince}>Member since {userStats.memberSince}</p>
+                                    <p className={styles.memberSince}>
+                                        Member since {currentUser?.metadata?.creationTime ?
+                                            formatMemberSince(Date.parse(currentUser.metadata.creationTime)) :
+                                            'Loading...'}
+                                    </p>
                                 </div>
                                 <div className={styles.profileActions}>
                                     <button className={styles.editButton}>Edit Profile</button>

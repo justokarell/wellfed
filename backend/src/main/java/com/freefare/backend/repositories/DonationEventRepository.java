@@ -2,6 +2,7 @@ package com.freefare.backend.repositories;
 
 import com.freefare.backend.entities.DonationEventEntity;
 import com.freefare.backend.projections.DonationHistoryResponseProjection;
+import com.freefare.backend.projections.DonationStatsProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -39,4 +40,13 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
     @Query(value = "SELECT COUNT(DISTINCT de.id) FROM donation_events de WHERE de.user_id = :userId", 
            nativeQuery = true)
     int countByUserId(@Param("userId") Long userId);
+
+    @Query(value = """
+           SELECT
+               COUNT(DISTINCT de.id) as totalDonations,
+               COUNT(DISTINCT de.exempt_org_id) as uniqueOrganizations
+           FROM donation_events de
+           WHERE de.user_id = :userId
+           """, nativeQuery = true)
+    DonationStatsProjection getDonationStats(@Param("userId") Long userId);
 } 

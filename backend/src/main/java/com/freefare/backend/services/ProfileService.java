@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.HashSet;
 import java.util.HashMap;
 import com.freefare.backend.exceptions.CustomResourceNotFoundException;
+import com.freefare.backend.projections.DonationStatsProjection;
 
 @Service
 public class ProfileService {
@@ -158,8 +159,16 @@ public class ProfileService {
             .map(this::convertToDTO)
             .toList();
         
-        int totalDonations = donationEventRepository.countByUserId(user.getId());
-        return createPaginatedResponse(donationDTOs, totalDonations, page, size);
+        DonationStatsProjection stats = donationEventRepository.getDonationStats(user.getId());
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("donations", donationDTOs);
+        response.put("totalItems", stats.getTotalDonations());
+        response.put("uniqueOrganizations", stats.getUniqueOrganizations());
+        response.put("currentPage", page);
+        response.put("totalPages", (int) Math.ceil((double) stats.getTotalDonations() / size));
+        
+        return response;
     }
 
     private DonationHistoryResponseDTO convertToDTO(DonationHistoryResponseProjection donation) {
