@@ -61,9 +61,13 @@ public class ProfileController {
     }
 
     @GetMapping("/donation-history-all")
-    public ResponseEntity<byte[]> getAllDonationHistory(Authentication authentication) {
+    public ResponseEntity<byte[]> getAllDonationHistory(
+            Authentication authentication,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false, defaultValue = "UTC") String timezone) {
         String firebaseUid = authentication.getPrincipal().toString();
-        byte[] csvData = profileService.getAllDonationHistoryAsCsvEntryPoint(firebaseUid);
+        byte[] csvData = profileService.getAllDonationHistoryAsCsvEntryPoint(firebaseUid, startDate, endDate, timezone);
         
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("text/csv"));

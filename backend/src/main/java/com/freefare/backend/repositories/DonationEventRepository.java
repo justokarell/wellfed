@@ -66,4 +66,34 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
            ORDER BY de.donation_date DESC
         """, nativeQuery = true)
     List<DonationHistoryResponseProjection> findAllByUserId(@Param("userId") Long userId);
+
+    @Query(value = """
+           SELECT
+               de.donation_date as donationDate,
+               eo.name as exemptOrgName,
+               de.total_value as totalValue,
+               json_agg(
+                         json_build_object(
+                             'itemName', di.item_name,
+                             'quantity', di.quantity,
+                             'unitCostAtDonation', di.unit_cost_at_donation
+                         ) ORDER BY di.item_name
+                     ) AS donationItems
+           FROM donation_events de
+                    JOIN exempt_organizations eo ON de.exempt_org_id = eo.id
+                    JOIN donation_items di ON de.id = di.donation_event_id
+           WHERE de.user_id = :userId
+           AND (:startDate IS NULL OR 
+                de.donation_date >= CAST(:startDate AS timestamp with time zone) AT TIME ZONE :timezone)
+           AND (:endDate IS NULL OR 
+                de.donation_date < CAST(:endDate AS timestamp with time zone) AT TIME ZONE 'UTC' AT TIME ZONE :timezone + INTERVAL '1 day')
+           GROUP BY de.id, de.donation_date, eo.name
+           ORDER BY de.donation_date DESC
+        """, nativeQuery = true)
+    List<DonationHistoryResponseProjection> findAllByUserIdAndDateRange(
+        @Param("userId") Long userId,
+        @Param("startDate") String startDate,
+        @Param("endDate") String endDate,
+        @Param("timezone") String timezone
+    );
 } 

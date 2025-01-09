@@ -23,6 +23,47 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
 }) => {
     const [expandedRow, setExpandedRow] = useState<string | null>(null);
     const [exporting, setExporting] = useState(false);
+    const [startDate, setStartDate] = useState<string>('');
+    const [endDate, setEndDate] = useState<string>('');
+    const [dateError, setDateError] = useState<string>('');
+
+    const validateDates = (start: string, end: string): boolean => {
+        setDateError('');
+
+        if (start && end) {
+            const startDate = new Date(start);
+            const endDate = new Date(end);
+            const today = new Date();
+            today.setHours(23, 59, 59, 999);  // End of today
+
+            if (startDate > endDate) {
+                setDateError('Start date cannot be after end date');
+                return false;
+            }
+
+            if (startDate > today || endDate > today) {
+                setDateError('Dates cannot be in the future');
+                return false;
+            }
+        }
+        return true;
+    };
+
+    const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newStartDate = e.target.value;
+        setStartDate(newStartDate);
+        if (endDate) {
+            validateDates(newStartDate, endDate);
+        }
+    };
+
+    const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newEndDate = e.target.value;
+        setEndDate(newEndDate);
+        if (startDate) {
+            validateDates(startDate, newEndDate);
+        }
+    };
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('en-US', {
@@ -44,9 +85,19 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     };
 
     const handleExport = async () => {
+        if (startDate || endDate) {
+            if (!validateDates(startDate, endDate)) {
+                return;
+            }
+        }
+
         try {
             setExporting(true);
-            await downloadDonationHistory();
+            const dateRange = {
+                ...(startDate && { startDate }),
+                ...(endDate && { endDate })
+            };
+            await downloadDonationHistory(dateRange);
         } catch (err) {
             console.error('Failed to export donation history:', err);
         } finally {
@@ -76,10 +127,31 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Donation History</h2>
                 <div className={styles.tableActions}>
+                    <div className={styles.dateRangeInputs}>
+                        <div className={styles.dateInputGroup}>
+                            <input
+                                type="date"
+                                value={startDate}
+                                onChange={handleStartDateChange}
+                                className={`${styles.dateInput} ${dateError ? styles.dateInputError : ''}`}
+                                placeholder="Start Date"
+                                max={new Date().toISOString().split('T')[0]}
+                            />
+                            <input
+                                type="date"
+                                value={endDate}
+                                onChange={handleEndDateChange}
+                                className={`${styles.dateInput} ${dateError ? styles.dateInputError : ''}`}
+                                placeholder="End Date"
+                                max={new Date().toISOString().split('T')[0]}
+                            />
+                            {dateError && <div className={styles.dateErrorMessage}>{dateError}</div>}
+                        </div>
+                    </div>
                     <button
                         className={styles.exportButton}
                         onClick={handleExport}
-                        disabled={exporting}
+                        disabled={exporting || !!dateError}
                     >
                         {exporting ? 'Exporting...' : 'Export All'}
                     </button>

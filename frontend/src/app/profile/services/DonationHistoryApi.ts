@@ -42,13 +42,26 @@ export const fetchDonationHistory = async (
     }
 };
 
-export const downloadDonationHistory = async () => {
+interface DateRange {
+    startDate?: string;
+    endDate?: string;
+    timezone?: string;
+}
+
+export const downloadDonationHistory = async (dateRange?: DateRange) => {
     try {
         const headers = await getAuthHeaders();
-        const response = await fetch(
-            `${API_BASE_URL}/profile/donation-history-all`,
-            { headers }
-        );
+        let url = `${API_BASE_URL}/profile/donation-history-all`;
+
+        if (dateRange?.startDate || dateRange?.endDate) {
+            const params = new URLSearchParams();
+            if (dateRange.startDate) params.append('startDate', dateRange.startDate);
+            if (dateRange.endDate) params.append('endDate', dateRange.endDate);
+            params.append('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+            url += `?${params.toString()}`;
+        }
+
+        const response = await fetch(url, { headers });
 
         if (!response.ok) {
             const errorJson = await response.json();
@@ -61,13 +74,13 @@ export const downloadDonationHistory = async () => {
 
         // Create blob from response and download
         const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
+        const downloadUrl = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
+        a.href = downloadUrl;
         a.download = filename;
         document.body.appendChild(a);
         a.click();
-        window.URL.revokeObjectURL(url);
+        window.URL.revokeObjectURL(downloadUrl);
         document.body.removeChild(a);
     } catch (error) {
         if (error instanceof Error) {

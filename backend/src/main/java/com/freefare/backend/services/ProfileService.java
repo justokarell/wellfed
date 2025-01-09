@@ -233,16 +233,16 @@ public class ProfileService {
         return response;
     }
 
-    public byte[] getAllDonationHistoryAsCsvEntryPoint(String firebaseUid) {
-        return getAllDonationHistoryAsCsv(firebaseUid);
+    public byte[] getAllDonationHistoryAsCsvEntryPoint(String firebaseUid, String startDate, String endDate, String timezone) {
+        return getAllDonationHistoryAsCsv(firebaseUid, startDate, endDate, timezone);
     }
 
-    private byte[] getAllDonationHistoryAsCsv(String firebaseUid) {
+    private byte[] getAllDonationHistoryAsCsv(String firebaseUid, String startDate, String endDate, String timezone) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         List<DonationHistoryResponseProjection> donations = 
-            donationEventRepository.findAllByUserId(user.getId());
+            donationEventRepository.findAllByUserIdAndDateRange(user.getId(), startDate, endDate, timezone);
 
         StringBuilder csv = new StringBuilder();
         csv.append("Description,Quantity,Total Estimated Value,Donee Organization,Date,Time\n");
