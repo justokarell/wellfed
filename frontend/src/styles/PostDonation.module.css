@@ -291,7 +291,7 @@
 
 .mainLayout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 0.8fr 1.2fr;
     gap: 2rem;
     margin-bottom: 2rem;
 }
@@ -421,4 +421,51 @@
     color: var(--text-primary);
     font-size: 1rem;
     cursor: not-allowed;
+}
+
+.autocompleteWrapper {
+    position: relative;
+    width: 100%;
+}
+
+.autocompleteInput {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--input-background);
+    color: var(--text-primary);
+}
+
+.dropdownList {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--input-background);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-top: 4px;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.dropdownItem {
+    padding: 0.5rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-primary);
+}
+
+.dropdownItem:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.itemCost {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
 }

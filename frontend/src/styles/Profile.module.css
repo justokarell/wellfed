@@ -393,7 +393,7 @@
     composes: tableContainer;
     overflow-x: auto;
     overflow-y: auto;
-    height: 600px;
+    height: 650px;
     min-width: 800px;
     border-radius: 8px;
     background: var(--card-background);

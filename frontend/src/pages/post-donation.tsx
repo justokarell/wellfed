@@ -12,6 +12,7 @@ import { ExemptOrgAutocompleteLookupDTO } from '@/src/app/donate/types/ExemptOrg
 import { Tooltip } from '@/src/common/components/Tooltip';
 import { OrgNameLookupAutocomplete } from '@/src/app/donate/components/OrgNameLookupAutocomplete';
 import { postDonation } from '@/src/app/donate/services/postDonationApi';
+import { InventoryItemAutocomplete } from '@/src/app/donate/components/InventoryItemAutocomplete';
 
 interface DonationItem {
     id: number;
@@ -20,7 +21,7 @@ interface DonationItem {
     costPerItem: number;
 }
 
-interface DonationItemRowProps {
+interface DonationItemRowProps extends React.PropsWithChildren {
     item: DonationItem;
     onInputChange: (id: number, field: keyof DonationItem, value: string | number) => void;
 }
@@ -28,11 +29,14 @@ interface DonationItemRowProps {
 const DonationItemRow = memo(({ item, onInputChange }: DonationItemRowProps) => (
     <tr>
         <td>
-            <input
-                type="text"
+            <InventoryItemAutocomplete
                 value={item.itemName}
-                onChange={(e) => onInputChange(item.id, 'itemName', e.target.value)}
-                placeholder="Item"
+                onChange={(value) => onInputChange(item.id, 'itemName', value)}
+                onSelect={(selectedItem) => {
+                    onInputChange(item.id, 'itemName', selectedItem.name);
+                    onInputChange(item.id, 'costPerItem', parseFloat(selectedItem.cost));
+                }}
+                placeholder="Item name"
             />
         </td>
         <td>
