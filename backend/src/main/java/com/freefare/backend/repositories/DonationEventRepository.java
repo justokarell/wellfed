@@ -3,10 +3,40 @@ package com.freefare.backend.repositories;
 import com.freefare.backend.entities.DonationEventEntity;
 import com.freefare.backend.projections.DonationHistoryResponseProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
 public interface DonationEventRepository extends JpaRepository<DonationEventEntity, Long> {
-    List<DonationHistoryResponseProjection> findByUserIdOrderByDonationDateDesc(Long userId);
+    @Query(value = """
+           SELECT
+               de.donation_date as donationDate,
+               eo.name as exemptOrgName,
+               de.total_value as totalValue,
+               json_agg(
+                         json_build_object(
+                             'itemName', di.item_name,
+                             'quantity', di.quantity,
+                             'unitCostAtDonation', di.unit_cost_at_donation
+                         ) ORDER BY di.item_name
+                     ) AS donationItems
+           FROM donation_events de
+                    JOIN exempt_organizations eo ON de.exempt_org_id = eo.id
+                    JOIN donation_items di ON de.id = di.donation_event_id
+           WHERE de.user_id = :userId
+           GROUP BY de.id, de.donation_date, eo.name
+           ORDER BY de.donation_date DESC
+           LIMIT :limit OFFSET :offset;
+        """, nativeQuery = true)
+    List<DonationHistoryResponseProjection> findByUserIdWithItemsPaginated(
+        @Param("userId") Long userId,
+        @Param("limit") int limit,
+        @Param("offset") int offset
+    );
+
+    @Query(value = "SELECT COUNT(DISTINCT de.id) FROM donation_events de WHERE de.user_id = :userId", 
+           nativeQuery = true)
+    int countByUserId(@Param("userId") Long userId);
 } 

@@ -15,6 +15,7 @@ import DonationsTab from '../app/profile/components/DonationsTab';
 import SettingsTab from '../app/profile/components/SettingsTab';
 import { fetchDonationHistory } from '../app/profile/services/DonationHistoryApi';
 import { DonationHistory } from '../app/profile/types/DonationHistoryType';
+import { DonationHistoryResponse } from '../app/profile/types/DonationHistoryType';
 
 const Profile: React.FC = () => {
     const { isDarkMode } = useTheme();
@@ -24,9 +25,12 @@ const Profile: React.FC = () => {
     const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
     const [inventoryLoading, setInventoryLoading] = useState(true);
     const [inventoryError, setInventoryError] = useState<string | null>(null);
-    const [donationHistory, setDonationHistory] = useState<DonationHistory[]>([]);
+    const [donations, setDonations] = useState<DonationHistory[]>([]);
     const [donationHistoryLoading, setDonationHistoryLoading] = useState(true);
     const [donationHistoryError, setDonationHistoryError] = useState<string | null>(null);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+    const [loadingMore, setLoadingMore] = useState(false);
 
     useEffect(() => {
         // If no user is logged in, redirect to login page
@@ -54,8 +58,10 @@ const Profile: React.FC = () => {
     useEffect(() => {
         const loadDonationHistory = async () => {
             try {
-                const data = await fetchDonationHistory();
-                setDonationHistory(data);
+                const response = await fetchDonationHistory(0);
+                setDonations(response.donations);
+                setCurrentPage(response.currentPage);
+                setTotalPages(response.totalPages);
             } catch (err) {
                 setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
             } finally {
@@ -69,6 +75,21 @@ const Profile: React.FC = () => {
     const handleInventoryUpdate = (updatedItems: InventoryItem[]) => {
         const sortedItems = [...updatedItems].sort((a, b) => a.name.localeCompare(b.name));
         setInventoryItems(sortedItems);
+    };
+
+    const handleLoadMore = async () => {
+        if (loadingMore || currentPage >= totalPages - 1) return;
+
+        setLoadingMore(true);
+        try {
+            const response = await fetchDonationHistory(currentPage + 1);
+            setDonations(prev => [...prev, ...response.donations]);
+            setCurrentPage(response.currentPage);
+        } catch (err) {
+            setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load more donations');
+        } finally {
+            setLoadingMore(false);
+        }
     };
 
     // Show loading state while checking authentication
@@ -86,16 +107,14 @@ const Profile: React.FC = () => {
 
     // Placeholder data - in a real app, you'd fetch this from your backend
     const userStats = {
-        donationsPosted: 12,
-        foodSaved: "234 lbs",
-        organizationsHelped: 5,
         memberSince: "January 2024"
     };
 
-    const recentActivity = [
-        { type: 'donation', title: 'Office Lunch Leftovers', date: '2 days ago', status: 'claimed' },
-        { type: 'donation', title: 'Fresh Produce Box', date: '1 week ago', status: 'completed' },
-        { type: 'donation', title: 'Catering Surplus', date: '2 weeks ago', status: 'expired' },
+    // Placeholder data for favorite organizations
+    const favoriteOrgs = [
+        { name: 'Local Food Bank', address: '123 Main St, City, ST', lastDonated: '2024-01-15' },
+        { name: 'Community Kitchen', address: '456 Oak Ave, City, ST', lastDonated: '2024-01-10' },
+        { name: 'Homeless Shelter', address: '789 Pine Rd, City, ST', lastDonated: '2024-01-05' },
     ];
 
     const renderTabContent = () => {
@@ -111,16 +130,6 @@ const Profile: React.FC = () => {
                 );
             case 'donations':
                 return (
-                    <DonationsTab
-                        donations={donationHistory}
-                        loading={donationHistoryLoading}
-                        error={donationHistoryError}
-                    />
-                );
-            case 'settings':
-                return <SettingsTab />;
-            default:
-                return (
                     <>
                         <div className={styles.statsGrid}>
                             <div className={styles.statCard}>
@@ -128,33 +137,46 @@ const Profile: React.FC = () => {
                                 <span className={styles.statLabel}>Donations Posted</span>
                             </div>
                             <div className={styles.statCard}>
-                                <span className={styles.statNumber}>{userStats.foodSaved}</span>
-                                <span className={styles.statLabel}>Food Saved</span>
-                            </div>
-                            <div className={styles.statCard}>
                                 <span className={styles.statNumber}>{userStats.organizationsHelped}</span>
                                 <span className={styles.statLabel}>Organizations Helped</span>
                             </div>
-                            <div className={styles.statCard}>
-                                <span className={styles.statNumber}>{userStats.memberSince}</span>
-                                <span className={styles.statLabel}>Member Since</span>
-                            </div>
                         </div>
-
-                        <div className={styles.activitySection}>
-                            <h2 className={styles.sectionTitle}>Recent Activity</h2>
-                            <div className={styles.activityList}>
-                                {recentActivity.map((activity, index) => (
-                                    <div key={index} className={styles.activityCard}>
-                                        <div className={styles.activityInfo}>
-                                            <h3 className={styles.activityTitle}>{activity.title}</h3>
-                                            <span className={styles.activityDate}>{activity.date}</span>
-                                        </div>
-                                        <span className={`${styles.activityStatus} ${styles[activity.status]}`}>
-                                            {activity.status}
-                                        </span>
-                                    </div>
-                                ))}
+                        <DonationsTab
+                            donations={donations}
+                            loading={donationHistoryLoading}
+                            error={donationHistoryError}
+                            hasMore={currentPage < totalPages - 1}
+                            onLoadMore={handleLoadMore}
+                            loadingMore={loadingMore}
+                        />
+                    </>
+                );
+            case 'settings':
+                return <SettingsTab />;
+            default:
+                return (
+                    <>
+                        <div className={styles.favoritesSection}>
+                            <h2 className={styles.sectionTitle}>Favorite Organizations</h2>
+                            <div className={styles.tableContainer}>
+                                <table className={styles.inventoryTable}>
+                                    <thead>
+                                        <tr>
+                                            <th>Organization</th>
+                                            <th>Address</th>
+                                            <th>Last Donated</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {favoriteOrgs.map((org, index) => (
+                                            <tr key={index}>
+                                                <td>{org.name}</td>
+                                                <td>{org.address}</td>
+                                                <td>{new Date(org.lastDonated).toLocaleDateString()}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </>
@@ -193,6 +215,7 @@ const Profile: React.FC = () => {
                                         {currentUser?.displayName || currentUser?.email?.split('@')[0]}
                                     </h1>
                                     <p className={styles.userEmail}>{currentUser?.email}</p>
+                                    <p className={styles.memberSince}>Member since {userStats.memberSince}</p>
                                 </div>
                                 <div className={styles.profileActions}>
                                     <button className={styles.editButton}>Edit Profile</button>

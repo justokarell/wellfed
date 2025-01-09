@@ -1,28 +1,44 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
+import { DonationItem } from '../types/DonationItemType';
 
 interface DonationsTabProps {
     donations: DonationHistory[];
     loading: boolean;
     error: string | null;
+    hasMore: boolean;
+    onLoadMore: () => void;
+    loadingMore: boolean;
 }
 
 const DonationsTab: React.FC<DonationsTabProps> = ({
     donations = [],
     loading = false,
-    error = null
+    error = null,
+    hasMore = false,
+    onLoadMore,
+    loadingMore = false
 }) => {
+    const [expandedRow, setExpandedRow] = useState<string | null>(null);
+
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
-            day: 'numeric'
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric',
+            hour12: true
         });
     };
 
     const formatCurrency = (value: string) => {
         return `$${parseFloat(value).toFixed(2)}`;
+    };
+
+    const handleRowClick = (donationId: string) => {
+        setExpandedRow(expandedRow === donationId ? null : donationId);
     };
 
     if (loading) {
@@ -56,15 +72,63 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     </thead>
                     <tbody>
                         {donations.map((donation) => (
-                            <tr key={donation.extId}>
-                                <td>{formatDate(donation.donationDate)}</td>
-                                <td>{donation.exemptOrgName}</td>
-                                <td>{formatCurrency(donation.totalValue)}</td>
-                            </tr>
+                            <React.Fragment key={donation.extId}>
+                                <tr
+                                    onClick={() => handleRowClick(donation.extId)}
+                                    className={`${styles.donationRow} ${expandedRow === donation.extId ? styles.expanded : ''}`}
+                                >
+                                    <td>{formatDate(donation.donationDate)}</td>
+                                    <td>{donation.exemptOrgName}</td>
+                                    <td>{formatCurrency(donation.totalValue)}</td>
+                                </tr>
+                                {expandedRow === donation.extId && (
+                                    <tr className={styles.expandedRow}>
+                                        <td colSpan={3}>
+                                            <div className={styles.expandedContent}>
+                                                <table className={styles.nestedTable}>
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Item Name</th>
+                                                            <th>Quantity</th>
+                                                            <th>Unit Cost</th>
+                                                            <th>Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {(donation.donationItems || []).map((item, index) => (
+                                                            <tr key={index}>
+                                                                <td>{item.itemName}</td>
+                                                                <td>{item.quantity}</td>
+                                                                <td>{formatCurrency(item.unitCostAtDonation)}</td>
+                                                                <td>
+                                                                    {formatCurrency(
+                                                                        (parseFloat(item.unitCostAtDonation) * item.quantity).toString()
+                                                                    )}
+                                                                </td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
+                            </React.Fragment>
                         ))}
                     </tbody>
                 </table>
             </div>
+            {hasMore && (
+                <div className={styles.loadMoreContainer}>
+                    <button
+                        onClick={onLoadMore}
+                        disabled={loadingMore}
+                        className={styles.loadMoreButton}
+                    >
+                        {loadingMore ? 'Loading...' : 'Load More'}
+                    </button>
+                </div>
+            )}
         </div>
     );
 };

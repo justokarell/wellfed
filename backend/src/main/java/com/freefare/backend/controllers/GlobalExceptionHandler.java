@@ -5,6 +5,7 @@ import com.freefare.backend.exceptions.UserAlreadyExistsException;
 import com.freefare.backend.exceptions.UserNotFoundException;
 import com.freefare.backend.exceptions.ExemptOrgNotFoundException;
 import com.freefare.backend.exceptions.CustomIllegalArgumentException;
+import com.freefare.backend.exceptions.CustomResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -44,6 +45,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleIllegalAmountException(CustomIllegalArgumentException e) {
         return ResponseEntity
             .status(HttpStatus.BAD_REQUEST)
+            .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(CustomResourceNotFoundException.class)
+    public ResponseEntity<?> handleResourceNotFoundException(CustomResourceNotFoundException e) {
+        return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
             .body(new ErrorResponse(e.getMessage()));
     }
 

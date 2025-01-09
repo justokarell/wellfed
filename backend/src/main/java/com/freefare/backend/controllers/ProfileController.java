@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/profile")
@@ -45,9 +46,13 @@ public class ProfileController {
     }
 
     @GetMapping("/donation-history")
-    public ResponseEntity<List<DonationHistoryResponseProjection>> getDonationHistory(Authentication authentication) {
+    public ResponseEntity<Map<String, Object>> getDonationHistory(
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
         String firebaseUid = authentication.getPrincipal().toString();
-        List<DonationHistoryResponseProjection> donationHistory = profileService.getDonationHistoryEntryPoint(firebaseUid);
+        Map<String, Object> donationHistory = profileService.getDonationHistoryEntryPoint(firebaseUid, page, size);
         return ResponseEntity.ok(donationHistory);
     }
 } 

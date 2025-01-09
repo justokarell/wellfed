@@ -125,6 +125,13 @@
     margin-bottom: 1rem;
 }
 
+.memberSince {
+    color: var(--text-secondary);
+    font-style: italic;
+    font-size: 0.875rem;
+    margin-top: -0.5rem;
+}
+
 .editButton {
     padding: 0.5rem 1.5rem;
     border-radius: 6px;
@@ -142,7 +149,7 @@
 
 .statsGrid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
     margin-bottom: 3rem;
 }
@@ -172,7 +179,7 @@
     font-size: 0.875rem;
 }
 
-.activitySection {
+.favoritesSection {
     margin-bottom: 3rem;
 }
 
@@ -390,12 +397,15 @@
     text-align: left;
     border-bottom: 1px solid var(--border-color);
     color: var(--text-primary);
+    font-size: 0.875rem;
+    white-space: nowrap;
 }
 
 .inventoryTable th {
     background: var(--border-color);
     color: var(--text-primary);
     font-weight: 600;
+    font-size: 0.875rem;
 }
 
 .inventoryTable tr:last-child td {
@@ -625,4 +635,105 @@
 
 .invalidInput:focus {
     box-shadow: 0 0 0 1px #ef4444 !important;
+}
+
+.donationRow {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.donationRow:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.donationRow.expanded {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.expandedRow {
+    background: var(--card-background);
+}
+
+.expandedContent {
+    padding: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.nestedTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.nestedTable th,
+.nestedTable td {
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nestedTable th {
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: transparent;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.paginationButton {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color);
+    background: var(--card-background);
+    color: var(--text-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+}
+
+.paginationButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.paginationButton:not(:disabled):hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.pageInfo {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.loadMoreContainer {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.loadMoreButton {
+    padding: 0.75rem 2rem;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.loadMoreButton:hover:not(:disabled) {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.loadMoreButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }

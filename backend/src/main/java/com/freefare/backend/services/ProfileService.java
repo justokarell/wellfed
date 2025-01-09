@@ -148,64 +148,77 @@ public class ProfileService {
     }
 
     private Map<String, Object> getDonationHistory(String firebaseUid, int page, int size) {
-
-
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         List<DonationHistoryResponseProjection> donations = 
             donationEventRepository.findByUserIdWithItemsPaginated(user.getId(), size, page * size);
         
-        int totalDonations = donationEventRepository.countByUserId(user.getId());
-
         List<DonationHistoryResponseDTO> donationDTOs = donations.stream()
-                .map(donation -> {
-                    DonationHistoryResponseDTO dto = new DonationHistoryResponseDTO();
-                    dto.setDonationDate(donation.getDonationDate());
-                    dto.setExemptOrgName(donation.getExemptOrgName());
-                    dto.setTotalValue(donation.getTotalValue());
+            .map(this::convertToDTO)
+            .toList();
+        
+        int totalDonations = donationEventRepository.countByUserId(user.getId());
+        return createPaginatedResponse(donationDTOs, totalDonations, page, size);
+    }
 
-                    try {
-                        List<DonationItemResponseDTO> itemDTOs = donation.getDonationItems().stream()
-                            .map(item -> {
-                                try {
-                                    String itemString = item.toString();
-                                    List<DonationItemResponseDTO> temp = objectMapper.readValue(
-                                            itemString, new TypeReference<List<DonationItemResponseDTO>>() {}
-                                    );
-                                    
-                                    return temp.stream().map(titem -> {
-                                        DonationItemResponseDTO itemDTO = new DonationItemResponseDTO();
-                                        itemDTO.setItemName(titem.getItemName());
-                                        itemDTO.setQuantity(titem.getQuantity());
-                                        itemDTO.setUnitCostAtDonation(titem.getUnitCostAtDonation());
-                                        return itemDTO;
-                                    }).toList();
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                    return null;
-                                }
-                            })
-                            .filter(items -> items != null)
-                            .flatMap(List::stream)
-                            .toList();
+    private DonationHistoryResponseDTO convertToDTO(DonationHistoryResponseProjection donation) {
+        DonationHistoryResponseDTO dto = new DonationHistoryResponseDTO();
+        dto.setDonationDate(donation.getDonationDate());
+        dto.setExemptOrgName(donation.getExemptOrgName());
+        dto.setTotalValue(donation.getTotalValue());
+        dto.setDonationItems(extractDonationItems(donation));
+        return dto;
+    }
 
-                        dto.setDonationItems(itemDTOs);
-                    } catch (Exception e) {
-                        e.printStackTrace(); // Log the error and provide fallback
-                        dto.setDonationItems(new ArrayList<>());
-                    }
-
-                    return dto;
-                })
+    private List<DonationItemResponseDTO> extractDonationItems(DonationHistoryResponseProjection donation) {
+        try {
+            return donation.getDonationItems().stream()
+                .map(this::parseJsonItems)
+                .filter(items -> items != null)
+                .flatMap(List::stream)
                 .toList();
-        
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    private List<DonationItemResponseDTO> parseJsonItems(Object item) {
+        try {
+            String itemJson = item.toString();
+            List<DonationItemResponseDTO> parsedItems = objectMapper.readValue(
+                itemJson, 
+                new TypeReference<List<DonationItemResponseDTO>>() {}
+            );
+            
+            return parsedItems.stream()
+                .map(this::createDonationItemDTO)
+                .toList();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private DonationItemResponseDTO createDonationItemDTO(DonationItemResponseDTO source) {
+        DonationItemResponseDTO dto = new DonationItemResponseDTO();
+        dto.setItemName(source.getItemName());
+        dto.setQuantity(source.getQuantity());
+        dto.setUnitCostAtDonation(source.getUnitCostAtDonation());
+        return dto;
+    }
+
+    private Map<String, Object> createPaginatedResponse(
+            List<DonationHistoryResponseDTO> donations, 
+            int totalItems, 
+            int currentPage, 
+            int pageSize) {
         Map<String, Object> response = new HashMap<>();
-        response.put("donations", donationDTOs);
-        response.put("totalItems", totalDonations);
-        response.put("currentPage", page);
-        response.put("totalPages", (int) Math.ceil((double) totalDonations / size));
-        
+        response.put("donations", donations);
+        response.put("totalItems", totalItems);
+        response.put("currentPage", currentPage);
+        response.put("totalPages", (int) Math.ceil((double) totalItems / pageSize));
         return response;
     }
 } 

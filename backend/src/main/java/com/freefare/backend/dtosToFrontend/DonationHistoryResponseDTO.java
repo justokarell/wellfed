@@ -1,0 +1,14 @@
+package com.freefare.backend.dtosToFrontend;
+
+import lombok.Data;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+
+@Data
+public class DonationHistoryResponseDTO {
+    private Instant donationDate;
+    private String exemptOrgName;
+    private BigDecimal totalValue;
+    private List<DonationItemResponseDTO> donationItems;
+} 

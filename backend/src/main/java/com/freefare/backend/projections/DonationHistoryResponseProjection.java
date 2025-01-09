@@ -1,11 +1,12 @@
 package com.freefare.backend.projections;
 
 import java.math.BigDecimal;
-import java.time.ZonedDateTime;
+import java.time.Instant;
+import java.util.List;
 
 public interface DonationHistoryResponseProjection {
-    String getExtId();
-    ZonedDateTime getDonationDate();
+    Instant getDonationDate();
     String getExemptOrgName();
     BigDecimal getTotalValue();
+    List<DonationItemsResponseProjection> getDonationItems();
 } 
