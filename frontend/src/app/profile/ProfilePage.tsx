@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { fetchInventoryItems } from './services/InventoryItemsApi';
 import { InventoryItem } from './types/InventoryItemType';
 import InventoryTab from './components/InventoryTab';
+import styles from '@/src/styles/Profile.module.css';
 // ... other imports
 
 export const ProfilePage: React.FC = () => {
