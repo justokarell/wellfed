@@ -394,7 +394,7 @@
     overflow-x: auto;
     overflow-y: auto;
     height: 650px;
-    min-width: 800px;
+    min-width: 820px;
     border-radius: 8px;
     background: var(--card-background);
 }

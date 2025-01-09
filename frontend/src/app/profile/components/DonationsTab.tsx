@@ -243,7 +243,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                     {allExpanded ? '−' : '+'}
                                 </button>
                             </th>
-                            <th style={{ width: '250px' }}>Date</th>
+                            <th style={{ width: '250px' }}>Submission Date</th>
                             <th style={{ width: '400px' }}>Organization</th>
                             <th style={{ width: '110px' }}>Total Value</th>
                         </tr>
