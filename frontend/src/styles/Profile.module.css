@@ -387,6 +387,7 @@
 .tableContainer {
     margin-top: 1rem;
     overflow-x: auto;
+    position: relative;
 }
 
 .inventoryTable {
@@ -807,4 +808,33 @@
 .dateInput:focus {
     outline: none;
     border-color: var(--donate-button-bg);
+}
+
+.headerSpinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    border-top-color: var(--donate-button-bg);
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.tableHeader {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+}
+
+.spinnerContainer {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    margin-right: 1rem;
 }

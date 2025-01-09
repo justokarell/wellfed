@@ -160,10 +160,6 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         return pages;
     };
 
-    if (loading) {
-        return <div className={styles.loading}>Loading donation history...</div>;
-    }
-
     if (error) {
         return <div className={styles.error}>{error}</div>;
     }
@@ -213,6 +209,11 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                 </div>
             </div>
             <div className={styles.tableContainer}>
+                <div className={styles.tableHeader}>
+                    <div className={styles.spinnerContainer}>
+                        {loading && <div className={styles.headerSpinner} />}
+                    </div>
+                </div>
                 <table className={styles.inventoryTable}>
                     <thead>
                         <tr>

@@ -30,6 +30,7 @@ const Profile: React.FC = () => {
     const [donationHistoryError, setDonationHistoryError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
+    const [totalDonations, setTotalDonations] = useState(0);
     const [uniqueOrganizations, setUniqueOrganizations] = useState(0);
 
     useEffect(() => {
@@ -62,6 +63,7 @@ const Profile: React.FC = () => {
                 setDonations(response.donations);
                 setCurrentPage(response.currentPage);
                 setTotalPages(response.totalPages);
+                setTotalDonations(response.totalItems);
                 setUniqueOrganizations(response.uniqueOrganizations);
             } catch (err) {
                 setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
@@ -84,6 +86,7 @@ const Profile: React.FC = () => {
             const response = await fetchDonationHistory(page);
             setDonations(response.donations);
             setCurrentPage(response.currentPage);
+            setTotalDonations(response.totalItems);
             setUniqueOrganizations(response.uniqueOrganizations);
         } catch (err) {
             setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donations');
@@ -135,8 +138,8 @@ const Profile: React.FC = () => {
                     <>
                         <div className={styles.statsGrid}>
                             <div className={styles.statCard}>
-                                <span className={styles.statNumber}>{donations.length}</span>
-                                <span className={styles.statLabel}>Donations Posted</span>
+                                <span className={styles.statNumber}>{totalDonations}</span>
+                                <span className={styles.statLabel}>Total Donations Posted</span>
                             </div>
                             <div className={styles.statCard}>
                                 <span className={styles.statNumber}>{uniqueOrganizations}</span>
