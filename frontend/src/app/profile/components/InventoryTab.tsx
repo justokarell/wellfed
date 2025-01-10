@@ -196,7 +196,7 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
     }
 
     if (error) {
-        return <div className={styles.error}>{error}</div>;
+        return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
     }
 
     return (

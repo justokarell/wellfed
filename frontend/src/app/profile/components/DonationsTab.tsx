@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { DonationItem } from '../types/DonationItemType';
@@ -21,13 +21,17 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     totalPages,
     onPageChange
 }) => {
-    const [expandedRow, setExpandedRow] = useState<string | null>(null);
-    const [allExpanded, setAllExpanded] = useState(false);
+    const [expandedRow, setExpandedRow] = useState<string[]>([]);
     const [exporting, setExporting] = useState(false);
     const [startDate, setStartDate] = useState<string>('');
     const [endDate, setEndDate] = useState<string>('');
     const [dateError, setDateError] = useState<string>('');
     const tableContainerRef = useRef<HTMLDivElement>(null);
+
+    // Reset expansion state when page changes
+    useEffect(() => {
+        setExpandedRow([]);
+    }, [currentPage]);
 
     const validateDates = (start: string, end: string): boolean => {
         setDateError('');
@@ -82,12 +86,6 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         return `$${parseFloat(value).toFixed(2)}`;
     };
 
-    const handleRowClick = (donationId: string) => {
-        const scrollPosition = window.scrollY;
-        setExpandedRow(expandedRow === donationId ? null : donationId);
-        setTimeout(() => window.scrollTo(0, scrollPosition), 0);
-    };
-
     const handleExport = async () => {
         if (startDate || endDate) {
             if (!validateDates(startDate, endDate)) {
@@ -110,14 +108,21 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     };
 
     const handleExpandAll = () => {
-        if (allExpanded) {
-            setExpandedRow(null);
+        if (expandedRow.length === donations.length) {
+            setExpandedRow([]);
         } else {
-            // Get all donation IDs as a comma-separated string
-            const allIds = donations.map(d => d.extId).join(',');
-            setExpandedRow(allIds);
+            setExpandedRow(donations.map(d => d.extId));
         }
-        setAllExpanded(!allExpanded);
+    };
+
+    const handleExpandRow = (extId: string) => {
+        const scrollPosition = window.scrollY;
+        if (expandedRow.includes(extId)) {
+            setExpandedRow(expandedRow.filter(id => id !== extId));
+        } else {
+            setExpandedRow([...expandedRow, extId]);
+        }
+        setTimeout(() => window.scrollTo(0, scrollPosition), 0);
     };
 
     const renderPagination = () => {
@@ -176,7 +181,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     };
 
     if (error) {
-        return <div className={styles.error}>{error}</div>;
+        return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
     }
 
     if (donations.length === 0) {
@@ -240,7 +245,15 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                     onClick={handleExpandAll}
                                     className={`${styles.expandButton} ${styles.headerExpandButton}`}
                                 >
-                                    {allExpanded ? '−' : '+'}
+                                    <svg
+                                        className={`${styles.chevron} ${expandedRow.length === donations.length ? styles.chevronUp : ''}`}
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 16 16"
+                                        fill="currentColor"
+                                    >
+                                        <path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
+                                    </svg>
                                 </button>
                             </th>
                             <th style={{ width: '250px' }}>Submission Date</th>
@@ -254,22 +267,29 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             return (
                                 <React.Fragment key={donation.extId}>
                                     <tr
-                                        className={`${styles.donationRow} ${(expandedRow === donation.extId || expandedRow?.includes(donation.extId)) ? styles.expanded : ''
-                                            }`}
+                                        className={`${styles.donationRow} ${expandedRow.includes(donation.extId) ? styles.expanded : ''}`}
                                     >
                                         <td>
                                             <button
-                                                onClick={() => handleRowClick(donation.extId)}
+                                                onClick={() => handleExpandRow(donation.extId)}
                                                 className={styles.expandButton}
                                             >
-                                                {(expandedRow === donation.extId || expandedRow?.includes(donation.extId)) ? '−' : '+'}
+                                                <svg
+                                                    className={`${styles.chevron} ${expandedRow.includes(donation.extId) ? styles.chevronUp : ''}`}
+                                                    width="16"
+                                                    height="16"
+                                                    viewBox="0 0 16 16"
+                                                    fill="currentColor"
+                                                >
+                                                    <path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
+                                                </svg>
                                             </button>
                                         </td>
                                         <td>{formatDate(donation.donationDate)}</td>
                                         <td>{donation.exemptOrgName}</td>
                                         <td>{formatCurrency(donation.totalValue)}</td>
                                     </tr>
-                                    {(expandedRow === donation.extId || expandedRow?.includes(donation.extId)) && (
+                                    {expandedRow.includes(donation.extId) && (
                                         <tr className={styles.expandedRow}>
                                             <td colSpan={4}>
                                                 <div className={styles.expandedContent}>
