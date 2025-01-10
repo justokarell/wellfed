@@ -40,8 +40,9 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
 
     @Query(value = """
            SELECT
-               COUNT(DISTINCT de.id) as totalDonations,
-               COUNT(DISTINCT de.exempt_org_id) as uniqueOrganizations
+               COUNT(de.id) as totalDonations,
+               COUNT(DISTINCT de.exempt_org_id) as uniqueOrganizations,
+               SUM(de.total_value) as totalValue
            FROM donation_events de
            WHERE de.user_id = :userId
            """, nativeQuery = true)

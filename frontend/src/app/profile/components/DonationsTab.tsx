@@ -11,6 +11,7 @@ interface DonationsTabProps {
     currentPage: number;
     totalPages: number;
     onPageChange: (page: number) => void;
+    totalValue: string;
 }
 
 const DonationsTab: React.FC<DonationsTabProps> = ({
@@ -19,7 +20,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     error = null,
     currentPage,
     totalPages,
-    onPageChange
+    onPageChange,
+    totalValue = '0'
 }) => {
     const [expandedRow, setExpandedRow] = useState<string[]>([]);
     const [exporting, setExporting] = useState(false);

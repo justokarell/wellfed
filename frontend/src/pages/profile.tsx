@@ -32,6 +32,7 @@ const Profile: React.FC = () => {
     const [totalPages, setTotalPages] = useState(0);
     const [totalDonations, setTotalDonations] = useState(0);
     const [uniqueOrganizations, setUniqueOrganizations] = useState(0);
+    const [totalValue, setTotalValue] = useState<string>('0');
 
     useEffect(() => {
         // If no user is logged in, redirect to login page
@@ -65,6 +66,7 @@ const Profile: React.FC = () => {
                 setTotalPages(response.totalPages);
                 setTotalDonations(response.totalItems);
                 setUniqueOrganizations(response.uniqueOrganizations);
+                setTotalValue(response.totalValue);
             } catch (err) {
                 setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
             } finally {
@@ -145,6 +147,12 @@ const Profile: React.FC = () => {
                                 <span className={styles.statNumber}>{uniqueOrganizations}</span>
                                 <span className={styles.statLabel}>Organizations Helped</span>
                             </div>
+                            <div className={styles.statCard}>
+                                <span className={styles.statNumber}>
+                                    ${parseFloat(totalValue).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </span>
+                                <span className={styles.statLabel}>Total Value of Donations</span>
+                            </div>
                         </div>
                         <DonationsTab
                             donations={donations}
@@ -153,6 +161,7 @@ const Profile: React.FC = () => {
                             currentPage={currentPage}
                             totalPages={totalPages}
                             onPageChange={handlePageChange}
+                            totalValue={totalValue}
                         />
                     </>
                 );

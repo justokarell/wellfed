@@ -14,4 +14,5 @@ export interface DonationHistoryResponse {
     currentPage: number;
     totalPages: number;
     uniqueOrganizations: number;
+    totalValue: string;
 } 

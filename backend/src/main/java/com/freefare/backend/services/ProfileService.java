@@ -168,6 +168,7 @@ public class ProfileService {
         response.put("uniqueOrganizations", stats.getUniqueOrganizations());
         response.put("currentPage", page);
         response.put("totalPages", (int) Math.ceil((double) stats.getTotalDonations() / size));
+        response.put("totalValue", stats.getTotalValue());
         
         return response;
     }
