@@ -52,6 +52,10 @@ const HowItWorks: React.FC = () => {
         <div className={styles.videoPlaceholder}>
           Video will go here eventually
         </div>
+
+        <div className={styles.attribution}>
+          This application uses Apache PDFBox for PDF generation. Apache PDFBox is licensed under the Apache License, Version 2.0.
+        </div>
       </main>
 
       <Footer />
