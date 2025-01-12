@@ -1,5 +1,6 @@
 package com.freefare.backend.dtosToFrontend;
 
+import com.freefare.backend.enums.DonationVerificationStatus;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -12,4 +13,5 @@ public class DonationHistoryResponseDTO {
     private String exemptOrgName;
     private BigDecimal totalValue;
     private List<DonationItemResponseDTO> donationItems;
+    private DonationVerificationStatus verificationStatus;
 } 

@@ -180,6 +180,7 @@ public class ProfileService {
         dto.setExemptOrgName(donation.getExemptOrgName());
         dto.setTotalValue(donation.getTotalValue());
         dto.setDonationItems(extractDonationItems(donation));
+        dto.setVerificationStatus(donation.getVerificationStatus());
         return dto;
     }
 

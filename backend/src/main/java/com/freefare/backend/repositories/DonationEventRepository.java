@@ -17,6 +17,7 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
                de.donation_date as donationDate,
                eo.name as exemptOrgName,
                de.total_value as totalValue,
+               de.verification_status as verificationStatus,
                json_agg(
                          json_build_object(
                              'itemName', di.item_name,

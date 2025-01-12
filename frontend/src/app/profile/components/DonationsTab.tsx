@@ -3,6 +3,7 @@ import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { DonationItem } from '../types/DonationItemType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
+import { FaCheck, FaTimes, FaShieldAlt } from 'react-icons/fa';
 
 interface DonationsTabProps {
     donations: DonationHistory[];
@@ -261,6 +262,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             <th style={{ width: '250px' }}>Submission Date</th>
                             <th style={{ width: '400px' }}>Organization</th>
                             <th style={{ width: '110px' }}>Total Value</th>
+                            <th style={{ width: '80px' }}>Verified</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -290,11 +292,29 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                         <td>{formatDate(donation.donationDate)}</td>
                                         <td>{donation.exemptOrgName}</td>
                                         <td>{formatCurrency(donation.totalValue)}</td>
+                                        <td className={styles.verificationCell}>
+                                            {donation.verificationStatus === 'UNVERIFIED' ? (
+                                                <FaTimes className={styles.unverifiedIcon} />
+                                            ) : (
+                                                <FaCheck className={styles.verifiedIcon} />
+                                            )}
+                                        </td>
                                     </tr>
                                     {expandedRow.includes(donation.extId) && (
                                         <tr className={styles.expandedRow}>
                                             <td colSpan={4}>
                                                 <div className={styles.expandedContent}>
+                                                    <div className={styles.verificationInfo}>
+                                                        <div className={styles.verificationStatus}>
+                                                            <FaShieldAlt className={styles.verificationIcon} />
+                                                            <span>Status: {donation.verificationStatus.replace(/_/g, ' ')}</span>
+                                                        </div>
+                                                        {donation.verificationStatus === 'UNVERIFIED' && (
+                                                            <button className={styles.verifyButton}>
+                                                                Verify Donation
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                     <table className={styles.nestedTable}>
                                                         <thead>
                                                             <tr>

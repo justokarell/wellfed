@@ -979,3 +979,53 @@
     justify-content: center;
     color: var(--text-primary);
 }
+
+.verificationCell {
+    text-align: center;
+}
+
+.verifiedIcon {
+    color: var(--success-color);
+    font-size: 1.2rem;
+}
+
+.unverifiedIcon {
+    color: var(--error-color);
+    font-size: 1.2rem;
+}
+
+.verificationInfo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: var(--card-background);
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+.verificationStatus {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-primary);
+}
+
+.verificationIcon {
+    color: var(--text-secondary);
+}
+
+.verifyButton {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: background-color 0.2s;
+}
+
+.verifyButton:hover {
+    background: var(--donate-button-hover);
+}
