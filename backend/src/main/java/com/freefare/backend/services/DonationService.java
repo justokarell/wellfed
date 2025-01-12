@@ -18,13 +18,11 @@ import com.freefare.backend.exceptions.UserNotFoundException;
 import com.freefare.backend.exceptions.ExemptOrgNotFoundException;
 import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 import com.freefare.backend.enums.DonationVerificationStatus;
-
-import java.math.BigDecimal;
-
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.math.BigDecimal;
 
 @Service
 public class DonationService {
@@ -40,6 +38,9 @@ public class DonationService {
 
     @Autowired
     private ExemptOrgRepository exemptOrgRepository;
+
+    @Autowired
+    private PdfGenerationService pdfGenerationService;
 
     public List<ExemptOrgAutocompleteLookupDTO> einLookupEntryPoint(String ein) {
         return einLookup(ein);
@@ -155,6 +156,12 @@ public class DonationService {
         donationEvent.setTotalValue(totalValue[0]);
 
         // 6. Save all donation items
-        donationItemRepository.saveAll(donationItems);
+        donationEvent.setDonationItems(donationItems);
+        donationEvent = donationEventRepository.save(donationEvent);
+        
+        // 7. Generate PDF receipt
+        pdfGenerationService.generateDonationPdf(donationEvent, donationRequest.getTimeZone());
     }
+
+
 } 

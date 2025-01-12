@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface DonationEventRepository extends JpaRepository<DonationEventEntity, Long> {
@@ -99,4 +100,13 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
         @Param("endDate") String endDate,
         @Param("timezone") String timezone
     );
+
+    @Query(value = "SELECT COUNT(DISTINCT de.exempt_org_id) FROM donation_events de WHERE de.user_id = :userId", nativeQuery = true)
+    Long countUniqueOrganizations(@Param("userId") Long userId);
+
+    @Query("SELECT de FROM DonationEventEntity de " +
+           "LEFT JOIN FETCH de.donationItems " +
+           "LEFT JOIN FETCH de.exemptOrg " +
+           "WHERE de.id = :id")
+    Optional<DonationEventEntity> findDonationEventWithItems(@Param("id") Long id);
 } 

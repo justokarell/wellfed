@@ -14,6 +14,7 @@ import jakarta.persistence.TemporalType;
 import lombok.Data;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Set;
 import com.freefare.backend.enums.DonationVerificationStatus;
 
@@ -38,7 +39,7 @@ public class DonationEventEntity extends AbstractEntity {
     private BigDecimal totalValue;
 
     @OneToMany(mappedBy = "donationEvent" ,cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<DonationItemEntity> donationItems;
+    private List<DonationItemEntity> donationItems;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

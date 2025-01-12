@@ -3,6 +3,7 @@ package com.freefare.backend.services;
 import com.freefare.backend.entities.DonationEventEntity;
 import com.freefare.backend.entities.DonationItemEntity;
 import com.freefare.backend.entities.ExemptOrgEntity;
+import com.freefare.backend.exceptions.CustomResourceNotFoundException;
 import com.freefare.backend.repositories.DonationEventRepository;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -23,12 +24,13 @@ import java.time.format.DateTimeFormatter;
 @Service
 public class PdfGenerationService {
 
-    private static final String PDF_STORAGE_PATH = "donation-pdfs/";
+    private static final String PDF_STORAGE_PATH = "backend/src/main/resources/donationEventPdfs/";
 
     @Autowired
     private DonationEventRepository donationEventRepository;
 
     protected void generateDonationPdf(DonationEventEntity donation, String timeZone) {
+
         try {
             // Create directory if it doesn't exist
             Files.createDirectories(Paths.get(PDF_STORAGE_PATH));
