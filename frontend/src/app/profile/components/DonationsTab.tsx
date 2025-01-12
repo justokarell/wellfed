@@ -262,7 +262,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             <th style={{ width: '250px' }}>Submission Date</th>
                             <th style={{ width: '400px' }}>Organization</th>
                             <th style={{ width: '110px' }}>Total Value</th>
-                            <th style={{ width: '80px' }}>Verified</th>
+                            <th style={{ width: '100px' }}>Verified</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -302,7 +302,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                     </tr>
                                     {expandedRow.includes(donation.extId) && (
                                         <tr className={styles.expandedRow}>
-                                            <td colSpan={4}>
+                                            <td colSpan={5}>
                                                 <div className={styles.expandedContent}>
                                                     <div className={styles.verificationInfo}>
                                                         <div className={styles.verificationStatus}>

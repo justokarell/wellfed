@@ -191,6 +191,7 @@
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--text-primary);
+    margin-bottom: 1.5rem;
 }
 
 .activityList {
@@ -382,18 +383,38 @@
 }
 
 .tableContainer {
-    margin-top: 1rem;
     position: relative;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow-x: auto;
+    min-width: 900px;
 }
 
 .donationsTableContainer {
-    composes: tableContainer;
-    overflow-x: auto;
-    overflow-y: auto;
+    margin-top: 1rem;
+    width: 100%;
+    max-width: 1000px;
     height: 650px;
-    min-width: 820px;
-    border-radius: 8px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+}
+
+/* Style scrollbars for donation history table */
+.donationsTableContainer::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.donationsTableContainer::-webkit-scrollbar-track {
     background: var(--card-background);
+}
+
+.donationsTableContainer::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
 }
 
 .inventoryTable {
@@ -705,14 +726,13 @@
     border-top: 1px solid var(--border-color);
     position: relative;
     z-index: 1;
+    width: 100%;
 }
 
 .nestedTable {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
-    position: relative;
-    z-index: 1;
+    margin-top: 1rem;
 }
 
 .nestedTable th,
@@ -1028,4 +1048,19 @@
 
 .verifyButton:hover {
     background: var(--donate-button-hover);
+}
+
+.expandedRow>td {
+    padding: 0;
+}
+
+.expandedRow>td[colspan] {
+    padding: 1rem;
+    width: 100%;
+}
+
+/* Remove scrollbars for Overview and Inventory tables */
+.tableContainer:not(.donationsTableContainer) {
+    height: auto;
+    overflow: visible;
 }
