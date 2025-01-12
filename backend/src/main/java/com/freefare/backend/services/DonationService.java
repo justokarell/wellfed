@@ -17,6 +17,7 @@ import jakarta.transaction.Transactional;
 import com.freefare.backend.exceptions.UserNotFoundException;
 import com.freefare.backend.exceptions.ExemptOrgNotFoundException;
 import com.freefare.backend.exceptions.CustomIllegalArgumentException;
+import com.freefare.backend.enums.DonationVerificationStatus;
 
 import java.math.BigDecimal;
 
@@ -113,6 +114,7 @@ public class DonationService {
         donationEvent.setUser(user);
         donationEvent.setDonationDate(ZonedDateTime.now(ZoneId.of(donationRequest.getTimeZone())));
         donationEvent.setExemptOrg(exemptOrg);
+        donationEvent.setVerificationStatus(DonationVerificationStatus.UNVERIFIED);
 
         // Save the donation event first to get its ID
         donationEvent = donationEventRepository.save(donationEvent);
