@@ -43,4 +43,7 @@ public class DonationEventEntity extends AbstractEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DonationVerificationStatus verificationStatus;
+
+    @Column(name = "pdf_path")
+    private String pdfPath;
 }

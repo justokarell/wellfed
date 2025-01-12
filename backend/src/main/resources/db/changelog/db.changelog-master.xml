@@ -12,4 +12,5 @@
     <include file="db/changelog/1_2025/1736109330_create_donation_and_inventory_tables.xml"/>
     <include file="db/changelog/1_2025/1736112501_update_timestamp_columns.xml"/>
     <include file="db/changelog/1_2025/1736707222_add_verification_status.xml"/>
+    <include file="db/changelog/1_2025/1736715165_add_pdf_path.xml"/>
 </databaseChangeLog>
