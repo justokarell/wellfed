@@ -7,6 +7,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "bootstrap": "^5.3.3",
     "firebase": "^10.14.1",
     "firebase-admin": "^13.0.2",
     "firebaseui": "^6.1.0",
@@ -15,6 +16,7 @@
     "next": "^15.0.3",
     "pako": "^2.1.0",
     "react": "^18.0.0",
+    "react-bootstrap": "^2.10.7",
     "react-dom": "^18.0.0",
     "react-icons": "^5.4.0",
     "sharp": "^0.33.5"

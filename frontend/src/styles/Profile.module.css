@@ -831,7 +831,6 @@
     border-radius: 6px;
     cursor: pointer;
     font-weight: 500;
-    transition: all 0.2s ease;
 }
 
 .exportButton:hover {

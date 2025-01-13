@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
+import DonationVerificationModal from '@/src/common/components/DonationVerificationModal';
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { DonationItem } from '../types/DonationItemType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
 import { FaCheck, FaTimes, FaShieldAlt } from 'react-icons/fa';
+import DonationConfirmationForm from '@/src/common/forms/DonationConfirmationForm';
+import { useAuth } from '@/src/context/AuthContext';
 
 interface DonationsTabProps {
     donations: DonationHistory[];
@@ -30,6 +33,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     const [endDate, setEndDate] = useState<string>('');
     const [dateError, setDateError] = useState<string>('');
     const tableContainerRef = useRef<HTMLDivElement>(null);
+    const [selectedDonation, setSelectedDonation] = useState<DonationHistory | null>(null);
+    const { currentUser } = useAuth();
 
     // Reset expansion state when page changes
     useEffect(() => {
@@ -183,6 +188,11 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         return pages;
     };
 
+    const handleValidateClick = (donation: DonationHistory) => {
+        console.log('Validate clicked:', donation);
+        setSelectedDonation(donation);
+    };
+
     if (error) {
         return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
     }
@@ -267,7 +277,6 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     </thead>
                     <tbody>
                         {donations.map((donation) => {
-                            console.log('Rendering donation:', donation, 'expandedRow:', expandedRow);
                             return (
                                 <React.Fragment key={donation.extId}>
                                     <tr
@@ -310,7 +319,10 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                                             <span>Status: {donation.verificationStatus.replace(/_/g, ' ')}</span>
                                                         </div>
                                                         {donation.verificationStatus === 'UNVERIFIED' && (
-                                                            <button className={styles.verifyButton}>
+                                                            <button
+                                                                className={styles.verifyButton}
+                                                                onClick={() => handleValidateClick(donation)}
+                                                            >
                                                                 Verify Donation
                                                             </button>
                                                         )}
@@ -370,7 +382,15 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     </div>
                 )
             }
-        </div >
+            {selectedDonation && (
+                <DonationVerificationModal
+                    show={!!selectedDonation}
+                    onHide={() => setSelectedDonation(null)}
+                    donation={selectedDonation}
+                    displayName={currentUser?.displayName || ''}
+                />
+            )}
+        </div>
     );
 };
 

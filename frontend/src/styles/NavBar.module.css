@@ -397,7 +397,7 @@
   font-weight: 500;
   margin-right: 1rem;
   text-decoration: none;
-  transition: color 0.2s ease;
+  /* transition: color 0.2s ease; */
 }
 
 .profileLink:hover {
@@ -414,7 +414,7 @@
   color: white;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s;
+  /* transition: background-color 0.2s; */
 }
 
 .logoutButton:hover {

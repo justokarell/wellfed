@@ -103,7 +103,6 @@
     padding: 2rem;
     background: var(--step-background);
     border-radius: 12px;
-    transition: background-color 0.2s ease;
 }
 
 .step:hover {
@@ -161,7 +160,6 @@
 .link {
     color: var(--link-color);
     text-decoration: none;
-    transition: color 0.2s ease;
 }
 
 .link:hover {
