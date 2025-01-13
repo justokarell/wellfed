@@ -60,7 +60,7 @@ public class ProfileController {
         return ResponseEntity.ok(donationHistory);
     }
 
-    @GetMapping("/donation-history-all")
+    @GetMapping("/donation-history-download")
     public ResponseEntity<byte[]> getAllDonationHistory(
             Authentication authentication,
             @RequestParam(required = false) String startDate,

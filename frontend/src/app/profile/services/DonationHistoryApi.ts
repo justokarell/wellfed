@@ -51,7 +51,7 @@ interface DateRange {
 export const downloadDonationHistory = async (dateRange?: DateRange) => {
     try {
         const headers = await getAuthHeaders();
-        let url = `${API_BASE_URL}/profile/donation-history-all`;
+        let url = `${API_BASE_URL}/profile/donation-history-download`;
 
         if (dateRange?.startDate || dateRange?.endDate) {
             const params = new URLSearchParams();
