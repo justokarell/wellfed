@@ -3,19 +3,15 @@ package com.freefare.backend.services;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.freefare.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
-import com.freefare.backend.entities.DonationEventEntity;
-import com.freefare.backend.entities.DonationItemEntity;
 import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 import com.freefare.backend.projections.InventoryItemsResponseProjection;
 import com.freefare.backend.repositories.DonationEventRepository;
-import com.freefare.backend.repositories.DonationItemRepository;
 import com.freefare.backend.repositories.UserRepository;
 import com.freefare.backend.repositories.InventoryItemRepository;
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.entities.InventoryItemEntity;
 import com.freefare.backend.exceptions.UserNotFoundException;
 import com.freefare.backend.projections.DonationHistoryResponseProjection;
-import com.freefare.backend.projections.DonationItemsResponseProjection;
 import com.freefare.backend.dtosToFrontend.DonationHistoryResponseDTO;
 import com.freefare.backend.dtosToFrontend.DonationItemResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +25,6 @@ import java.math.BigDecimal;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.HashMap;
-import com.freefare.backend.exceptions.CustomResourceNotFoundException;
 import com.freefare.backend.projections.DonationStatsProjection;
 import java.nio.charset.StandardCharsets;
 
@@ -46,9 +41,6 @@ public class ProfileService {
 
     @Autowired
     private DonationEventRepository donationEventRepository;
-
-    @Autowired
-    private DonationItemRepository donationItemRepository;
 
     public List<InventoryItemsResponseProjection> getInventoryItemsEntryPoint(String firebaseUid) {
         return getInventoryItems(firebaseUid);
@@ -178,6 +170,7 @@ public class ProfileService {
         dto.setExtId(donation.getExtId());
         dto.setDonationDate(donation.getDonationDate());
         dto.setExemptOrgName(donation.getExemptOrgName());
+        dto.setEin(donation.getEin());
         dto.setTotalValue(donation.getTotalValue());
         dto.setDonationItems(extractDonationItems(donation));
         dto.setVerificationStatus(donation.getVerificationStatus());
@@ -223,19 +216,6 @@ public class ProfileService {
         return dto;
     }
 
-    private Map<String, Object> createPaginatedResponse(
-            List<DonationHistoryResponseDTO> donations, 
-            int totalItems, 
-            int currentPage, 
-            int pageSize) {
-        Map<String, Object> response = new HashMap<>();
-        response.put("donations", donations);
-        response.put("totalItems", totalItems);
-        response.put("currentPage", currentPage);
-        response.put("totalPages", (int) Math.ceil((double) totalItems / pageSize));
-        return response;
-    }
-
     public byte[] getAllDonationHistoryAsCsvEntryPoint(String firebaseUid, String startDate, String endDate, String timezone) {
         return getAllDonationHistoryAsCsv(firebaseUid, startDate, endDate, timezone);
     }
@@ -252,6 +232,7 @@ public class ProfileService {
 
         for (DonationHistoryResponseProjection donation : donations) {
             String orgName = donation.getExemptOrgName();
+            String ein = donation.getEin();
             // Format date as "Month DD, YYYY"
             String date = donation.getDonationDate()
                 .atZone(java.time.ZoneId.systemDefault())
@@ -273,6 +254,7 @@ public class ProfileService {
                 csv.append(String.format("$%.2f,", 
                     item.getUnitCostAtDonation().multiply(BigDecimal.valueOf(item.getQuantity()))));
                 csv.append(String.format("\"%s\",", orgName));
+                csv.append(String.format("\"%s\",", ein));
                 csv.append(String.format("\"%s\",", date));
                 csv.append(String.format("\"%s\"\n", time));
             }

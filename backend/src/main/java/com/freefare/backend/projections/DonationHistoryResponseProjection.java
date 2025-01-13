@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface DonationHistoryResponseProjection {
     String getExtId();
+    String getEin();
     Instant getDonationDate();
     String getExemptOrgName();
     BigDecimal getTotalValue();

@@ -9,6 +9,7 @@ import java.util.List;
 @Data
 public class DonationHistoryResponseDTO {
     private String extId;
+    private String ein;
     private Instant donationDate;
     private String exemptOrgName;
     private BigDecimal totalValue;
