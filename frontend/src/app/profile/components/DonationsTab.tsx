@@ -314,9 +314,16 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                             <td colSpan={5}>
                                                 <div className={styles.expandedContent}>
                                                     <div className={styles.verificationInfo}>
-                                                        <div className={styles.verificationStatus}>
-                                                            <FaShieldAlt className={styles.verificationIcon} />
-                                                            <span>Status: {donation.verificationStatus.replace(/_/g, ' ')}</span>
+                                                        <div className={styles.donationMetadata}>
+                                                            <div className={styles.einInfo}>
+                                                                <span className={styles.metadataLabel}>EIN:</span>
+                                                                <span className={styles.einValue}>{donation.ein}</span>
+                                                            </div>
+                                                            <div className={styles.verificationStatus}>
+                                                                <FaShieldAlt className={styles.verificationIcon} />
+                                                                <span className={styles.metadataLabel}>Status:</span>
+                                                                <span>{donation.verificationStatus.replace(/_/g, ' ')}</span>
+                                                            </div>
                                                         </div>
                                                         {donation.verificationStatus === 'UNVERIFIED' && (
                                                             <button

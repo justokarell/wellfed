@@ -2,11 +2,12 @@ import { DonationItem } from './DonationItemType';
 
 export interface DonationHistory {
     extId: string;
+    ein: string;
     donationDate: string;
     exemptOrgName: string;
     totalValue: string;
     donationItems: DonationItem[];
-    verificationStatus: 'UNVERIFIED' | 'MANUALLY_VERIFIED' | 'VERIFIED_BY_NONPROFIT';
+    verificationStatus: 'UNVERIFIED' | 'VERIFIED';
 }
 
 export interface DonationHistoryResponse {

@@ -1063,3 +1063,37 @@
     height: auto;
     overflow: visible;
 }
+
+.verificationInfo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.donationMetadata {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.einInfo,
+.verificationStatus {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.metadataLabel {
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.einValue {
+    font-family: monospace;
+    font-size: 1.1em;
+}
+
+.verificationIcon {
+    color: var(--text-secondary);
+}

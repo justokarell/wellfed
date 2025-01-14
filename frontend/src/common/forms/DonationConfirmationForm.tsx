@@ -26,21 +26,25 @@ const DonationConfirmationForm: React.FC<DonationConfirmationFormProps> = ({ don
         <div className={styles.container}>
             <h1 className={styles.title}>Donation Receipt</h1>
 
-            {/* Donation Date */}
-            <div className={styles.section}>
-                <p>Donation Date: {formatDate(donation.donationDate)}</p>
-            </div>
+            {/* Header Information */}
+            <div className={styles.receiptHeader}>
+                <div className={styles.headerSection}>
+                    <h2>Date of Donation</h2>
+                    <p className={styles.headerValue}>{formatDate(donation.donationDate)}</p>
+                </div>
 
-            {/* Donor Organization */}
-            <div className={styles.section}>
-                <h2>Donor Organization</h2>
-                <p>{displayName}</p>
-            </div>
+                <div className={styles.headerSection}>
+                    <h2>Donor Organization</h2>
+                    <p className={styles.headerValue}>{displayName}</p>
+                </div>
 
-            {/* Organization Details */}
-            <div className={styles.section}>
-                <h2>Recipient Organization</h2>
-                <p>{donation.exemptOrgName}</p>
+                <div className={styles.headerSection}>
+                    <h2>Recipient Organization</h2>
+                    <div className={styles.orgInfo}>
+                        <p className={styles.headerValue}>{donation.exemptOrgName}</p>
+                        <p className={styles.einValue}>EIN: {donation.ein}</p>
+                    </div>
+                </div>
             </div>
 
             {/* Donated Items */}
@@ -102,9 +106,9 @@ const DonationConfirmationForm: React.FC<DonationConfirmationFormProps> = ({ don
             {/* Value Disclaimer */}
             <div className={styles.section}>
                 <p className={styles.disclaimer}>
-                    NOTICE: The unit costs, total value per item, and total value of the entire donation specified herein are provided solely by the Donor Organization
-                    and represent estimated fair market values that are necessary for the Donor Organization's accounting records. These values do not constitute or represent any monetary
-                    exchange between parties. No cash or monetary compensation has been or will be provided to the
+                    NOTICE: The unit costs, total value per item, and total value of the entire donation specified herein are solely provided by the Donor Organization
+                    and represent estimated fair market values and/or basis costs at the time of donation. These values are necessary for the Donor Organization's accounting records and they do not constitute or represent any monetary
+                    exchange between the Donor Organization and the Recipient Organization. No cash or monetary compensation has been or will be provided to the
                     Recipient Organization unless explicitly stated as "cash" or equivalent terminology in the itemized list above.
                 </p>
             </div>

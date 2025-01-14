@@ -19,11 +19,6 @@ const DonationVerificationModal: React.FC<DonationVerificationModalProps> = (pro
             aria-labelledby="contained-modal-title-vcenter"
             centered
         >
-            <Modal.Header closeButton>
-                <Modal.Title id="contained-modal-title-vcenter">
-                    Donation Verification
-                </Modal.Title>
-            </Modal.Header>
             <Modal.Body>
                 <DonationConfirmationForm
                     donation={props.donation}
