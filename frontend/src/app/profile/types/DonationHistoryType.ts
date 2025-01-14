@@ -7,7 +7,7 @@ export interface DonationHistory {
     exemptOrgName: string;
     totalValue: string;
     donationItems: DonationItem[];
-    verificationStatus: 'UNVERIFIED' | 'VERIFIED';
+    verificationStatus: 'UNVERIFIED' | 'PENDING' | 'MANUALLY_VERIFIED' | 'VERIFIED_BY_NONPROFIT';
 }
 
 export interface DonationHistoryResponse {

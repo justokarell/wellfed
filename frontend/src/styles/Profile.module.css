@@ -183,15 +183,21 @@
 .sectionHeader {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.5rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.titleSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
 .sectionTitle {
     font-size: 1.5rem;
     font-weight: 600;
+    margin: 0;
     color: var(--text-primary);
-    margin-bottom: 1.5rem;
 }
 
 .activityList {
@@ -1096,4 +1102,57 @@
 
 .verificationIcon {
     color: var(--text-secondary);
+}
+
+.bulkValidateButton {
+    font-size: 0.875rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.bulkValidateButton:hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--card-shadow);
+}
+
+.checkboxCell {
+    width: 40px;
+    text-align: center;
+}
+
+.checkboxCell input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.checkboxCell input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.expandCell {
+    width: 40px;
+    padding: 0;
+}
+
+.donationRow td {
+    max-width: 0;
+    /* Required for text-overflow to work */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Reset max-width for cells that shouldn't be truncated */
+.checkboxCell,
+.expandCell {
+    max-width: none !important;
 }

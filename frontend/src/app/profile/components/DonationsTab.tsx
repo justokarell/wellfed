@@ -7,6 +7,7 @@ import { downloadDonationHistory } from '../services/DonationHistoryApi';
 import { FaCheck, FaTimes, FaShieldAlt } from 'react-icons/fa';
 import DonationConfirmationForm from '@/src/common/forms/DonationConfirmationForm';
 import { useAuth } from '@/src/context/AuthContext';
+import BulkValidationModal from '@/src/common/components/BulkValidationModal';
 
 interface DonationsTabProps {
     donations: DonationHistory[];
@@ -35,6 +36,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     const tableContainerRef = useRef<HTMLDivElement>(null);
     const [selectedDonation, setSelectedDonation] = useState<DonationHistory | null>(null);
     const { currentUser } = useAuth();
+    const [selectedDonations, setSelectedDonations] = useState<string[]>([]);
+    const [showBulkValidationModal, setShowBulkValidationModal] = useState(false);
 
     // Reset expansion state when page changes
     useEffect(() => {
@@ -193,6 +196,22 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         setSelectedDonation(donation);
     };
 
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            setSelectedDonations(donations.map(d => d.extId));
+        } else {
+            setSelectedDonations([]);
+        }
+    };
+
+    const handleSelectDonation = (extId: string, checked: boolean) => {
+        if (checked) {
+            setSelectedDonations([...selectedDonations, extId]);
+        } else {
+            setSelectedDonations(selectedDonations.filter(id => id !== extId));
+        }
+    };
+
     if (error) {
         return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
     }
@@ -209,7 +228,17 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     return (
         <div>
             <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Donation History</h2>
+                <div className={styles.titleSection}>
+                    <h2 className={styles.sectionTitle}>Donation History</h2>
+                    {selectedDonations.length > 0 && (
+                        <button
+                            className={styles.bulkValidateButton}
+                            onClick={() => setShowBulkValidationModal(true)}
+                        >
+                            Validate Donation ({selectedDonations.length})
+                        </button>
+                    )}
+                </div>
                 <div className={styles.tableActions}>
                     <div className={styles.dateRangeInputs}>
                         <div className={styles.dateInputGroup}>
@@ -253,22 +282,14 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                 <table className={styles.inventoryTable}>
                     <thead>
                         <tr>
-                            <th style={{ width: '40px' }}>
-                                <button
-                                    onClick={handleExpandAll}
-                                    className={`${styles.expandButton} ${styles.headerExpandButton}`}
-                                >
-                                    <svg
-                                        className={`${styles.chevron} ${expandedRow.length === donations.length ? styles.chevronUp : ''}`}
-                                        width="16"
-                                        height="16"
-                                        viewBox="0 0 16 16"
-                                        fill="currentColor"
-                                    >
-                                        <path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
-                                    </svg>
-                                </button>
+                            <th className={styles.checkboxCell}>
+                                <input
+                                    type="checkbox"
+                                    checked={selectedDonations.length === donations.length}
+                                    onChange={(e) => handleSelectAll(e.target.checked)}
+                                />
                             </th>
+                            <th className={styles.expandCell}></th>
                             <th style={{ width: '250px' }}>Submission Date</th>
                             <th style={{ width: '400px' }}>Organization</th>
                             <th style={{ width: '110px' }}>Total Value</th>
@@ -282,7 +303,15 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                     <tr
                                         className={`${styles.donationRow} ${expandedRow.includes(donation.extId) ? styles.expanded : ''}`}
                                     >
-                                        <td>
+                                        <td className={styles.checkboxCell}>
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedDonations.includes(donation.extId)}
+                                                onChange={(e) => handleSelectDonation(donation.extId, e.target.checked)}
+                                                disabled={donation.verificationStatus !== 'UNVERIFIED'}
+                                            />
+                                        </td>
+                                        <td className={styles.expandCell}>
                                             <button
                                                 onClick={() => handleExpandRow(donation.extId)}
                                                 className={styles.expandButton}
@@ -397,6 +426,11 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     displayName={currentUser?.displayName || ''}
                 />
             )}
+            <BulkValidationModal
+                show={showBulkValidationModal}
+                onHide={() => setShowBulkValidationModal(false)}
+                selectedDonations={donations.filter(d => selectedDonations.includes(d.extId))}
+            />
         </div>
     );
 };
