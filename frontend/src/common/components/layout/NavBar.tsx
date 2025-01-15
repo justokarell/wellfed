@@ -23,7 +23,7 @@ const NavBar: React.FC = () => {
     <nav className={`${styles.navbar} ${!isDarkMode ? 'light-mode' : ''}`}>
       <div className={styles.container}>
         <Link href="/" className={styles.logoContainer}>
-          <span className={styles.logo}>FreeFare</span>
+          <span className={styles.logo}>WellFed</span>
         </Link>
 
         <div className={styles.navLinks}>

@@ -19,8 +19,8 @@ const Footer: React.FC<FooterProps> = ({ transparent = false, isHomePage = false
     >
       <div className={styles.footerContent}>
         <div className={styles.footerLeft}>
-          <span className={styles.logo}>FreeFare</span>
-          <span className={styles.copyright}>© 2024 FreeFare. All rights reserved.</span>
+          <span className={styles.logo}>WellFed</span>
+          <span className={styles.copyright}>© 2025 WellFed. All rights reserved.</span>
         </div>
         
         <div className={styles.footerRight}>
