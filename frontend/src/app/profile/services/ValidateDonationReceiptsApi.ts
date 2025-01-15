@@ -17,12 +17,14 @@ const getAuthHeaders = async () => {
     };
 };
 
-interface ValidateReceiptsRequest {
+interface ValidateDonationReceiptsRequest {
     donations: DonationHistory[];
     recipientEmail: string;
+    donorEmail: string;
+    recipientExtId: string;
 }
 
-export const validateDonationReceipts = async (request: ValidateReceiptsRequest): Promise<void> => {
+export const validateDonationReceipts = async (request: ValidateDonationReceiptsRequest): Promise<void> => {
     console.log('Starting validation request with:', request);
     try {
         const headers = await getAuthHeaders();

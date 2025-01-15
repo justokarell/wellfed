@@ -118,7 +118,7 @@ public class DonationReceiptService {
             donationEventRepository.saveAll(updatedDonations);
 
             // Send email only after everything is saved
-            sendVerificationEmail(donations, request.getRecipientEmail());
+            sendVerificationEmail(donations, request.getRecipientEmail(), request.getDonorEmail());
         } catch (Exception e) {
             // If anything fails, cleanup uploaded files
             for (String key : uploadedKeys) {
@@ -167,14 +167,19 @@ public class DonationReceiptService {
         return String.format("https://%s.s3.amazonaws.com/%s", bucketName, s3Key);
     }
 
-    private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail) {
+    private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, String donorEmail) {
         Context context = new Context();
         context.setVariable("donations", donations);
+        context.setVariable("donorEmail", donorEmail);
         
         String emailContent = templateEngine.process("verification-email", context);
+        
+        // Get the donor organization name from the first donation
+        String donorOrgName = donations.get(0).getUser().getDisplayName();
+        
         emailService.sendHtmlEmail(
             recipientEmail,
-            "Donation Receipt Verification Required",
+            String.format("Donation Receipt Verification Required: %s", donorOrgName),
             emailContent
         );
     }

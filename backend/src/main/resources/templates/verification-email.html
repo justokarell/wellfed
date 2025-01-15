@@ -16,12 +16,53 @@
 
         <div th:each="donation : ${donations}"
             style="margin-bottom: 20px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 4px;">
-            <p>
-                <strong>Organization:</strong> <span th:text="${donation.exemptOrg.name}"></span><br>
-                <strong>Date:</strong> <span
-                    th:text="${#temporals.format(donation.donationDate, 'MMMM d, yyyy')}"></span><br>
-                <strong>Total Value:</strong> $<span th:text="${donation.totalValue}"></span>
-            </p>
+            <div style="margin-bottom: 15px;">
+                <h3 style="color: #4a5568; margin-bottom: 10px;">Donation Details</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 8px 0; color: #718096;"><strong>Donor Organization:</strong></td>
+                        <td style="padding: 8px 0;" th:text="${donation.user.displayName}"></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; color: #718096;"><strong>Donor Email:</strong></td>
+                        <td style="padding: 8px 0;" th:text="${donorEmail}"></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; color: #718096;"><strong>Recipient Organization:</strong></td>
+                        <td style="padding: 8px 0;" th:text="${donation.exemptOrgName}"></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; color: #718096;"><strong>Date:</strong></td>
+                        <td style="padding: 8px 0;"
+                            th:text="${#temporals.format(donation.donationDate, 'MMMM d, yyyy')}"></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; color: #718096;"><strong>Items:</strong></td>
+                        <td style="padding: 8px 0;">
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 4px;">
+                                <thead>
+                                    <tr>
+                                        <th
+                                            style="text-align: left; padding: 4px 8px; background-color: #f7fafc; border: 1px solid #e2e8f0;">
+                                            Item</th>
+                                        <th
+                                            style="text-align: center; padding: 4px 8px; background-color: #f7fafc; border: 1px solid #e2e8f0;">
+                                            Quantity</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${donation.donationItems}">
+                                        <td style="padding: 4px 8px; border: 1px solid #e2e8f0;"
+                                            th:text="${item.itemName}"></td>
+                                        <td style="text-align: center; padding: 4px 8px; border: 1px solid #e2e8f0;"
+                                            th:text="${item.quantity}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
 
             <a th:href="${donation.receiptFormUrl}"
                 style="display: inline-block; padding: 10px 20px; background-color: #6c55ec; color: white; text-decoration: none; border-radius: 4px;">
@@ -29,7 +70,7 @@
             </a>
         </div>
 
-        <p style="color: #718096; font-size: 0.9em;">
+        <p style="color: #718096; font-size: 0.9em; margin-top: 20px;">
             If you did not expect this verification request, please ignore this email.
         </p>
     </div>

@@ -7,6 +7,7 @@ import { DonationHistory } from '@/src/app/profile/types/DonationHistoryType';
 import { validateDonationReceipts } from '@/src/app/profile/services/ValidateDonationReceiptsApi';
 import Toast from '@/src/common/components/layout/Toast';
 import styles from '@/src/styles/BulkValidationModal.module.css';
+import { useAuth } from '@/src/context/AuthContext';
 
 
 interface BulkValidationModalProps {
@@ -20,6 +21,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     onHide,
     selectedDonations
 }) => {
+    const { currentUser } = useAuth();
     const [email, setEmail] = useState('');
     const [selectedUser, setSelectedUser] = useState('');
     const [activeTab, setActiveTab] = useState('user');
@@ -49,7 +51,10 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         try {
             const payload = {
                 donations: selectedDonations,
-                recipientEmail: activeTab === 'email' ? email : selectedUser
+                recipientEmail: activeTab === 'email' ? email : selectedUser,
+                donorEmail: currentUser?.email || '',
+                recipientExtId: ''
+                // recipientExtId: selectedDonations[0]?.extId?.extId || ''
             };
 
             await validateDonationReceipts(payload);
@@ -63,7 +68,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         } finally {
             setIsLoading(false);
         }
-    }, [activeTab, email, selectedUser, selectedDonations, onHide, showToast]);
+    }, [activeTab, email, selectedUser, selectedDonations, onHide, showToast, currentUser]);
 
     const isSubmitDisabled = useCallback(() => {
         const noEmailSelected = activeTab === 'email' && !email;
