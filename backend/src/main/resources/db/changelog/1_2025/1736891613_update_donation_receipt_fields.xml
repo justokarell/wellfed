@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="1736891613-update-donation-receipt-fields" author="maxmattappillil">
+        <dropColumn tableName="donation_events">
+            <column name="pdf_path"/>
+        </dropColumn>
+
+        <addColumn tableName="donation_events">
+            <column name="receipt_form_url" type="VARCHAR(255)"/>
+            <column name="signed_receipt_url" type="VARCHAR(255)"/>
+            <column name="receipt_token" type="VARCHAR(255)">
+                <constraints unique="true"/>
+            </column>
+            <column name="recipient_email" type="VARCHAR(255)"/>
+            <column name="receipt_form_generated_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="verified_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog> 

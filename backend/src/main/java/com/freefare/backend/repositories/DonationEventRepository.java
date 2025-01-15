@@ -110,4 +110,10 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
            "LEFT JOIN FETCH de.exemptOrg " +
            "WHERE de.id = :id")
     Optional<DonationEventEntity> findDonationEventWithItems(@Param("id") Long id);
+
+    @Query("SELECT de FROM DonationEventEntity de " +
+           "LEFT JOIN FETCH de.donationItems " +
+           "LEFT JOIN FETCH de.exemptOrg " +
+           "WHERE de.extId IN :extIds")
+    List<DonationEventEntity> findAllByExtIdIn(@Param("extIds") List<String> extIds);
 } 

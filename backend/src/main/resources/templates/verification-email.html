@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Donation Receipt Verification Required</title>
+</head>
+
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h1 style="color: #2d3748;">Donation Receipt Verification Required</h1>
+
+        <p>Hello,</p>
+
+        <p>You have been requested to verify the following donation receipts:</p>
+
+        <div th:each="donation : ${donations}"
+            style="margin-bottom: 20px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 4px;">
+            <p>
+                <strong>Organization:</strong> <span th:text="${donation.exemptOrg.name}"></span><br>
+                <strong>Date:</strong> <span
+                    th:text="${#temporals.format(donation.donationDate, 'MMMM d, yyyy')}"></span><br>
+                <strong>Total Value:</strong> $<span th:text="${donation.totalValue}"></span>
+            </p>
+
+            <a th:href="${donation.receiptFormUrl}"
+                style="display: inline-block; padding: 10px 20px; background-color: #6c55ec; color: white; text-decoration: none; border-radius: 4px;">
+                Verify This Receipt
+            </a>
+        </div>
+
+        <p style="color: #718096; font-size: 0.9em;">
+            If you did not expect this verification request, please ignore this email.
+        </p>
+    </div>
+</body>
+
+</html>

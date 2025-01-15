@@ -72,9 +72,14 @@ CONVENTIONS.md
 backend/Exempt_Org_Docs
 backend/Security_Flow_Frontend_to_Backend.md
 ToDo_List.txt
+*.xlsx
 
 # Generated PDFs
 backend/src/main/resources/donationEventPdfs/
 
 # Uncomment if needed
 #/backend/Exempt_Org_Docs
+
+# Environment variables
+.env
+backend/.env

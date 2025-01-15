@@ -1,5 +1,6 @@
 package com.freefare.backend.controllers;
 
+import com.freefare.backend.exceptions.CustomRuntimeException;
 import com.freefare.backend.exceptions.InvalidAddressException;
 import com.freefare.backend.exceptions.UserAlreadyExistsException;
 import com.freefare.backend.exceptions.UserNotFoundException;
@@ -52,6 +53,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleResourceNotFoundException(CustomResourceNotFoundException e) {
         return ResponseEntity
             .status(HttpStatus.NOT_FOUND)
+            .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(CustomRuntimeException.class)
+    public ResponseEntity<?> handleRuntimeException(CustomRuntimeException e) {
+        return ResponseEntity
+            .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(new ErrorResponse(e.getMessage()));
     }
 

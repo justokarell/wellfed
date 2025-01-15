@@ -42,6 +42,9 @@ public class DonationService {
     @Autowired
     private PdfGenerationService pdfGenerationService;
 
+//    @Autowired/
+//    private DonationReceiptService webformService;
+
     public List<ExemptOrgAutocompleteLookupDTO> einLookupEntryPoint(String ein) {
         return einLookup(ein);
     }
@@ -160,7 +163,7 @@ public class DonationService {
         donationEvent = donationEventRepository.save(donationEvent);
         
         // 7. Generate PDF receipt
-        pdfGenerationService.generateDonationPdf(donationEvent, donationRequest.getTimeZone());
+//        webformService.createDonationWebform(donationEvent, donationRequest.getTimeZone());
     }
 
 

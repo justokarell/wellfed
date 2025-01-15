@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import DonationVerificationModal from '@/src/common/components/DonationVerificationModal';
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
@@ -38,6 +38,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     const { currentUser } = useAuth();
     const [selectedDonations, setSelectedDonations] = useState<string[]>([]);
     const [showBulkValidationModal, setShowBulkValidationModal] = useState(false);
+    const [showValidationModal, setShowValidationModal] = useState(false);
+    const [modalKey, setModalKey] = useState(0);
 
     // Reset expansion state when page changes
     useEffect(() => {
@@ -211,6 +213,11 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             setSelectedDonations(selectedDonations.filter(id => id !== extId));
         }
     };
+
+    const handleModalClose = useCallback(() => {
+        setShowValidationModal(false);
+        setModalKey(prev => prev + 1);
+    }, []);
 
     if (error) {
         return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
@@ -426,11 +433,14 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     displayName={currentUser?.displayName || ''}
                 />
             )}
-            <BulkValidationModal
-                show={showBulkValidationModal}
-                onHide={() => setShowBulkValidationModal(false)}
-                selectedDonations={donations.filter(d => selectedDonations.includes(d.extId))}
-            />
+            {showBulkValidationModal && (
+                <BulkValidationModal
+                    key={modalKey}
+                    show={showBulkValidationModal}
+                    onHide={() => setShowBulkValidationModal(false)}
+                    selectedDonations={donations.filter(d => selectedDonations.includes(d.extId))}
+                />
+            )}
         </div>
     );
 };
