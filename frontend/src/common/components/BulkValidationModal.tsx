@@ -29,6 +29,18 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         type: 'success' | 'error' | 'info';
     } | null>(null);
     const { isDarkMode } = useTheme();
+    const [isValidEmail, setIsValidEmail] = useState<boolean | null>(null);
+
+    const validateEmail = (email: string) => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    };
+
+    const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newEmail = e.target.value;
+        setEmail(newEmail);
+        setIsValidEmail(newEmail === '' ? null : validateEmail(newEmail));
+    };
 
     const handleSubmit = useCallback(async () => {
         setIsLoading(true);
@@ -61,15 +73,10 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     const isSubmitDisabled = useCallback(() => {
         const noEmailSelected = activeTab === 'email' && !email;
         const noUserSelected = activeTab === 'user' && !selectedUser;
-        console.log('Submit button state:', {
-            activeTab,
-            email,
-            selectedUser,
-            isLoading,
-            isDisabled: noEmailSelected || noUserSelected || isLoading
-        });
-        return noEmailSelected || noUserSelected || isLoading;
-    }, [activeTab, email, selectedUser, isLoading]);
+        const invalidEmail = activeTab === 'email' && isValidEmail === false;
+
+        return noEmailSelected || noUserSelected || isLoading || invalidEmail;
+    }, [activeTab, email, selectedUser, isLoading, isValidEmail]);
 
     const onButtonClick = (e: React.MouseEvent) => {
         console.log('Button clicked');
@@ -127,12 +134,19 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                                     <input
                                         type="email"
                                         id="email"
-                                        className={styles.input}
+                                        className={`${styles.input} ${isValidEmail === false ? styles.invalid :
+                                            isValidEmail === true ? styles.valid : ''
+                                            }`}
                                         value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
+                                        onChange={handleEmailChange}
                                         placeholder="Enter recipient's email"
                                         disabled={isLoading}
                                     />
+                                    {isValidEmail === false && (
+                                        <p className={styles.invalidMessage}>
+                                            Please enter a valid email address
+                                        </p>
+                                    )}
                                     <p className={styles.note}>
                                         The recipient will receive an email with a link to verify the donation.
                                     </p>

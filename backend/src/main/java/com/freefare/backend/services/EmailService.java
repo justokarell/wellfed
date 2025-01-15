@@ -1,5 +1,6 @@
 package com.freefare.backend.services;
 
+import com.freefare.backend.exceptions.CustomRuntimeException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -28,8 +29,8 @@ public class EmailService {
             helper.setText(htmlContent, true); // true indicates HTML content
             
             mailSender.send(message);
-        } catch (MessagingException e) {
-            throw new RuntimeException("Failed to send email", e);
+        } catch (Exception e) {
+            throw new CustomRuntimeException("Failed to send email");
         }
     }
 } 

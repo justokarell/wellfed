@@ -1,6 +1,9 @@
 package com.freefare.backend.services;
 
+import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.exceptions.CustomRuntimeException;
+import com.freefare.backend.exceptions.UserNotFoundException;
+import com.freefare.backend.repositories.UserRepository;
 import org.springframework.core.env.Environment;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
@@ -53,6 +56,8 @@ public class DonationReceiptService {
 
     private final DonationEventRepository donationEventRepository;
 
+    private final UserRepository userRepository;
+
     private final EmailService emailService;
 
     private Environment environment;
@@ -68,6 +73,7 @@ public class DonationReceiptService {
             @Value("${aws.s3.bucket.unsigned-receipts-prefix}") String unsignedReceiptsPrefix,
             @Value("${aws.s3.bucket.signed-receipts-prefix}") String signedReceiptsPrefix,
             DonationEventRepository donationEventRepository,
+            UserRepository userRepository,
             EmailService emailService
     ){
         this.bucketName = bucketName;
@@ -75,6 +81,7 @@ public class DonationReceiptService {
         this.unsignedReceiptsPrefix = unsignedReceiptsPrefix;
         this.signedReceiptsPrefix = signedReceiptsPrefix;
         this.donationEventRepository = donationEventRepository;
+        this.userRepository = userRepository;
         this.emailService = emailService;
 
         this.s3Client = S3Client.builder()
@@ -96,7 +103,11 @@ public class DonationReceiptService {
         this.templateEngine.setTemplateResolver(templateResolver);
     }
 
-    public void generateAndSendBulkReceipts(DonationReceiptRequestDTO request) {
+    public void generateAndSendBulkReceipts(String firebaseUid, DonationReceiptRequestDTO request) {
+
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
         List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
             request.getDonations().stream()
                 .map(DonationHistoryResponseDTO::getExtId)

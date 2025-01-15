@@ -71,16 +71,31 @@
 
 .submitButton {
     padding: 0.5rem 1rem;
-    background: var(--button-background);
-    color: white;
+    background: #4ade80;
+    color: #0f172a;
     border: none;
     border-radius: 4px;
     cursor: pointer;
+    font-weight: 500;
+}
+
+.submitButton:hover {
+    background: #22c55e;
 }
 
 .submitButton:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* Dark mode override */
+:global([data-bs-theme='dark']) .submitButton {
+    background: #22c55e;
+    color: white;
+}
+
+:global([data-bs-theme='dark']) .submitButton:hover {
+    background: #16a34a;
 }
 
 .cancelButton {
@@ -162,4 +177,35 @@
 :global([data-bs-theme='dark']) .error {
     background-color: rgba(244, 67, 54, 0.15);
     color: #ef9a9a;
+}
+
+.input.valid {
+    border-color: #4ade80;
+    background-color: #f0fdf4;
+}
+
+.input.invalid {
+    border-color: #ef4444;
+    background-color: #fef2f2;
+}
+
+.invalidMessage {
+    color: #ef4444;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+}
+
+/* Dark mode variants */
+:global([data-bs-theme='dark']) .input.valid {
+    border-color: #22c55e;
+    background-color: rgba(74, 222, 128, 0.1);
+}
+
+:global([data-bs-theme='dark']) .input.invalid {
+    border-color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+:global([data-bs-theme='dark']) .invalidMessage {
+    color: #f87171;
 }
