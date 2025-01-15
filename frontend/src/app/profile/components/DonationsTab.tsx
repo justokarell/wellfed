@@ -200,7 +200,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
 
     const handleSelectAll = (checked: boolean) => {
         if (checked) {
-            setSelectedDonations(donations.map(d => d.extId));
+            setSelectedDonations(donations.filter(d => d.verificationStatus === 'UNVERIFIED').map(d => d.extId));
         } else {
             setSelectedDonations([]);
         }
@@ -292,7 +292,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             <th className={styles.checkboxCell}>
                                 <input
                                     type="checkbox"
-                                    checked={selectedDonations.length === donations.length}
+                                    checked={selectedDonations.length === donations.filter(d => d.verificationStatus === 'UNVERIFIED').length}
                                     onChange={(e) => handleSelectAll(e.target.checked)}
                                 />
                             </th>
