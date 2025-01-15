@@ -1,14 +1,12 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import Tab from 'react-bootstrap/Tab';
 import Tabs from 'react-bootstrap/Tabs';
 import { useTheme } from '@/src/context/ThemeContext';
 import { DonationHistory } from '@/src/app/profile/types/DonationHistoryType';
 import { validateDonationReceipts } from '@/src/app/profile/services/ValidateDonationReceiptsApi';
-import Toast from '@/src/common/components/layout/Toast';
 import styles from '@/src/styles/BulkValidationModal.module.css';
 import { useAuth } from '@/src/context/AuthContext';
-
 
 interface BulkValidationModalProps {
     show: boolean;
@@ -26,27 +24,15 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     const [selectedUser, setSelectedUser] = useState('');
     const [activeTab, setActiveTab] = useState('user');
     const [isLoading, setIsLoading] = useState(false);
-    const [toast, setToast] = useState<{
-        message: string;
+    const [statusMessage, setStatusMessage] = useState<{
+        text: string;
         type: 'success' | 'error' | 'info';
-        isVisible: boolean;
-    }>({
-        message: '',
-        type: 'info',
-        isVisible: false
-    });
+    } | null>(null);
     const { isDarkMode } = useTheme();
-
-    const showToast = useCallback((message: string, type: 'success' | 'error' | 'info') => {
-        setToast({ message, type, isVisible: true });
-        setTimeout(() => {
-            setToast(prev => ({ ...prev, isVisible: false }));
-        }, 3000);
-    }, []);
 
     const handleSubmit = useCallback(async () => {
         setIsLoading(true);
-        showToast('Sending validation request...', 'info');
+        setStatusMessage({ text: 'Sending validation request...', type: 'info' });
 
         try {
             const payload = {
@@ -54,21 +40,23 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 recipientEmail: activeTab === 'email' ? email : selectedUser,
                 donorEmail: currentUser?.email || '',
                 recipientExtId: ''
-                // recipientExtId: selectedDonations[0]?.extId?.extId || ''
             };
 
-            await validateDonationReceipts(payload);
-            showToast('Verification request sent successfully!', 'success');
-            setTimeout(() => onHide(), 1000);
-        } catch (error: any) {
-            const errorMessage = error instanceof Error
-                ? error.message
-                : 'Failed to send verification request. Please try again.';
-            showToast(errorMessage, 'error');
+            const response = await validateDonationReceipts(payload);
+
+            if (response.status === 200) {
+                setStatusMessage({ text: 'Verification request sent successfully!', type: 'success' });
+                setTimeout(() => onHide(), 1500);
+            } else {
+                setStatusMessage({
+                    text: response.message || 'Failed to send verification request',
+                    type: 'error'
+                });
+            }
         } finally {
             setIsLoading(false);
         }
-    }, [activeTab, email, selectedUser, selectedDonations, onHide, showToast, currentUser]);
+    }, [activeTab, email, selectedUser, selectedDonations, onHide, currentUser]);
 
     const isSubmitDisabled = useCallback(() => {
         const noEmailSelected = activeTab === 'email' && !email;
@@ -180,6 +168,13 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                     </div>
                 </Modal.Body>
                 <Modal.Footer>
+                    {statusMessage && (
+                        <div
+                            className={`${styles.statusMessage} ${styles[statusMessage.type]}`}
+                        >
+                            {statusMessage.text}
+                        </div>
+                    )}
                     <button
                         className={styles.cancelButton}
                         onClick={onHide}
@@ -196,7 +191,6 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                     </button>
                 </Modal.Footer>
             </Modal>
-            <Toast {...toast} />
         </>
     );
 };

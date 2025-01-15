@@ -24,7 +24,12 @@ interface ValidateDonationReceiptsRequest {
     recipientExtId: string;
 }
 
-export const validateDonationReceipts = async (request: ValidateDonationReceiptsRequest): Promise<void> => {
+interface ValidationResponse {
+    status: number;
+    message?: string;
+}
+
+export const validateDonationReceipts = async (request: ValidateDonationReceiptsRequest): Promise<ValidationResponse> => {
     console.log('Starting validation request with:', request);
     try {
         const headers = await getAuthHeaders();
@@ -41,16 +46,17 @@ export const validateDonationReceipts = async (request: ValidateDonationReceipts
 
         console.log('Response status:', response.status);
 
-        if (!response.ok) {
-            const errorJson = await response.json();
-            console.log('Error response:', errorJson);
-            throw new Error(errorJson.message || 'Failed to validate donations');
-        }
+        const data = await response.json().catch(() => ({}));
+
+        return {
+            status: response.status,
+            message: data.message || 'An error occurred while validating donations'
+        };
     } catch (error) {
         console.error('Validation request failed:', error);
-        if (error instanceof Error) {
-            throw error;
-        }
-        throw new Error('An unexpected error occurred');
+        return {
+            status: 500,
+            message: 'Failed to connect to the server'
+        };
     }
 };
