@@ -19,6 +19,9 @@ import org.thymeleaf.context.Context;
 import com.freefare.backend.dtosToFrontend.DonationHistoryResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+import java.time.Duration;
 
 import java.time.Instant;
 import java.util.List;
@@ -30,6 +33,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -56,6 +60,8 @@ public class DonationReceiptService {
     @Value("${backend.url}")
     private String backendUrl;
 
+    private final S3Presigner s3Presigner;
+
     public DonationReceiptService(
             @Value("${aws.s3.bucket.name}") String bucketName,
             @Value("${aws.s3.region}") String region,
@@ -72,6 +78,10 @@ public class DonationReceiptService {
         this.emailService = emailService;
 
         this.s3Client = S3Client.builder()
+            .region(Region.of(region))
+            .build();
+
+        this.s3Presigner = S3Presigner.builder()
             .region(Region.of(region))
             .build();
 
@@ -167,14 +177,38 @@ public class DonationReceiptService {
         return String.format("https://%s.s3.amazonaws.com/%s", bucketName, s3Key);
     }
 
+    private String generatePresignedUrl(String s3Key) {
+        GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
+            .signatureDuration(Duration.ofDays(7))
+            .getObjectRequest(builder -> builder
+                .bucket(bucketName)
+                .key(s3Key)
+                .build())
+            .build();
+
+        return s3Presigner.presignGetObject(presignRequest)
+            .url()
+            .toString();
+    }
+
     private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, String donorEmail) {
+        // Create a map of donation token to presigned URL
+        Map<String, String> donationUrls = donations.stream()
+            .collect(Collectors.toMap(
+                DonationEventEntity::getReceiptToken,  // use token as key
+                donation -> {
+                    String s3Key = String.format("%s/%s.html", unsignedReceiptsPrefix, donation.getReceiptToken());
+                    return generatePresignedUrl(s3Key);
+                }
+            ));
+
         Context context = new Context();
         context.setVariable("donations", donations);
         context.setVariable("donorEmail", donorEmail);
+        context.setVariable("donationUrls", donationUrls);
         
         String emailContent = templateEngine.process("verification-email", context);
         
-        // Get the donor organization name from the first donation
         String donorOrgName = donations.get(0).getUser().getDisplayName();
         
         emailService.sendHtmlEmail(

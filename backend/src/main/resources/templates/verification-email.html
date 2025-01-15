@@ -64,7 +64,7 @@
                 </table>
             </div>
 
-            <a th:href="${donation.receiptFormUrl}"
+            <a th:href="${donationUrls.get(donation.receiptToken)}"
                 style="display: inline-block; padding: 10px 20px; background-color: #6c55ec; color: white; text-decoration: none; border-radius: 4px;">
                 Verify This Receipt
             </a>

@@ -159,7 +159,7 @@ public class PdfGenerationService {
             document.close();
 
             // Update donation entity with PDF path
-            donation.setPdfPath(pdfPath);
+//            donation.setPdfPath(pdfPath);
             donationEventRepository.save(donation);
 
         } catch (IOException e) {
