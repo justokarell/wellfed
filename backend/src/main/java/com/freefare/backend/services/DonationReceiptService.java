@@ -190,7 +190,7 @@ public class DonationReceiptService {
 
     private String generatePresignedUrl(String s3Key) {
         GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
-            .signatureDuration(Duration.ofDays(7))
+            .signatureDuration(Duration.ofDays(14))
             .getObjectRequest(builder -> builder
                 .bucket(bucketName)
                 .key(s3Key)
