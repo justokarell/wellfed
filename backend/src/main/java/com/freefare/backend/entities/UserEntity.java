@@ -1,6 +1,7 @@
 package com.freefare.backend.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.freefare.backend.enums.BusinessStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
@@ -8,6 +9,8 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Table;
 import lombok.Data;
 import org.locationtech.jts.geom.Point;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 
 import java.util.Set;
 
@@ -48,4 +51,10 @@ public class UserEntity extends AbstractEntity {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<DonationEventEntity> donationEvents;
-} 
+
+    private String ein;  // null for for-profit users
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BusinessStatus businessStatus = BusinessStatus.FOR_PROFIT;
+}

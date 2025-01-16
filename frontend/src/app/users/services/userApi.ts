@@ -9,6 +9,7 @@ export const createBackendUser = async (userData: {
     city: string;
     state: string;
     zip: string;
+    ein?: string;
 }) => {
     const response = await fetch(`${API_BASE_URL}/users/create`, {
         method: 'POST',

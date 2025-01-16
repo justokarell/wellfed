@@ -15,6 +15,7 @@ interface SignupHandlerProps {
         city: string;
         state: string;
         zip: string;
+        ein?: string;
     };
     children: (
         error: string,
@@ -92,7 +93,8 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
                 street: formData.street,
                 city: formData.city,
                 state: formData.state,
-                zip: formData.zip
+                zip: formData.zip,
+                ein: formData.ein || undefined
             });
 
             await sendEmailVerification(user);

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="1737009628-add-business-status_and_ein" author="maxmattappillil">
+        <!-- Add the new business_status column -->
+        <addColumn tableName="users">
+            <column name="business_status" type="VARCHAR(255)" defaultValue="FOR_PROFIT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <!-- Add the EIN column -->
+        <addColumn tableName="users">
+            <column name="ein" type="VARCHAR(10)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+    </changeSet>
+
+</databaseChangeLog> 

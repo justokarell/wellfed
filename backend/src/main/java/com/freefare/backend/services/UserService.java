@@ -1,10 +1,10 @@
 package com.freefare.backend.services;
 
 import com.freefare.backend.entities.UserEntity;
+import com.freefare.backend.enums.BusinessStatus;
 import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 import com.freefare.backend.repositories.UserRepository;
 import org.locationtech.jts.geom.Coordinate;
-import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,9 +23,9 @@ public class UserService {
 
     public UserEntity createUserEntryPoint(String firebaseUid, String email, String displayName,
                                            boolean emailVerified, String street, String city,
-                                           String state, String zip) {
+                                           String state, String zip, String ein) {
 
-        return createUser(firebaseUid, email, displayName, emailVerified, street, city, state, zip);
+        return createUser(firebaseUid, email, displayName, emailVerified, street, city, state, zip, ein);
     }
 
     private String capitalize(String str) {
@@ -37,7 +37,7 @@ public class UserService {
 
     private UserEntity createUser(String firebaseUid, String email, String displayName,
                                boolean emailVerified, String street, String city, 
-                               String state, String zip) {
+                               String state, String zip, String ein) {
         if (userRepository.existsByFirebaseUid(firebaseUid)) {
             throw new UserAlreadyExistsException("User already exists");
         }
@@ -69,6 +69,13 @@ public class UserService {
         user.setState(geocodingResult.state());
         user.setZip(geocodingResult.zip());
         user.setCoordinates(point);
+
+        if (ein != null && !ein.isEmpty()) {
+            user.setEin(ein);
+            user.setBusinessStatus(BusinessStatus.NON_PROFIT_UNVERIFIED);
+        } else {
+            user.setBusinessStatus(BusinessStatus.FOR_PROFIT);
+        }
 
         return userRepository.save(user);
     }

@@ -24,7 +24,8 @@ const Signup = () => {
         street: '',
         city: '',
         state: '',
-        zip: ''
+        zip: '',
+        ein: ''
     });
 
     useEffect(() => {
@@ -53,7 +54,7 @@ const Signup = () => {
             <main className={styles.main}>
                 <div className={styles.formContainer}>
                     <h1 className={styles.title}>Create Account</h1>
-                    <p className={styles.subtitle}>Join FreeFare to help reduce food waste</p>
+                    <p className={styles.subtitle}>Join WellFed to help reduce food waste</p>
 
                     <SignupHandler formData={formData}>
                         {(error, loading, verificationSent, handleSubmit) => {
@@ -189,6 +190,26 @@ const Signup = () => {
                                                     className={styles.input}
                                                     pattern="[0-9]{5}"
                                                     title="Five digit zip code"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Add the new Non-Profit section here */}
+                                        <div className={styles.formSection}>
+                                            <h2>Signing up as a Non-Profit?</h2>
+                                            {/* <p className={styles.subtitle}>Signing up as a Non-Profit?</p> */}
+                                            <p className={styles.subtitle}>Enter your EIN below without dashes and we'll get you verified ASAP</p>
+                                            <div className={styles.inputGroup}>
+                                                <label htmlFor="ein">EIN</label>
+                                                <input
+                                                    type="text"
+                                                    id="ein"
+                                                    name="ein"
+                                                    value={formData.ein}
+                                                    onChange={handleChange}
+                                                    className={styles.input}
+                                                    placeholder="XXXXXXXXX"
+                                                    pattern="\d{9}"
                                                 />
                                             </div>
                                         </div>

@@ -256,3 +256,30 @@
         margin: 1rem 0;
     }
 }
+
+.nonprofitSection {
+    background: var(--form-background);
+    border: 1px solid var(--input-border);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.nonprofitHeader {
+    margin-bottom: 1rem;
+}
+
+.nonprofitHeader h3 {
+    color: var(--heading-color);
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+}
+
+.nonprofitHeader p {
+    color: var(--text-color);
+    font-size: 0.9rem;
+}
+
+.formSection .subtitle {
+    margin-bottom: 0.5rem;
+}

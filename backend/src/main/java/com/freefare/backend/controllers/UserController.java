@@ -29,7 +29,8 @@ public class UserController {
             request.getStreet(),
             request.getCity(),
             request.getState(),
-            request.getZip()
+            request.getZip(),
+            request.getEin()
         );
         return ResponseEntity.ok(user);
     }
