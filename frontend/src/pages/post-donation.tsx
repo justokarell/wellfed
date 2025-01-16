@@ -70,10 +70,13 @@ const DonationItemRow = memo(({ item, onInputChange }: DonationItemRowProps) => 
 DonationItemRow.displayName = 'DonationItemRow';
 
 const PostDonation: React.FC = () => {
+    // 1. First all the hooks from external libraries/contexts
     const { isDarkMode } = useTheme();
     const { currentUser, loading: authLoading } = useAuth();
     const router = useRouter();
     const { ein: einFromUrl, name: nameFromUrl, address: addressFromUrl } = router.query;
+
+    // 2. Then all useState hooks
     const [toast, setToast] = useState<{
         message: string;
         type: 'info' | 'success' | 'error';
@@ -103,13 +106,14 @@ const PostDonation: React.FC = () => {
     );
     const [ein, setEin] = useState(einFromUrl as string || '');
 
-    const showToast = (message: string, type: 'info' | 'success' | 'error') => {
-        setToast({ message, type, isVisible: true });
-        setTimeout(() => {
-            setToast(prev => ({ ...prev, isVisible: false }));
-        }, 3000);
-    };
+    // 3. Then all useEffect hooks
+    useEffect(() => {
+        if (!authLoading && !currentUser) {
+            router.replace('/login');
+        }
+    }, [currentUser, authLoading, router]);
 
+    // 4. Then all useCallback hooks
     const handleInputChange = useCallback((id: number, field: keyof DonationItem, value: string | number) => {
         setItems(prevItems => {
             const itemIndex = prevItems.findIndex(item => item.id === id);
@@ -124,13 +128,21 @@ const PostDonation: React.FC = () => {
         });
     }, []);
 
-    useEffect(() => {
-        if (!authLoading && !currentUser) {
-            router.replace('/login');
-        }
-    }, [currentUser, authLoading, router]);
+    const handleOrgSelect = useCallback((org: ExemptOrgAutocompleteLookupDTO, state?: string) => {
+        setEin(org.ein);
+        setSelectedOrgName(org.name);
+        setAddress(org.address || '');
+    }, []);
 
-    // Show loading screen if user is not logged in
+    // 5. Regular functions after all hooks
+    const showToast = (message: string, type: 'info' | 'success' | 'error') => {
+        setToast({ message, type, isVisible: true });
+        setTimeout(() => {
+            setToast(prev => ({ ...prev, isVisible: false }));
+        }, 3000);
+    };
+
+    // Loading check after all hooks
     if (authLoading || !currentUser) {
         return (
             <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
@@ -234,12 +246,6 @@ const PostDonation: React.FC = () => {
             );
         }
     };
-
-    const handleOrgSelect = useCallback((org: ExemptOrgAutocompleteLookupDTO, state?: string) => {
-        setEin(org.ein);
-        setSelectedOrgName(org.name);
-        setAddress(org.address || '');
-    }, []);
 
     return (
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
