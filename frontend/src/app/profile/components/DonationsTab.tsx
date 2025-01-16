@@ -4,7 +4,7 @@ import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { DonationItem } from '../types/DonationItemType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
-import { FaCheck, FaTimes, FaShieldAlt } from 'react-icons/fa';
+import { FaCheck, FaTimes, FaShieldAlt, FaChevronDown } from 'react-icons/fa';
 import DonationConfirmationForm from '@/src/common/forms/DonationConfirmationForm';
 import { useAuth } from '@/src/context/AuthContext';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
@@ -296,7 +296,12 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                     onChange={(e) => handleSelectAll(e.target.checked)}
                                 />
                             </th>
-                            <th className={styles.expandCell}></th>
+                            <th className={styles.expandCell}>
+                                <FaChevronDown
+                                    className={`${styles.expandIcon} ${expandedRow.length === donations.length ? styles.expanded : ''}`}
+                                    onClick={handleExpandAll}
+                                />
+                            </th>
                             <th style={{ width: '250px' }}>Submission Date</th>
                             <th style={{ width: '400px' }}>Organization</th>
                             <th style={{ width: '110px' }}>Total Value</th>
@@ -361,14 +366,6 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                                                 <span>{donation.verificationStatus.replace(/_/g, ' ')}</span>
                                                             </div>
                                                         </div>
-                                                        {donation.verificationStatus === 'UNVERIFIED' && (
-                                                            <button
-                                                                className={styles.verifyButton}
-                                                                onClick={() => handleValidateClick(donation)}
-                                                            >
-                                                                Verify Donation
-                                                            </button>
-                                                        )}
                                                     </div>
                                                     <table className={styles.nestedTable}>
                                                         <thead>
