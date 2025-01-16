@@ -15,4 +15,5 @@
     <include file="db/changelog/1_2025/1736715165_add_pdf_path.xml"/>
     <include file="db/changelog/1_2025/1736891613_update_donation_receipt_fields.xml"/>
     <include file="db/changelog/1_2025/1737009628_add_business_status_and_ein.xml"/>
+    <include file="/db/changelog/1_2025/1737025340_add-recipient-user-to-donation-events.xml"/>
 </databaseChangeLog>

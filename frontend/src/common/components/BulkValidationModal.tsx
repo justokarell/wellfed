@@ -7,6 +7,7 @@ import { DonationHistory } from '@/src/app/profile/types/DonationHistoryType';
 import { validateDonationReceipts } from '@/src/app/profile/services/ValidateDonationReceiptsApi';
 import styles from '@/src/styles/BulkValidationModal.module.css';
 import { useAuth } from '@/src/context/AuthContext';
+import { UserLookupAutocomplete } from './UserLookupAutocomplete';
 
 interface BulkValidationModalProps {
     show: boolean;
@@ -49,9 +50,9 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         try {
             const payload = {
                 donations: selectedDonations,
-                recipientEmail: activeTab === 'email' ? email : selectedUser,
+                recipientEmail: activeTab === 'email' ? email : '',
                 donorEmail: currentUser?.email || '',
-                recipientExtId: ''
+                recipientEin: activeTab === 'user' ? selectedUser : ''
             };
 
             const response = await validateDonationReceipts(payload);
@@ -112,13 +113,8 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                             <div className={styles.tabContent}>
                                 <div className={styles.inputGroup}>
                                     <label htmlFor="user">Select User</label>
-                                    <input
-                                        type="text"
-                                        id="user"
-                                        className={styles.input}
-                                        value={selectedUser}
-                                        onChange={(e) => setSelectedUser(e.target.value)}
-                                        placeholder="Search for a user"
+                                    <UserLookupAutocomplete
+                                        onSelect={setSelectedUser}
                                         disabled={isLoading}
                                     />
                                     <p className={styles.note}>

@@ -1,8 +1,10 @@
 package com.freefare.backend.services;
 
+import com.freefare.backend.dtosToFrontend.UserAutocompleteLookupDTO;
 import com.freefare.backend.entities.UserEntity;
 import com.freefare.backend.enums.BusinessStatus;
 import com.freefare.backend.exceptions.CustomIllegalArgumentException;
+import com.freefare.backend.projections.UserAutocompleteLookupProjection;
 import com.freefare.backend.repositories.UserRepository;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -12,6 +14,9 @@ import org.springframework.stereotype.Service;
 import org.apache.commons.lang3.StringUtils;
 import com.freefare.backend.exceptions.UserAlreadyExistsException;
 import com.freefare.backend.exceptions.CustomResourceNotFoundException;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
@@ -84,5 +89,30 @@ public class UserService {
     public BusinessStatus getUserBusinessStatus(String firebaseUid) {
         return userRepository.findBusinessStatusByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new CustomResourceNotFoundException("User not found"));
+    }
+
+    public List<UserAutocompleteLookupDTO> userEinLookupEntryPoint(String ein) {
+        return userEinLookup(ein);
+    }
+
+    private List<UserAutocompleteLookupDTO> userEinLookup(String ein) {
+        if (ein.isEmpty()) {
+            throw new CustomIllegalArgumentException("EIN cannot be empty");
+        }
+
+        // Utilizes index in query if lowercase and '%' is appended afterwards
+        // instead of having LIKE(CONCAT(:name, '%')) which doesn't use the index since it doesn't know
+        // the results of CONCAT at query planning time
+        ein += '%';
+
+        List<UserAutocompleteLookupProjection> projections = userRepository.findByEinStartsWith(ein);
+
+        return projections.stream()
+                .map(projection -> new UserAutocompleteLookupDTO(
+                        projection.getEin(),
+                        projection.getName(),
+                        projection.getAddress()
+                ))
+                .collect(Collectors.toList());
     }
 } 

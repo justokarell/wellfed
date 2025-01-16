@@ -1,4 +1,5 @@
 import { auth } from '@/src/config/firebase';
+import { UserAutocompleteLookupDTO } from '../types/UserAutocompleteLookupDTO';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -67,4 +68,25 @@ export const getUserBusinessDetails = async () => {
     }
 
     return response.json();
+};
+
+export const fetchUserEinSuggestions = async (ein: string): Promise<UserAutocompleteLookupDTO[]> => {
+    try {
+        const headers = await getAuthHeaders();
+        const url = `${API_BASE_URL}/users/ein-lookup?ein=${encodeURIComponent(ein)}`;
+
+        const response = await fetch(url, {
+            method: 'GET',
+            headers,
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Network response was not ok: ${errorText}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        throw error;
+    }
 }; 

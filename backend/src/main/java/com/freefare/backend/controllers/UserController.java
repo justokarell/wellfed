@@ -1,5 +1,7 @@
 package com.freefare.backend.controllers;
 
+import com.freefare.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
+import com.freefare.backend.dtosToFrontend.UserAutocompleteLookupDTO;
 import com.freefare.backend.enums.BusinessStatus;
 import com.freefare.backend.services.UserService;
 import com.freefare.backend.entities.UserEntity;
@@ -11,8 +13,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.core.Authentication;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -43,5 +48,10 @@ public class UserController {
         String firebaseUid = authentication.getPrincipal().toString();
         BusinessStatus status = userService.getUserBusinessStatus(firebaseUid);
         return ResponseEntity.ok(status);
+    }
+
+    @GetMapping("/ein-lookup")
+    public ResponseEntity<List<UserAutocompleteLookupDTO>> lookupByEin(@RequestParam String ein) {
+        return ResponseEntity.ok(userService.userEinLookupEntryPoint(ein));
     }
 } 

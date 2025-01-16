@@ -21,7 +21,7 @@ interface ValidateDonationReceiptsRequest {
     donations: DonationHistory[];
     recipientEmail: string;
     donorEmail: string;
-    recipientExtId: string;
+    recipientEin: string;
 }
 
 interface ValidationResponse {

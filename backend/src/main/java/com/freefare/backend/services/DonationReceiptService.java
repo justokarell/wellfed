@@ -104,9 +104,15 @@ public class DonationReceiptService {
     }
 
     public void generateAndSendBulkReceipts(String firebaseUid, DonationReceiptRequestDTO request) {
-
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        // Get recipient user if EIN provided
+        UserEntity recipientUser = null;
+        if (request.getRecipientEin() != null) {
+            recipientUser = userRepository.findByEinNonProfitVerified(request.getRecipientEin())
+                    .orElseThrow(() -> new UserNotFoundException("Recipient not found"));
+        }
 
         List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
             request.getDonations().stream()
@@ -128,9 +134,17 @@ public class DonationReceiptService {
                 // Update donation entity (in memory)
                 donation.setReceiptFormUrl(buildS3Url(s3Key));
                 donation.setReceiptToken(receiptToken);
-                donation.setRecipientEmail(request.getRecipientEmail());
                 donation.setVerificationStatus(DonationVerificationStatus.PENDING);
                 donation.setReceiptFormGeneratedAt(Instant.now());
+                
+                // Set recipient info based on what was provided
+                if (recipientUser != null) {
+                    donation.setRecipientUser(recipientUser);
+                    donation.setRecipientEmail(recipientUser.getEmail()); // Set email from user entity
+                } else {
+                    donation.setRecipientUser(null);
+                    donation.setRecipientEmail(request.getRecipientEmail());
+                }
                 
                 updatedDonations.add(donation);
             }
@@ -138,8 +152,11 @@ public class DonationReceiptService {
             // All uploads successful, now save to database
             donationEventRepository.saveAll(updatedDonations);
 
-            // Send email only after everything is saved
-            sendVerificationEmail(donations, request.getRecipientEmail(), request.getDonorEmail());
+            // Send email only if no WellFed user was selected (email-only flow)
+            if (recipientUser == null && request.getRecipientEmail() != null) {
+                sendVerificationEmail(donations, request.getRecipientEmail(), request.getDonorEmail());
+            }
+
         } catch (Exception e) {
             // If anything fails, cleanup uploaded files
             for (String key : uploadedKeys) {

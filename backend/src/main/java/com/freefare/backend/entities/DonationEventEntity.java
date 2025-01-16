@@ -58,6 +58,10 @@ public class DonationEventEntity extends AbstractEntity {
     @Column(name = "recipient_email")
     private String recipientEmail;
 
+    @ManyToOne
+    @JoinColumn(name = "recipient_user_id")
+    private UserEntity recipientUser;
+
     @Column(name = "receipt_form_generated_at")
     private Instant receiptFormGeneratedAt;
 
