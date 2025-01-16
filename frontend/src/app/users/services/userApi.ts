@@ -1,4 +1,20 @@
+import { auth } from '@/src/config/firebase';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+const getAuthHeaders = async () => {
+    const user = auth.currentUser;
+    if (!user) {
+        throw new Error('User not authenticated');
+    }
+
+    const token = await user.getIdToken(true);
+
+    return {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+    };
+};
 
 export const createBackendUser = async (userData: {
     firebaseUid: string;
@@ -23,6 +39,26 @@ export const createBackendUser = async (userData: {
         const errorData = await response.json();
         const error = new Error(errorData.message || 'Failed to create user');
         // Add response information to the error object
+        (error as any).response = {
+            status: response.status,
+            data: errorData
+        };
+        throw error;
+    }
+
+    return response.json();
+};
+
+export const getUserBusinessDetails = async () => {
+    const headers = await getAuthHeaders();
+    const response = await fetch(`${API_BASE_URL}/users/business-details`, {
+        method: 'GET',
+        headers
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        const error = new Error(errorData.message || 'Failed to fetch user details');
         (error as any).response = {
             status: response.status,
             data: errorData

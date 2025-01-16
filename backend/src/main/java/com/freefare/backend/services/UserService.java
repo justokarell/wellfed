@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.apache.commons.lang3.StringUtils;
 import com.freefare.backend.exceptions.UserAlreadyExistsException;
+import com.freefare.backend.exceptions.CustomResourceNotFoundException;
 
 @Service
 public class UserService {
@@ -78,5 +79,10 @@ public class UserService {
         }
 
         return userRepository.save(user);
+    }
+
+    public BusinessStatus getUserBusinessStatus(String firebaseUid) {
+        return userRepository.findBusinessStatusByFirebaseUid(firebaseUid)
+            .orElseThrow(() -> new CustomResourceNotFoundException("User not found"));
     }
 } 

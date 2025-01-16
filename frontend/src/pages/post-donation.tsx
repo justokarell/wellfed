@@ -13,6 +13,7 @@ import { Tooltip } from '@/src/common/components/Tooltip';
 import { OrgNameLookupAutocomplete } from '@/src/app/donate/components/OrgNameLookupAutocomplete';
 import { postDonation } from '@/src/app/donate/services/postDonationApi';
 import { InventoryItemAutocomplete } from '@/src/app/donate/components/InventoryItemAutocomplete';
+import PostDonationGuard from '@/src/common/components/guards/PostDonationGuard';
 
 interface DonationItem {
     id: number;
@@ -379,4 +380,8 @@ const PostDonation: React.FC = () => {
     );
 };
 
-export default PostDonation; 
+export default () => (
+    <PostDonationGuard>
+        <PostDonation />
+    </PostDonationGuard>
+); 

@@ -4,13 +4,18 @@ import Image from 'next/image';
 import styles from '@/src/styles/NavBar.module.css';
 import { useTheme } from '@/src/context/ThemeContext';
 import { useAuth } from '@/src/context/AuthContext';
+import { BusinessStatus } from '@/src/types/BusinessStatus';
 import { useRouter } from 'next/router';
 
 const NavBar: React.FC = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { isDarkMode, toggleTheme } = useTheme();
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, businessStatus } = useAuth();
   const router = useRouter();
+
+  console.log('NavBar - Current Business Status:', businessStatus);
+  const canPostDonations = businessStatus === null ? false : businessStatus !== BusinessStatus.NON_PROFIT_UNVERIFIED;
+  console.log('NavBar - Can Post Donations:', canPostDonations);
 
   const handleLogout = async () => {
     try {
@@ -28,7 +33,9 @@ const NavBar: React.FC = () => {
 
         <div className={styles.navLinks}>
           <Link href="/donation-map" className={styles.link}>Donation Map</Link>
-          <Link href="/post-donation" className={styles.link}>Post Donation</Link>
+          {canPostDonations && (
+            <Link href="/post-donation" className={styles.link}>Post Donation</Link>
+          )}
           <Link href="/about-us" className={styles.link}>About Us</Link>
           <div
             className={styles.dropdownContainer}
