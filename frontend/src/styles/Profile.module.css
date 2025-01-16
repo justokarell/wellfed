@@ -1010,13 +1010,31 @@
 }
 
 .verifiedIcon {
-    color: var(--success-color);
+    color: #22c55e;
     font-size: 1.2rem;
 }
 
 .unverifiedIcon {
-    color: var(--error-color);
+    color: #ef4444;
     font-size: 1.2rem;
+}
+
+.pendingIcon {
+    color: #f59e0b;
+    font-size: 1.2rem;
+}
+
+/* Dark mode variants if needed */
+:global([data-bs-theme='dark']) .verifiedIcon {
+    color: #4ade80;
+}
+
+:global([data-bs-theme='dark']) .unverifiedIcon {
+    color: #f87171;
+}
+
+:global([data-bs-theme='dark']) .pendingIcon {
+    color: #fbbf24;
 }
 
 .verificationInfo {

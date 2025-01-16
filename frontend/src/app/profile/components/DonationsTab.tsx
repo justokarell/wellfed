@@ -4,7 +4,7 @@ import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { DonationItem } from '../types/DonationItemType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
-import { FaCheck, FaTimes, FaShieldAlt, FaChevronDown } from 'react-icons/fa';
+import { FaCheck, FaTimes, FaShieldAlt, FaChevronDown, FaPaperPlane } from 'react-icons/fa';
 import DonationConfirmationForm from '@/src/common/forms/DonationConfirmationForm';
 import { useAuth } from '@/src/context/AuthContext';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
@@ -345,8 +345,13 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                         <td className={styles.verificationCell}>
                                             {donation.verificationStatus === 'UNVERIFIED' ? (
                                                 <FaTimes className={styles.unverifiedIcon} />
-                                            ) : (
+                                            ) : donation.verificationStatus === 'PENDING' ? (
+                                                <FaPaperPlane className={styles.pendingIcon} />
+                                            ) : (donation.verificationStatus === 'MANUALLY_VERIFIED' ||
+                                                donation.verificationStatus === 'VERIFIED_BY_NONPROFIT') ? (
                                                 <FaCheck className={styles.verifiedIcon} />
+                                            ) : (
+                                                <FaTimes className={styles.unverifiedIcon} />
                                             )}
                                         </td>
                                     </tr>
