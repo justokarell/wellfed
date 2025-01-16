@@ -321,9 +321,17 @@ const PostDonation: React.FC = () => {
 
                     {/* Right Column - Donation Items */}
                     <div className={styles.section}>
-                        <div className={styles.sectionTitle}>
-                            <span className={styles.sectionNumber}>2</span>
-                            ITEMIZE DONATION
+                        <div className={styles.sectionTitleWithButton}>
+                            <div className={styles.sectionTitle}>
+                                <span className={styles.sectionNumber}>2</span>
+                                ITEMIZE DONATION
+                            </div>
+                            <button
+                                className={styles.submitButton}
+                                onClick={handleSubmit}
+                            >
+                                Submit Donation
+                            </button>
                         </div>
                         <div className={styles.tableContainer}>
                             <table className={styles.table}>
@@ -353,16 +361,6 @@ const PostDonation: React.FC = () => {
                             </button>
                         </div>
                     </div>
-                </div>
-
-                {/* Submit Button */}
-                <div className={styles.submitButtonContainer}>
-                    <button
-                        className={styles.submitButton}
-                        onClick={handleSubmit}
-                    >
-                        Submit Donation
-                    </button>
                 </div>
             </div>
             <Toast

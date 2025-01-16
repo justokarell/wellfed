@@ -156,14 +156,17 @@
 }
 
 .submitButton {
-    padding: 0.75rem 2rem;
+    padding: 1.35rem 1.5rem;
     border-radius: 6px;
     background: var(--button-background);
     color: white;
     border: none;
     font-weight: 500;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 0.875rem;
+    transition: background-color 0.2s ease;
+    height: 32px;
+    line-height: 0;
 }
 
 .submitButton:hover {
@@ -392,10 +395,15 @@
     cursor: not-allowed;
 }
 
-.submitButtonContainer {
+.sectionTitleWithButton {
     display: flex;
-    justify-content: center;
-    margin-top: 2rem;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+.sectionTitleWithButton .submitButton {
+    margin-top: 4px;
 }
 
 @media (max-width: 1024px) {
