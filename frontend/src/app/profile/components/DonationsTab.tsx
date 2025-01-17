@@ -242,7 +242,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             className={styles.bulkValidateButton}
                             onClick={() => setShowBulkValidationModal(true)}
                         >
-                            Validate Donation ({selectedDonations.length})
+                            Request Validation ({selectedDonations.length})
                         </button>
                     )}
                 </div>

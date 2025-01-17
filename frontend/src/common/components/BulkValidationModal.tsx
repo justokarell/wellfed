@@ -23,6 +23,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     const { currentUser } = useAuth();
     const [email, setEmail] = useState('');
     const [selectedUser, setSelectedUser] = useState('');
+    const [selectedUserName, setSelectedUserName] = useState('');
     const [activeTab, setActiveTab] = useState('user');
     const [isLoading, setIsLoading] = useState(false);
     const [statusMessage, setStatusMessage] = useState<{
@@ -31,6 +32,10 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     } | null>(null);
     const { isDarkMode } = useTheme();
     const [isValidEmail, setIsValidEmail] = useState<boolean | null>(null);
+    const [selectedUserInfo, setSelectedUserInfo] = useState<{
+        ein: string;
+        name: string;
+    } | null>(null);
 
     const validateEmail = (email: string) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,6 +48,10 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         setIsValidEmail(newEmail === '' ? null : validateEmail(newEmail));
     };
 
+    const handleUserSelect = useCallback((ein: string, name: string) => {
+        setSelectedUserInfo(ein && name ? { ein, name } : null);
+    }, []);
+
     const handleSubmit = useCallback(async () => {
         setIsLoading(true);
         setStatusMessage({ text: 'Sending validation request...', type: 'info' });
@@ -52,7 +61,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 donations: selectedDonations,
                 recipientEmail: activeTab === 'email' ? email : '',
                 donorEmail: currentUser?.email || '',
-                recipientEin: activeTab === 'user' ? selectedUser : ''
+                recipientEin: activeTab === 'user' ? selectedUserInfo?.ein || '' : ''
             };
 
             const response = await validateDonationReceipts(payload);
@@ -69,15 +78,15 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         } finally {
             setIsLoading(false);
         }
-    }, [activeTab, email, selectedUser, selectedDonations, onHide, currentUser]);
+    }, [activeTab, email, selectedUserInfo, selectedDonations, onHide, currentUser]);
 
     const isSubmitDisabled = useCallback(() => {
         const noEmailSelected = activeTab === 'email' && !email;
-        const noUserSelected = activeTab === 'user' && !selectedUser;
+        const noUserSelected = activeTab === 'user' && !selectedUserInfo;
         const invalidEmail = activeTab === 'email' && isValidEmail === false;
 
         return noEmailSelected || noUserSelected || isLoading || invalidEmail;
-    }, [activeTab, email, selectedUser, isLoading, isValidEmail]);
+    }, [activeTab, email, selectedUserInfo, isLoading, isValidEmail]);
 
     const onButtonClick = (e: React.MouseEvent) => {
         console.log('Button clicked');
@@ -99,7 +108,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                     closeButton
                     className={isDarkMode ? 'bg-dark text-white' : 'bg-light text-dark'}
                 >
-                    <Modal.Title>Validate Selected Donations</Modal.Title>
+                    <Modal.Title>Request Validation</Modal.Title>
                 </Modal.Header>
                 <Modal.Body
                     className={isDarkMode ? 'bg-dark text-white' : 'bg-light text-dark'}
@@ -112,13 +121,26 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                         <Tab eventKey="user" title="Send to a WellFed User">
                             <div className={styles.tabContent}>
                                 <div className={styles.inputGroup}>
-                                    <label htmlFor="user">Select User</label>
+                                    <label htmlFor="user">Search and Select User</label>
                                     <UserLookupAutocomplete
-                                        onSelect={setSelectedUser}
+                                        onSelect={handleUserSelect}
                                         disabled={isLoading}
+                                        variant="bulk"
                                     />
                                     <p className={styles.note}>
                                         The selected user will be notified to verify the donation.
+                                        {selectedUserInfo && (
+                                            <span className={styles.selectedDetails}>
+                                                <span className={styles.detailRow}>
+                                                    <span className={styles.detailLabel}>Name:</span>
+                                                    <span className={styles.detailValue}>{selectedUserInfo.name}</span>
+                                                </span>
+                                                <span className={styles.detailRow}>
+                                                    <span className={styles.detailLabel}>EIN:</span>
+                                                    <span className={styles.detailValue}>{selectedUserInfo.ein}</span>
+                                                </span>
+                                            </span>
+                                        )}
                                     </p>
                                 </div>
                             </div>
@@ -197,7 +219,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                         onClick={onButtonClick}
                         disabled={isSubmitDisabled()}
                     >
-                        {isLoading ? 'Sending...' : 'Send for Validation'}
+                        {isLoading ? 'Sending...' : 'Send'}
                     </button>
                 </Modal.Footer>
             </Modal>

@@ -1,0 +1,150 @@
+.container {
+    position: relative;
+    width: 100%;
+}
+
+.inputWrapper {
+    position: relative;
+    width: 100%;
+}
+
+.input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 1rem;
+    background: var(--input-background);
+    color: var(--text-primary);
+}
+
+.input:focus {
+    outline: none;
+    border-color: #4ade80;
+}
+
+.spinner {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-color);
+    border-top-color: #4ade80;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.suggestion {
+    padding: 0.75rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.suggestion:last-child {
+    border-bottom: none;
+}
+
+.suggestion:hover {
+    background: var(--hover-background);
+}
+
+.orgName {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.ein {
+    font-weight: normal;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+.orgAddress {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+@keyframes spin {
+    to {
+        transform: translateY(-50%) rotate(360deg);
+    }
+}
+
+/* Dark mode specific styles */
+:global([data-bs-theme='dark']) .input {
+    background: #2c3034;
+    color: white;
+    border-color: #495057;
+}
+
+:global([data-bs-theme='dark']) .input:focus {
+    border-color: #22c55e;
+}
+
+:global([data-bs-theme='dark']) .dropdown {
+    background: #2c3034;
+    border-color: #495057;
+}
+
+:global([data-bs-theme='dark']) .suggestion {
+    border-color: #495057;
+}
+
+:global([data-bs-theme='dark']) .suggestion:hover {
+    background: #343a40;
+}
+
+:global([data-bs-theme='dark']) .orgAddress {
+    color: #adb5bd;
+}
+
+:global([data-bs-theme='dark']) .ein {
+    color: #adb5bd;
+}
+
+/* Light mode specific styles */
+:global([data-bs-theme='light']) .input {
+    background: white;
+    color: #212529;
+    border-color: #dee2e6;
+}
+
+:global([data-bs-theme='light']) .dropdown {
+    background: white;
+    border-color: #dee2e6;
+}
+
+:global([data-bs-theme='light']) .suggestion {
+    border-color: #dee2e6;
+}
+
+:global([data-bs-theme='light']) .suggestion:hover {
+    background: #f8f9fa;
+}
+
+:global([data-bs-theme='light']) .orgAddress {
+    color: #6c757d;
+}
+
+:global([data-bs-theme='light']) .ein {
+    color: #6c757d;
+}
