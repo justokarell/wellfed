@@ -1,6 +1,7 @@
 package com.freefare.backend.services;
 
 import com.freefare.backend.entities.UserEntity;
+import com.freefare.backend.exceptions.CustomResourceNotFoundException;
 import com.freefare.backend.exceptions.CustomRuntimeException;
 import com.freefare.backend.exceptions.UserNotFoundException;
 import com.freefare.backend.repositories.UserRepository;
@@ -8,6 +9,7 @@ import org.springframework.core.env.Environment;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
@@ -25,7 +27,6 @@ import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 import java.time.Duration;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +38,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Map;
+import com.freefare.backend.dtosToFrontend.PendingReceiptDTO;
+import com.freefare.backend.dtosToFrontend.PaginatedPendingReceiptsDTO;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.temporal.ChronoUnit;
 
 @Slf4j
 @Service
@@ -103,16 +108,23 @@ public class DonationReceiptService {
         this.templateEngine.setTemplateResolver(templateResolver);
     }
 
-    public void generateAndSendBulkReceipts(String firebaseUid, DonationReceiptRequestDTO request) {
-        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+    @Transactional
+    public void generateAndSendBulkReceiptsEntryPoint(String firebaseUid, DonationReceiptRequestDTO request) {
+        generateAndSendBulkReceipts(firebaseUid, request);
+    }
 
-        // Get recipient user if EIN provided
-        UserEntity recipientUser = null;
-        if (request.getRecipientEin() != null) {
-            recipientUser = userRepository.findByEinNonProfitVerified(request.getRecipientEin())
-                    .orElseThrow(() -> new UserNotFoundException("Recipient not found"));
-        }
+    private void generateAndSendBulkReceipts(String firebaseUid, DonationReceiptRequestDTO request) {
+        List<UserEntity> users = userRepository.findDonorAndRecipient(firebaseUid, request.getRecipientEin());
+        
+        UserEntity user = users.stream()
+            .filter(u -> u.getFirebaseUid().equals(firebaseUid))
+            .findFirst()
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+        
+        UserEntity recipientUser = users.stream()
+            .filter(u -> !u.getFirebaseUid().equals(firebaseUid))
+            .findFirst()
+            .orElse(null);
 
         List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
             request.getDonations().stream()
@@ -125,26 +137,14 @@ public class DonationReceiptService {
         List<DonationEventEntity> updatedDonations = new ArrayList<>();
 
         try {
+            // Process each donation
             for (DonationEventEntity donation : donations) {
-                String receiptToken = UUID.randomUUID().toString();
-                String htmlContent = generateReceiptHtml(donation, receiptToken);
-                String s3Key = uploadReceiptForm(htmlContent, receiptToken);
+                String s3Key = processAndUploadReceipt(donation);
                 uploadedKeys.add(s3Key);
                 
-                // Update donation entity (in memory)
-                donation.setReceiptFormUrl(buildS3Url(s3Key));
-                donation.setReceiptToken(receiptToken);
-                donation.setVerificationStatus(DonationVerificationStatus.PENDING);
-                donation.setReceiptFormGeneratedAt(Instant.now());
-                
                 // Set recipient info based on what was provided
-                if (recipientUser != null) {
-                    donation.setRecipientUser(recipientUser);
-                    donation.setRecipientEmail(recipientUser.getEmail()); // Set email from user entity
-                } else {
-                    donation.setRecipientUser(null);
-                    donation.setRecipientEmail(request.getRecipientEmail());
-                }
+                donation.setRecipientUser(recipientUser);
+                donation.setRecipientEmail(recipientUser != null ? recipientUser.getEmail() : request.getRecipientEmail());
                 
                 updatedDonations.add(donation);
             }
@@ -158,21 +158,31 @@ public class DonationReceiptService {
             }
 
         } catch (Exception e) {
-            // If anything fails, cleanup uploaded files
+            // Rollback S3 uploads
             for (String key : uploadedKeys) {
                 try {
-                    DeleteObjectRequest deleteRequest = DeleteObjectRequest.builder()
-                        .bucket(bucketName)
-                        .key(key)
-                        .build();
-                    s3Client.deleteObject(deleteRequest);
-                } catch (S3Exception deleteError) {
-                    // Log deletion error but continue with other deletions
+                    deleteFromS3(key);
+                } catch (Exception deleteError) {
                     log.error("Failed to delete S3 object during rollback: " + key, deleteError);
                 }
             }
-            throw new CustomRuntimeException("Failed to process bulk receipts");
+            throw e; // Re-throw to trigger transaction rollback
         }
+    }
+
+    private String processAndUploadReceipt(DonationEventEntity donation) {
+        String receiptToken = UUID.randomUUID().toString();
+        String htmlContent = generateReceiptHtml(donation, receiptToken);
+        String s3Key = receiptToken;
+        uploadReceiptForm(htmlContent, s3Key);
+
+        // Store just the key in the database, but include the prefix
+        donation.setReceiptFormUrl(unsignedReceiptsPrefix + "/" + s3Key + ".html");
+        donation.setReceiptToken(receiptToken);
+        donation.setVerificationStatus(DonationVerificationStatus.PENDING);
+        donation.setReceiptFormGeneratedAt(Instant.now());
+
+        return unsignedReceiptsPrefix + "/" + s3Key + ".html";
     }
 
     private String generateReceiptHtml(DonationEventEntity donation, String token) {
@@ -180,7 +190,7 @@ public class DonationReceiptService {
         context.setVariable("donation", donation);
         context.setVariable("token", token);
         context.setVariable("backendUrl", backendUrl);
-        
+
         return templateEngine.process("receipt-form", context);
     }
 
@@ -201,22 +211,28 @@ public class DonationReceiptService {
         return s3Key;
     }
 
-    private String buildS3Url(String s3Key) {
-        return String.format("https://%s.s3.amazonaws.com/%s", bucketName, s3Key);
+    private void deleteFromS3(String key) {
+        DeleteObjectRequest deleteRequest = DeleteObjectRequest.builder()
+                .bucket(bucketName)
+                .key(key)
+                .build();
+        s3Client.deleteObject(deleteRequest);
     }
 
-    private String generatePresignedUrl(String s3Key) {
-        GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
-            .signatureDuration(Duration.ofDays(7))
-            .getObjectRequest(builder -> builder
-                .bucket(bucketName)
-                .key(s3Key)
-                .build())
-            .build();
+    private String generatePresignedUrl(String s3Key, long amount, ChronoUnit unit) {
+        try {
+            GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
+                .signatureDuration(Duration.of(amount, unit))
+                .getObjectRequest(GetObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(s3Key)
+                    .build())
+                .build();
 
-        return s3Presigner.presignGetObject(presignRequest)
-            .url()
-            .toString();
+            return s3Presigner.presignGetObject(presignRequest).url().toString();
+        } catch (Exception e) {
+            throw new CustomRuntimeException("Failed to generate presigned URL");
+        }
     }
 
     private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, String donorEmail) {
@@ -226,7 +242,7 @@ public class DonationReceiptService {
                 DonationEventEntity::getReceiptToken,  // use token as key
                 donation -> {
                     String s3Key = String.format("%s/%s.html", unsignedReceiptsPrefix, donation.getReceiptToken());
-                    return generatePresignedUrl(s3Key);
+                    return generatePresignedUrl(s3Key, 7, ChronoUnit.DAYS);
                 }
             ));
 
@@ -237,7 +253,7 @@ public class DonationReceiptService {
         
         String emailContent = templateEngine.process("verification-email", context);
         
-        String donorOrgName = donations.get(0).getUser().getDisplayName();
+        String donorOrgName = donations.getFirst().getUser().getDisplayName();
         
         emailService.sendHtmlEmail(
             recipientEmail,
@@ -284,4 +300,37 @@ public class DonationReceiptService {
             throw new CustomRuntimeException("Failed to upload signed receipt to S3");
         }
     }
+
+    public PaginatedPendingReceiptsDTO getPendingReceipts(String firebaseUid, int page, int size) {
+        List<PendingReceiptDTO> pendingReceipts = donationEventRepository
+            .findPendingReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
+            .stream()
+            .map(projection -> {
+                PendingReceiptDTO dto = new PendingReceiptDTO();
+                dto.setExtId(projection.getExtId());
+                dto.setDonationDate(projection.getDonationDate());
+                dto.setDonorName(projection.getDonorName());
+                dto.setTotalValue(projection.getTotalValue());
+                dto.setReceiptToken(projection.getReceiptToken());
+
+                // Generate presigned URL
+                String presignedUrl = generatePresignedUrl(projection.getReceiptFormUrl(), 8, ChronoUnit.HOURS);
+                dto.setReceiptFormUrl(presignedUrl);
+                
+                return dto;
+            })
+            .collect(Collectors.toList());
+
+        long totalReceipts = donationEventRepository.countPendingReceiptsByRecipientFirebaseUid(firebaseUid);
+        int totalPages = (int) Math.ceil((double) totalReceipts / size);
+
+        PaginatedPendingReceiptsDTO response = new PaginatedPendingReceiptsDTO();
+        response.setReceipts(pendingReceipts);
+        response.setCurrentPage(page);
+        response.setTotalPages(totalPages);
+        response.setTotalElements(totalReceipts);
+
+        return response;
+    }
+
 } 

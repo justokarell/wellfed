@@ -15,6 +15,8 @@
     --gradient-mid: rgba(236, 72, 153, 0.1);
     --gradient-end: rgba(59, 130, 246, 0.1);
     --noise-opacity: 0.3;
+    --donate-button-bg: #22c55e;
+    --donate-button-hover: #16a34a;
 }
 
 .darkTheme {
@@ -28,6 +30,8 @@
     --gradient-mid: rgba(236, 72, 153, 0.12);
     --gradient-end: rgba(14, 165, 233, 0.12);
     --noise-opacity: 0.4;
+    --donate-button-bg: #22c55e;
+    --donate-button-hover: #16a34a;
 }
 
 .container::before {
@@ -114,14 +118,13 @@
 
 .userEmail {
     color: var(--text-secondary);
-    margin-bottom: 1rem;
+    font-size: 0.875rem;
 }
 
 .memberSince {
     color: var(--text-secondary);
     font-style: italic;
     font-size: 0.875rem;
-    margin-top: -0.5rem;
 }
 
 .layout {
@@ -165,19 +168,15 @@
 }
 
 .loading {
-    width: 40px;
-    height: 40px;
-    border: 3px solid rgba(var(--text-primary-rgb), 0.1);
-    border-radius: 50%;
-    border-top-color: var(--text-primary);
-    animation: spin 1s linear infinite;
-    margin: 2rem auto;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-secondary);
+    background: var(--card-background);
+    width: 100%;
 }
 
 .overviewTab {
@@ -257,4 +256,209 @@
     .profileInfo {
         text-align: center;
     }
+}
+
+.donationsTableContainer {
+    margin-top: 1rem;
+    width: 100%;
+    max-width: 1000px;
+    height: 650px;
+    min-height: 650px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+    position: relative;
+    background: var(--card-background);
+}
+
+.donationsTableContainer::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.donationsTableContainer::-webkit-scrollbar-track {
+    background: var(--card-background);
+}
+
+.donationsTableContainer::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+.donationsTableContainer table {
+    margin-bottom: 0;
+    border-spacing: 0;
+}
+
+.inventoryTable {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-background);
+    margin-top: 0;
+    table-layout: fixed;
+}
+
+.inventoryTable th {
+    background: var(--border-color);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 1px 0 0 var(--border-color);
+    background-clip: padding-box;
+}
+
+.inventoryTable td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.donationRow:hover {
+    background: rgba(var(--text-primary-rgb), 0.02);
+}
+
+.sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.titleSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sectionTitle {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.error,
+.emptyMessage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    width: 100%;
+}
+
+.error {
+    color: #ef4444;
+    margin-top: 2rem;
+}
+
+.emptyMessage {
+    color: var(--text-secondary);
+    margin-top: 2rem;
+}
+
+.donateButton {
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    background-color: var(--donate-button-bg);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.donateButton:hover {
+    background-color: var(--donate-button-hover);
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.paginationButton {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color);
+    background: var(--card-background);
+    color: var(--text-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+}
+
+.paginationButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.paginationButton:not(:disabled):hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.paginationButton.active {
+    background: var(--donate-button-bg);
+    color: white;
+    border-color: var(--donate-button-bg);
+}
+
+.paginationButton.active:hover {
+    background: var(--donate-button-hover);
+}
+
+.nameRow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nameAndBadge {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.userBadge {
+    display: inline-block;
+    background: rgba(var(--text-primary-rgb), 0.1);
+    color: var(--text-primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-top: 0.5rem;
+}
+
+.userMetadata {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.loadingOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(var(--text-primary-rgb), 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    backdrop-filter: blur(1px);
 }
