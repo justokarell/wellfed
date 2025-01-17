@@ -40,11 +40,17 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     const [showBulkValidationModal, setShowBulkValidationModal] = useState(false);
     const [showValidationModal, setShowValidationModal] = useState(false);
     const [modalKey, setModalKey] = useState(0);
+    const [localDonations, setLocalDonations] = useState(donations);
 
     // Reset expansion state when page changes
     useEffect(() => {
         setExpandedRow([]);
     }, [currentPage]);
+
+    // Update localDonations when props donations change
+    useEffect(() => {
+        setLocalDonations(donations);
+    }, [donations]);
 
     const validateDates = (start: string, end: string): boolean => {
         setDateError('');
@@ -219,6 +225,17 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         setModalKey(prev => prev + 1);
     }, []);
 
+    const handleBulkValidationSuccess = useCallback((validatedDonationIds: string[]) => {
+        setLocalDonations(prevDonations =>
+            prevDonations.map(donation =>
+                validatedDonationIds.includes(donation.extId)
+                    ? { ...donation, verificationStatus: 'PENDING' }
+                    : donation
+            )
+        );
+        setSelectedDonations([]); // Clear selections after successful validation
+    }, []);
+
     if (error) {
         return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
     }
@@ -309,7 +326,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                         </tr>
                     </thead>
                     <tbody>
-                        {donations.map((donation) => {
+                        {localDonations.map((donation) => {
                             return (
                                 <React.Fragment key={donation.extId}>
                                     <tr
@@ -320,7 +337,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                                 type="checkbox"
                                                 checked={selectedDonations.includes(donation.extId)}
                                                 onChange={(e) => handleSelectDonation(donation.extId, e.target.checked)}
-                                                disabled={donation.verificationStatus !== 'UNVERIFIED'}
+                                                disabled={donation.verificationStatus === 'VERIFIED_BY_NONPROFIT' ||
+                                                    donation.verificationStatus === 'MANUALLY_VERIFIED'}
                                             />
                                         </td>
                                         <td className={styles.expandCell}>
@@ -440,7 +458,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     key={modalKey}
                     show={showBulkValidationModal}
                     onHide={() => setShowBulkValidationModal(false)}
-                    selectedDonations={donations.filter(d => selectedDonations.includes(d.extId))}
+                    selectedDonations={localDonations.filter(d => selectedDonations.includes(d.extId))}
+                    onSuccess={() => handleBulkValidationSuccess(selectedDonations)}
                 />
             )}
         </div>

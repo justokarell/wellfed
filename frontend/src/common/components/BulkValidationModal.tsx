@@ -13,12 +13,14 @@ interface BulkValidationModalProps {
     show: boolean;
     onHide: () => void;
     selectedDonations: DonationHistory[];
+    onSuccess: () => void;
 }
 
 const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     show,
     onHide,
-    selectedDonations
+    selectedDonations,
+    onSuccess
 }) => {
     const { currentUser } = useAuth();
     const [email, setEmail] = useState('');
@@ -68,6 +70,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
 
             if (response.status === 200) {
                 setStatusMessage({ text: 'Verification request sent successfully!', type: 'success' });
+                onSuccess();
                 setTimeout(() => onHide(), 1500);
             } else {
                 setStatusMessage({
@@ -78,7 +81,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         } finally {
             setIsLoading(false);
         }
-    }, [activeTab, email, selectedUserInfo, selectedDonations, onHide, currentUser]);
+    }, [activeTab, email, selectedUserInfo, selectedDonations, onHide, currentUser, onSuccess]);
 
     const isSubmitDisabled = useCallback(() => {
         const noEmailSelected = activeTab === 'email' && !email;
