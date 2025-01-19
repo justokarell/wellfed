@@ -75,9 +75,7 @@ dependencies {
 	
 	//Spring Mail
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
-	
-	// Dotenv
-	implementation 'me.paulschwarz:spring-dotenv:4.0.0'
+
 }
 
 

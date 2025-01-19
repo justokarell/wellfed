@@ -1,19 +1,18 @@
-
 services:
   postgres:
-    image: postgres:latest
+    image: postgis/postgis:17-3.5
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
+      POSTGRES_USER: ${DOCKER_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${DOCKER_POSTGRES_DB}
     ports:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -h localhost"]
-      interval: 10s
+      test: [ "CMD-SHELL", "pg_isready -U postgres -h localhost && psql -U postgres -d postgres -c 'SELECT PostGIS_Version();'" ]
+      interval: 5s
       timeout: 5s
       retries: 5
     networks:
@@ -33,19 +32,24 @@ services:
     ports:
       - "8080:8080"
     environment:
-#      - SPRING_APPLICATION_JSON={"spring.datasource.url":"jdbc:postgresql://postgres:5432/postgres"}
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postgres
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=postgres
-      - DATABASE_HOST=postgres
-      - DATABASE_USER=postgres
-      - DATABASE_PASSWORD=postgres
-      - DATABASE_NAME=postgres
+      - SPRING_DATASOURCE_USERNAME=${DOCKER_POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${DOCKER_POSTGRES_PASSWORD}
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect
+      - GOOGLE_APPLICATION_CREDENTIALS_PATH=/run/secrets/firebase_key
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
       - ./backend/Exempt_Org_Docs:/app/Exempt_Org_Docs
+    secrets:
+      - firebase_key
 
 volumes:
   postgres_data:
+
+
+secrets:
+  firebase_key:
+    file: ./config/firebase/firebase_private_key.json

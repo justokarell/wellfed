@@ -83,3 +83,5 @@ backend/src/main/resources/donationEventPdfs/
 # Environment variables
 .env
 backend/.env
+config/firebase/*
+!config/firebase/.gitkeep
