@@ -118,12 +118,31 @@
         }
 
         .clauses {
-            padding-left: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
         }
 
-        .clauses li {
-            margin-bottom: 1rem;
+        .clause {
+            padding-left: 1rem;
+        }
+
+        .clause h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .clause ol {
+            margin: 0;
+            padding-left: 2rem;
+        }
+
+        .clause li {
+            margin-bottom: 0.5rem;
             line-height: 1.5;
+            color: var(--text-secondary);
         }
 
         .disclaimer {
@@ -271,27 +290,84 @@
             <h2>Food Donation Agreement</h2>
             <p>If this donation includes food items, both the Donor Organization (stated above) and the Recipient
                 Organization (stated above) agree to the following:</p>
-            <ol class="clauses">
-                <li>
-                    The Donor Organization has made a contribution of apparently wholesome food.
-                    Apparently wholesome food is food intended for human consumption that meets all quality and labeling
-                    standards
-                    imposed by federal, state, and local laws and regulations even though the food may not be readily
-                    marketable due to
-                    appearance, age, freshness, grade, size, surplus, or other conditions.
-                </li>
-                <li>The Recipient Organization will only use this food for the care of the ill, the needy, or infants.
-                </li>
-                <li>The use of the food is related to the Recipient Organization's exempt purpose or function.</li>
-                <li>The Recipient Organization doesn't transfer the food for money, other property, or services.</li>
-                <li>The Recipient Organization complies with statements 2, 3, and 4.</li>
-                <li>The Recipient Organization is not a private nonoperating foundation.</li>
-                <li>
-                    The food satisfies any applicable requirements of the Federal Food, Drug, and Cosmetic Act and
-                    regulations
-                    on the date of transfer and for the previous 180 days.
-                </li>
-            </ol>
+            <div class="clauses">
+                <div class="clause">
+                    <h3>1. Food Donation Standards:</h3>
+                    <ol type="a">
+                        <li>The Donor certifies that the donated items are <strong>apparently wholesome food</strong>,
+                            meaning food that
+                            complies with all quality and labeling standards required by federal, state, and local laws
+                            and regulations.</li>
+                        <li>Food may still qualify as apparently wholesome even if it is not marketable due to factors
+                            like appearance, age, freshness, grade, size, surplus, or similar conditions.</li>
+                    </ol>
+                </div>
+
+                <div class="clause">
+                    <h3>2. Intended Use of Donated Food:</h3>
+                    <ol type="a">
+                        <li>The Recipient agrees to use the donated food <strong>exclusively to assist individuals in
+                                need</strong>,
+                            including the ill, needy, or infants.</li>
+                        <li>The donated food must be used in a manner consistent with the Recipient's organizational
+                            mission and exempt purpose under applicable laws.</li>
+                    </ol>
+                </div>
+
+                <div class="clause">
+                    <h3>3. Restrictions on Sale or Transfer:</h3>
+                    <ol type="a">
+                        <li>The Recipient agrees not to sell, exchange, or otherwise transfer the donated food for
+                            money, property, or services.</li>
+                        <li>The Recipient will ensure that all uses of the donated food comply with this requirement.
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="clause">
+                    <h3>4. Recipient's Certification:</h3>
+                    <ol type="a">
+                        <li>The Recipient certifies that it is a nonprofit organization (not a private nonoperating
+                            foundation) as recognized under federal tax law.</li>
+                        <li>The Recipient agrees to adhere to all applicable regulations governing nonprofit
+                            organizations in relation to food donations.</li>
+                    </ol>
+                </div>
+
+                <div class="clause">
+                    <h3>5. Food Safety Assurance:</h3>
+                    <ol type="a">
+                        <li>The Donor warrants that the donated food complies with the requirements of the
+                            <strong>Federal Food,
+                                Drug, and Cosmetic Act</strong> and other applicable food safety laws at the time of
+                            transfer.</li>
+                        <li>The Donor further affirms that the food met these standards for at least 180 days prior to
+                            the date of transfer, to the best of their knowledge.</li>
+                    </ol>
+                </div>
+
+                <div class="clause">
+                    <h3>6. Limitation of Liability:</h3>
+                    <ol type="a">
+                        <li>Both parties acknowledge and agree that this donation is being made in <strong>good
+                                faith</strong> under the
+                            protections provided by the <strong>Bill Emerson Good Samaritan Food Donation Act</strong>
+                            or other
+                            applicable food donation liability laws.</li>
+                        <li>To the extent allowed by law, neither the Donor nor the Recipient shall be held liable for
+                            harm or damages arising from the consumption or use of donated food, provided they acted in
+                            good faith and with no gross negligence or intentional misconduct.</li>
+                    </ol>
+                </div>
+
+                <div class="clause">
+                    <h3>7. General Compliance:</h3>
+                    <ol type="a">
+                        <li>Both the Donor and the Recipient agree to comply with all applicable federal, state, and
+                            local laws and regulations governing food donations and nonprofit organizations.</li>
+                    </ol>
+                </div>
+            </div>
         </div>
 
         <div class="section">
