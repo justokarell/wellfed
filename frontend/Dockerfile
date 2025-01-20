@@ -1,11 +1,11 @@
 # Use the official Node.js 18 image.
-FROM node:18
+FROM node:18-alpine
 
 # Set the working directory.
 WORKDIR /app
 
 # Copy package.json and package-lock.json.
-COPY package.json package-lock.json ./
+COPY package*.json ./
 
 # Install dependencies.
 RUN npm install

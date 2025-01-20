@@ -7,8 +7,8 @@ WORKDIR /app
 # Copy the Gradle wrapper and build files
 COPY . .
 
-# Build the application
-RUN ./gradlew build -x test --no-daemon
+# Clean and build the application
+RUN ./gradlew clean build -x test --no-daemon
 
 # Copy the Spring Boot JAR file into the Docker image.
 COPY build/libs/*.jar app.jar

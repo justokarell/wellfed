@@ -30,7 +30,7 @@ Freefare is a web platform that connects food businesses with nonprofits and ind
 
 3. Build and start the application using Docker Compose:
    ```bash
-   docker compose up --build
+   docker compose up --build --force-recreate
    ```
 
 ### Application Structure

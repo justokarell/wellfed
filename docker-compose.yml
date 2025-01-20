@@ -1,28 +1,42 @@
 services:
-  postgres:
-    image: postgis/postgis:17-3.5
-    environment:
-      POSTGRES_USER: ${DOCKER_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD}
-      POSTGRES_DB: ${DOCKER_POSTGRES_DB}
-    ports:
-      - "5433:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -h localhost && psql -U postgres -d postgres -c 'SELECT PostGIS_Version();'" ]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    networks:
-      - default
+  #   postgres:
+  #     image: postgis/postgis:17-3.5
+  #     environment:
+  #       POSTGRES_USER: ${DOCKER_POSTGRES_USER}
+  #       POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD}
+  #       POSTGRES_DB: ${DOCKER_POSTGRES_DB}
+  #     ports:
+  #       - "5433:5432"
+  #     volumes:
+  #       - postgres_data:/var/lib/postgresql/data
+  #       - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+  #     healthcheck:
+  #       test: [ "CMD-SHELL", "pg_isready -U postgres -h localhost && psql -U postgres -d postgres -c 'SELECT PostGIS_Version();'" ]
+  #       interval: 5s
+  #       timeout: 5s
+  #       retries: 5
+  #     networks:
+  #       - default
 
   frontend:
     build:
       context: ./frontend
     ports:
       - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=${DOCKER_NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}
+      - NEXT_PUBLIC_FIREBASE_API_KEY=${DOCKER_NEXT_PUBLIC_FIREBASE_API_KEY}
+      - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${DOCKER_NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+      - NEXT_PUBLIC_FIREBASE_PROJECT_ID=${DOCKER_NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+      - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${DOCKER_NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
+      - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${DOCKER_NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
+      - NEXT_PUBLIC_FIREBASE_APP_ID=${DOCKER_NEXT_PUBLIC_FIREBASE_APP_ID}
+      - NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=${DOCKER_NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID}
+      - NEXT_PUBLIC_API_BASE_URL=${DOCKER_NEXT_PUBLIC_API_BASE_URL}
+      - FIREBASE_CLIENT_EMAIL=${DOCKER_FIREBASE_CLIENT_EMAIL}
+      - FIREBASE_PRIVATE_KEY=/run/secrets/firebase_private_key
+    secrets:
+      - firebase_private_key
     depends_on:
       - backend
 
@@ -32,24 +46,48 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postgres
+      # - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postgres
+
+      # Use host.docker.internal to access host machine from Docker
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/postgres
       - SPRING_DATASOURCE_USERNAME=${DOCKER_POSTGRES_USER}
       - SPRING_DATASOURCE_PASSWORD=${DOCKER_POSTGRES_PASSWORD}
       - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
       - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect
-      - GOOGLE_APPLICATION_CREDENTIALS_PATH=/run/secrets/firebase_key
-    depends_on:
-      postgres:
-        condition: service_healthy
+
+      # Firebase
+      - GOOGLE_APPLICATION_CREDENTIALS_PATH=/run/secrets/google_application_credentials
+
+      # AWS Credentials
+      - AWS_ACCESS_KEY_ID=${DOCKER_AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${DOCKER_AWS_SECRET_ACCESS_KEY}
+      - AWS_S3_BUCKET_NAME=${DOCKER_AWS_S3_BUCKET_NAME}
+      - AWS_S3_REGION=${DOCKER_AWS_S3_REGION}
+      - AWS_S3_BUCKET_UNSIGNED_RECEIPTS_PREFIX=${DOCKER_AWS_S3_BUCKET_UNSIGNED_RECEIPTS_PREFIX}
+      - AWS_S3_BUCKET_SIGNED_RECEIPTS_PREFIX=${DOCKER_AWS_S3_BUCKET_SIGNED_RECEIPTS_PREFIX}
+
+      #EMAIL
+      - WELLFED_EMAIL=${DOCKER_WELLFED_EMAIL}
+      - WELLFED_PASSWORD=${DOCKER_WELLFED_PASSWORD}
+
+      # FRONTEND URL
+      - FRONTEND_URL=${DOCKER_FRONTEND_URL}
+      - BACKEND_URL=${DOCKER_BACKEND_URL}
+
+    # depends_on:
+    #   postgres:
+    #     condition: service_healthy
     volumes:
       - ./backend/Exempt_Org_Docs:/app/Exempt_Org_Docs
     secrets:
-      - firebase_key
+      - google_application_credentials
 
-volumes:
-  postgres_data:
+# volumes:
+#   postgres_data:
 
 
 secrets:
-  firebase_key:
-    file: ./config/firebase/firebase_private_key.json
+  google_application_credentials:
+    file: ./config/firebase/google_auth_credentials.json
+  firebase_private_key:
+    file: ./config/firebase/firebase_private_key.txt
