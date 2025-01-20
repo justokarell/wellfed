@@ -61,7 +61,7 @@ const Signup = () => {
                             if (verificationSent) {
                                 return (
                                     <div className={styles.verificationMessage}>
-                                        <p>A verification email has been sent to <strong>{formData.email}</strong></p>
+                                        <p>A verification email from <strong>wellfed-cloud</strong> has been sent to <strong>{formData.email}</strong></p>
                                         <p>Please check your inbox and click the verification link to complete your registration.</p>
                                         <p className={styles.note}>Note: The email might take a few minutes to arrive. Don't forget to check your spam folder.</p>
                                     </div>
