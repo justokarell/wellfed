@@ -36,10 +36,10 @@ public class SecurityConfig {
     private JwtFilter jwtFilter;
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource awsCorsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         
-        // Allow both frontend and S3 bucket origins
+        // Allow S3 bucket origins
         List<String> allowedOrigins = Arrays.asList(
             frontendUrl,
             String.format("https://%s.s3.amazonaws.com", bucketName),
@@ -47,22 +47,23 @@ public class SecurityConfig {
         );
         configuration.setAllowedOrigins(allowedOrigins);
         
-        // Only allow necessary methods for receipt verification
+        // Allow necessary methods and headers
         configuration.setAllowedMethods(Arrays.asList("POST", "OPTIONS"));
-        
-        // Only allow necessary headers
-        configuration.setAllowedHeaders(Arrays.asList("Content-Type"));
-        
-        // Don't allow credentials for S3-hosted forms
+        configuration.setAllowedHeaders(Arrays.asList("Content-Type", "Origin", "Accept"));
         configuration.setAllowCredentials(false);
-        configuration.setExposedHeaders(Arrays.asList("Access-Control-Allow-Origin"));
+        
+        // Add standard CORS headers
+        configuration.addExposedHeader("Access-Control-Allow-Origin");
+        configuration.addExposedHeader("Access-Control-Allow-Methods");
+        configuration.addExposedHeader("Access-Control-Allow-Headers");
+        
+        // Set max age for preflight requests
+        configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/donation-receipts/ext-confirm", configuration);  // Add leading slash
         
-        // Use the same configuration for the verification endpoint
-        source.registerCorsConfiguration("/api/donation-receipts/ext-confirm", configuration);
-        
-        // Separate configuration for authenticated endpoints
+        // Keep existing configuration for authenticated endpoints
         CorsConfiguration authenticatedConfig = new CorsConfiguration();
         authenticatedConfig.setAllowedOrigins(List.of(frontendUrl));
         authenticatedConfig.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
@@ -76,7 +77,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .cors(cors -> cors.configurationSource(awsCorsConfigurationSource()))
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/api/donation-receipts/ext-confirm").permitAll()
@@ -84,6 +85,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/donation-locations/**").authenticated()
                 .requestMatchers("/api/donate/**").authenticated()
                 .requestMatchers("/api/profile/**").authenticated()
+                .requestMatchers("/api/donation-receipts/bulk-validate").authenticated()
                 .anyRequest().permitAll()
             )
             .sessionManagement(session -> session
