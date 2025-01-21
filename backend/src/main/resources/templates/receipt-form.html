@@ -340,7 +340,8 @@
                         <li>The Donor warrants that the donated food complies with the requirements of the
                             <strong>Federal Food,
                                 Drug, and Cosmetic Act</strong> and other applicable food safety laws at the time of
-                            transfer.</li>
+                            transfer.
+                        </li>
                         <li>The Donor further affirms that the food met these standards for at least 180 days prior to
                             the date of transfer, to the best of their knowledge.</li>
                     </ol>
@@ -419,7 +420,7 @@
             const confirmCheckbox = document.getElementById('confirmCheckbox');
             const submitButton = document.getElementById('submitButton');
             const token = document.getElementById('token').value;
-            const backendUrl = /*[[${backendUrl}]]*/ 'http://localhost:8080/api';
+            const publicBackendUrl = /*[[${publicBackendUrl}]]*/ 'http://localhost:8080';
 
             function updateSubmitButton() {
                 submitButton.disabled = !confirmCheckbox.checked || !signatureInput.value.trim();
@@ -437,8 +438,7 @@
                 if (!signature || !confirmCheckbox.checked) return;
 
                 try {
-                    console.log('Sending confirmation request to:', `${backendUrl}/donation-receipts/ext-confirm`);
-                    const response = await fetch(`${backendUrl}/donation-receipts/ext-confirm`, {
+                    const response = await fetch(`${publicBackendUrl}/donation-receipts/ext-confirm`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -449,9 +449,6 @@
                         })
                     });
 
-                    console.log('Response:', response);
-                    console.log(response.status);
-
                     if (response.ok) {
                         alert('Thank you for confirming this donation receipt.');
                         window.close();
@@ -460,7 +457,6 @@
                     }
                 } catch (error) {
                     alert('Failed to submit confirmation. Please try again.');
-                    console.error('Confirmation error:', error);
                 }
             });
         });
