@@ -30,10 +30,8 @@ interface ValidationResponse {
 }
 
 export const validateDonationReceipts = async (request: ValidateDonationReceiptsRequest): Promise<ValidationResponse> => {
-    console.log('Starting validation request with:', request);
     try {
         const headers = await getAuthHeaders();
-        console.log('Headers:', headers);
 
         const response = await fetch(
             `${API_BASE_URL}/donation-receipts/bulk-validate`,
@@ -44,8 +42,6 @@ export const validateDonationReceipts = async (request: ValidateDonationReceipts
             }
         );
 
-        console.log('Response status:', response.status);
-
         const data = await response.json().catch(() => ({}));
 
         return {
@@ -53,7 +49,6 @@ export const validateDonationReceipts = async (request: ValidateDonationReceipts
             message: data.message || 'An error occurred while validating donations'
         };
     } catch (error) {
-        console.error('Validation request failed:', error);
         return {
             status: 500,
             message: 'Failed to connect to the server'

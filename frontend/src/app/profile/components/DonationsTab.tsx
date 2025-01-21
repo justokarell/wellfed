@@ -120,7 +120,6 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             };
             await downloadDonationHistory(dateRange);
         } catch (err) {
-            console.error('Failed to export donation history:', err);
         } finally {
             setExporting(false);
         }
@@ -200,7 +199,6 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     };
 
     const handleValidateClick = (donation: DonationHistory) => {
-        console.log('Validate clicked:', donation);
         setSelectedDonation(donation);
     };
 

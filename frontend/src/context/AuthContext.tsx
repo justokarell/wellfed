@@ -63,12 +63,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         try {
             const userDetails = await getUserBusinessDetails();
-            console.log('Login - User Details Response:', userDetails);
             setBusinessStatus(userDetails);
             localStorage.setItem('businessStatus', JSON.stringify(userDetails));
-            console.log('Login - Stored in localStorage:', localStorage.getItem('businessStatus'));
         } catch (error) {
-            console.error('Failed to fetch user details:', error);
         }
 
         setCurrentUser(user);
@@ -87,20 +84,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 setCurrentUser(user);
                 setIsEmailVerified(true);
                 const storedStatus = localStorage.getItem('businessStatus');
-                console.log('Auth Change - Retrieved from localStorage:', storedStatus);
                 if (storedStatus) {
                     const parsedStatus = JSON.parse(storedStatus);
-                    console.log('Auth Change - About to set status:', parsedStatus);
                     setBusinessStatus(parsedStatus);
                 } else {
                     // If no stored status, fetch it
                     try {
                         const userDetails = await getUserBusinessDetails();
-                        console.log('Auth Change - Fetching new status:', userDetails);
                         setBusinessStatus(userDetails);
                         localStorage.setItem('businessStatus', JSON.stringify(userDetails));
                     } catch (error) {
-                        console.error('Failed to fetch business status:', error);
                     }
                 }
             } else {

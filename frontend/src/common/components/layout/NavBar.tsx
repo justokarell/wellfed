@@ -13,9 +13,7 @@ const NavBar: React.FC = () => {
   const { currentUser, logout, businessStatus } = useAuth();
   const router = useRouter();
 
-  console.log('NavBar - Current Business Status:', businessStatus);
   const canPostDonations = businessStatus === null ? false : businessStatus !== BusinessStatus.NON_PROFIT_UNVERIFIED;
-  console.log('NavBar - Can Post Donations:', canPostDonations);
 
   const handleLogout = async () => {
     try {

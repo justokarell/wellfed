@@ -26,7 +26,6 @@ export const NonProfitGuard: React.FC<NonProfitGuardProps> = ({ children }) => {
                     router.push('/profile');
                 }
             } catch (error) {
-                console.error('Error checking business status:', error);
                 router.push('/profile');
             } finally {
                 setIsLoading(false);

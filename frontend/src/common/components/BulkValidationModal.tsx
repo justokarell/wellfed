@@ -92,7 +92,6 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     }, [activeTab, email, selectedUserInfo, isLoading, isValidEmail]);
 
     const onButtonClick = (e: React.MouseEvent) => {
-        console.log('Button clicked');
         e.preventDefault();
         handleSubmit();
     };

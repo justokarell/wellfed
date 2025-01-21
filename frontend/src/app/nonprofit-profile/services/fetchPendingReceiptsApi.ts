@@ -38,22 +38,17 @@ export const fetchPendingReceipts = async (
     try {
         const headers = await getAuthHeaders();
         const url = `${API_BASE_URL}/donation-receipts/pending?page=${page}&size=${size}`;
-        console.log('Fetching from URL:', url);
 
         const response = await fetch(url, { headers });
-        console.log('Response status:', response.status);
 
         if (!response.ok) {
             const errorText = await response.text();
-            console.error('Error response:', errorText);
             throw new Error('Failed to fetch pending receipts');
         }
 
         const data = await response.json();
-        console.log('API Response data:', data);
         return data;
     } catch (error) {
-        console.error('Error in fetchPendingReceipts:', error);
         throw error;
     }
 }; 

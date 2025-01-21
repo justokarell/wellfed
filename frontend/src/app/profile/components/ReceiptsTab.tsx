@@ -21,7 +21,6 @@ const ReceiptsTab: React.FC = () => {
                 const data = await fetchPendingReceipts(currentPage, 10);
                 setPaginatedData(data);
             } catch (err) {
-                console.error('Error loading receipts:', err);
                 setError('Failed to load receipts');
             } finally {
                 setIsLoading(false);

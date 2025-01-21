@@ -15,14 +15,9 @@ export const PendingReceipts: React.FC = () => {
         const loadReceipts = async () => {
             setIsLoading(true);
             try {
-                console.log('Starting to fetch receipts for page:', currentPage);
                 const data = await fetchPendingReceipts(currentPage, ITEMS_PER_PAGE);
-                console.log('Successfully received data:', data);
-                console.log('Number of receipts:', data.receipts.length);
-                console.log('First receipt:', data.receipts[0]);
                 setPaginatedData(data);
             } catch (err) {
-                console.error('Error loading receipts:', err);
                 setError('Failed to load pending receipts');
             } finally {
                 setIsLoading(false);
