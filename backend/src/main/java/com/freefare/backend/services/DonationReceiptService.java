@@ -1,7 +1,7 @@
 package com.freefare.backend.services;
 
 import com.freefare.backend.entities.UserEntity;
-import com.freefare.backend.exceptions.CustomResourceNotFoundException;
+import com.freefare.backend.exceptions.CustomIllegalArgumentException;
 import com.freefare.backend.exceptions.CustomRuntimeException;
 import com.freefare.backend.exceptions.UserNotFoundException;
 import com.freefare.backend.repositories.UserRepository;
@@ -32,16 +32,13 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Map;
 import com.freefare.backend.dtosToFrontend.PendingReceiptDTO;
 import com.freefare.backend.dtosToFrontend.PaginatedPendingReceiptsDTO;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.temporal.ChronoUnit;
+import java.time.ZonedDateTime;
+import java.time.ZoneId;
 
 @Slf4j
 @Service
@@ -67,10 +64,12 @@ public class DonationReceiptService {
 
     private Environment environment;
 
-    @Value("${backend.url}")
-    private String backendUrl;
+    @Value("${public.backend.url}")
+    private String publicBackendUrl;
 
     private final S3Presigner s3Presigner;
+
+    private final PdfGenerationService pdfGenerationService;
 
     public DonationReceiptService(
             @Value("${aws.s3.bucket.name}") String bucketName,
@@ -79,7 +78,8 @@ public class DonationReceiptService {
             @Value("${aws.s3.bucket.signed-receipts-prefix}") String signedReceiptsPrefix,
             DonationEventRepository donationEventRepository,
             UserRepository userRepository,
-            EmailService emailService
+            EmailService emailService,
+            PdfGenerationService pdfGenerationService
     ){
         this.bucketName = bucketName;
         this.region = region;
@@ -88,6 +88,7 @@ public class DonationReceiptService {
         this.donationEventRepository = donationEventRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
+        this.pdfGenerationService = pdfGenerationService;
 
         this.s3Client = S3Client.builder()
             .region(Region.of(region))
@@ -189,7 +190,7 @@ public class DonationReceiptService {
         Context context = new Context();
         context.setVariable("donation", donation);
         context.setVariable("token", token);
-        context.setVariable("backendUrl", backendUrl);
+        context.setVariable("publicBackendUrl", publicBackendUrl);
 
         return templateEngine.process("receipt-form", context);
     }
@@ -262,28 +263,46 @@ public class DonationReceiptService {
         );
     }
 
-//    public void handleReceiptSubmission(String token, String signature) {
-//        DonationEventEntity donation = donationEventRepository.findByReceiptToken(token)
-//            .orElseThrow(() -> new IllegalArgumentException("Invalid receipt token"));
-//
-//        // Generate final PDF with signature
-//        byte[] pdfContent = generateSignedPdf(donation, signature);
-//
-//        // Upload to S3
-//        String s3Key = String.format("%s/%s.pdf", signedReceiptsPrefix, token);
-//        uploadSignedReceipt(pdfContent, s3Key);
-//
-//        // Update donation status
-//        donation.setVerificationStatus(DonationVerificationStatus.VERIFIED_BY_NONPROFIT);
-//        donation.setSignedReceiptUrl(buildS3Url(s3Key));
-//        donation.setVerifiedAt(Instant.now());
-//
-//        donationEventRepository.save(donation);
-//    }
+    @Transactional
+    public void handleReceiptSubmission(String token, String signature, boolean termsAccepted, String timezone) {
+        if (!termsAccepted) {
+            throw new CustomIllegalArgumentException("Terms must be accepted to verify the receipt");
+        }
 
-    private byte[] generateSignedPdf(DonationEventEntity donation, String signature) {
-        // TODO: Implement PDF generation with signature
-        return new byte[0];
+        DonationEventEntity donation = donationEventRepository.findByReceiptToken(token)
+            .orElseThrow(() -> new CustomIllegalArgumentException("Invalid receipt token"));
+
+        // Validate token hasn't expired (e.g., 7 days)
+        if (donation.getReceiptFormGeneratedAt().plus(7, ChronoUnit.DAYS).isBefore(Instant.now())) {
+            throw new CustomIllegalArgumentException("Receipt has expired. Please contact the donor organization to send another copy of the receipt");
+        }
+
+        String s3Key = null;
+        try {
+            // Set verification time with user's timezone
+            donation.setVerifiedAt(ZonedDateTime.now(ZoneId.of(timezone)).toInstant());
+            byte[] pdfContent = pdfGenerationService.generateSignedPdf(donation, signature);
+
+            // Upload to S3
+            s3Key = String.format("%s/%s.pdf", signedReceiptsPrefix, token);
+            uploadSignedReceipt(pdfContent, s3Key);
+
+            // Update donation status
+            donation.setVerificationStatus(DonationVerificationStatus.VERIFIED_BY_NONPROFIT);
+            donation.setSignedReceiptUrl(s3Key);
+
+            donationEventRepository.save(donation);
+        } catch (Exception e) {
+            // If S3 upload was completed but database transaction failed, cleanup the S3 object
+            if (s3Key != null) {
+                try {
+                    deleteFromS3(s3Key);
+                } catch (Exception deleteError) {
+                    log.error("Failed to delete S3 object during rollback: " + s3Key, deleteError);
+                }
+            }
+            throw e;
+        }
     }
 
     private void uploadSignedReceipt(byte[] pdfContent, String s3Key) {

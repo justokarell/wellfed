@@ -6,4 +6,6 @@ import lombok.Data;
 public class DonationReceiptExternalVerificationDTO {
     private String token;
     private String signature;
+    private boolean termsAccepted;
+    private String timezone;
 } 

@@ -3,14 +3,15 @@ package com.freefare.backend.controllers;
 import com.freefare.backend.services.DonationReceiptService;
 import com.freefare.backend.dtosFromFrontend.DonationReceiptRequestDTO;
 import com.freefare.backend.dtosFromFrontend.DonationReceiptExternalVerificationDTO;
-import com.freefare.backend.dtosToFrontend.PendingReceiptDTO;
 import com.freefare.backend.dtosToFrontend.PaginatedPendingReceiptsDTO;
-import org.springframework.security.core.Authentication;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.net.Authenticator;
-import java.util.List;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/donation-receipts")
@@ -30,9 +31,20 @@ public class DonationReceiptController {
     }
 
     @PostMapping("/ext-confirm")
-    public ResponseEntity<Void> confirmReceipt(@RequestBody DonationReceiptExternalVerificationDTO request) {
-//        donationReceiptService.handleReceiptSubmission(request.getToken(), request.getSignature());
-        return ResponseEntity.ok().build();
+    public ResponseEntity<?> confirmReceipt(@RequestBody DonationReceiptExternalVerificationDTO request) {
+        try {
+            donationReceiptService.handleReceiptSubmission(
+                request.getToken(), 
+                request.getSignature(),
+                request.isTermsAccepted(),
+                request.getTimezone()
+            );
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body("Invalid token");
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Failed to process confirmation");
+        }
     }
 
     @GetMapping("/pending")
@@ -44,4 +56,4 @@ public class DonationReceiptController {
         String firebaseUid = authentication.getPrincipal().toString();
         return ResponseEntity.ok(donationReceiptService.getPendingReceipts(firebaseUid, page, size));
     }
-} 
+}

@@ -445,7 +445,9 @@
                         },
                         body: JSON.stringify({
                             token: token,
-                            signature: signature
+                            signature: signature,
+                            termsAccepted: confirmCheckbox.checked,
+                            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
                         })
                     });
 

@@ -118,4 +118,6 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
         AND de.verification_status = 'PENDING'
         """, nativeQuery = true)
     Long countPendingReceiptsByRecipientFirebaseUid(@Param("firebaseUid") String firebaseUid);
+
+    Optional<DonationEventEntity> findByReceiptToken(@Param("receiptToken") String receiptToken);
 } 
