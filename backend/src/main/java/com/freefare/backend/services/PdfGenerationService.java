@@ -10,7 +10,6 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,64 +22,33 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.io.ByteArrayInputStream;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Slf4j
 public class PdfGenerationService {
 
-    // Try multiple font paths in case one fails
-    private static final String[] SIGNATURE_FONT_PATHS = {
-        "/fonts/DancingScript-Regular.ttf",
-        "/fonts/Pacifico-Regular.ttf",  // Fallback font
-        "/fonts/GreatVibes-Regular.ttf" // Another fallback
-    };
+    private static final String SIGNATURE_FONT_PATH = "/fonts/DancingScript-Regular.ttf";
+    private static final String HELVETICA_FONT_PATH = "/fonts/Helvetica.ttf";
+    private static final String HELVETICA_BOLD_FONT_PATH = "/fonts/Helvetica-Bold.ttf";
     
-    private byte[] signatureFontBytes;
-    private String loadedFontPath;
+    private final byte[] signatureFontBytes;
+    private final byte[] helveticaFontBytes;
+    private final byte[] helveticaBoldFontBytes;
 
-    @PostConstruct
-    public void init() {
-        // Try each font until one works
-        for (String fontPath : SIGNATURE_FONT_PATHS) {
-            try {
-                System.setProperty("org.apache.pdfbox.fontcache.skip", "true");
-                System.setProperty("pdfbox.fontcache.disabled", "true");
-                System.setProperty("org.apache.pdfbox.rendering.UsePureJavaCMYKConversion", "true");
-                System.setProperty("pdfbox.fontcache.neverRebuild", "true");
-
-                try (InputStream is = getClass().getResourceAsStream(fontPath)) {
-                    if (is == null) {
-                        log.warn("Font file not found: {}", fontPath);
-                        continue;
-                    }
-
-                    byte[] fontBytes = is.readAllBytes();
-                    if (fontBytes.length == 0) {
-                        log.warn("Font file is empty: {}", fontPath);
-                        continue;
-                    }
-
-                    // Validate the font
-                    try (PDDocument tempDoc = new PDDocument()) {
-                        PDType0Font.load(tempDoc, new ByteArrayInputStream(fontBytes));
-                        // If we get here, the font loaded successfully
-                        this.signatureFontBytes = fontBytes;
-                        this.loadedFontPath = fontPath;
-                        log.info("Successfully loaded font: {} ({} bytes)", fontPath, fontBytes.length);
-                        return;
-                    }
-                }
-            } catch (IOException e) {
-                log.warn("Failed to load font {}: {}", fontPath, e.getMessage());
-            }
+    public PdfGenerationService() {
+        // Load fonts once during service creation
+        try {
+            this.signatureFontBytes = getClass().getResourceAsStream(SIGNATURE_FONT_PATH).readAllBytes();
+            this.helveticaFontBytes = getClass().getResourceAsStream(HELVETICA_FONT_PATH).readAllBytes();
+            this.helveticaBoldFontBytes = getClass().getResourceAsStream(HELVETICA_BOLD_FONT_PATH).readAllBytes();
+        } catch (IOException e) {
+            throw new CustomRuntimeException("Failed to load required fonts: " + e.getMessage());
         }
-        
-        // If we get here, none of the fonts worked
-        throw new CustomRuntimeException("Failed to load any signature fonts");
     }
 
     private void addWrappedText(PDPageContentStream contentStream, String text, float x, float y,
-                                PDType1Font font, int fontSize, float width) throws IOException {
+                                PDType0Font font, int fontSize, float width) throws IOException {
         String[] words = text.split(" ");
         StringBuilder line = new StringBuilder();
 
@@ -140,7 +108,7 @@ public class PdfGenerationService {
     }
 
     private void drawTable(PDPageContentStream contentStream, float y, float margin, float width, 
-            List<DonationItemEntity> items, PDType1Font headerFont, PDType1Font bodyFont) throws IOException {
+            List<DonationItemEntity> items, PDType0Font headerFont, PDType0Font bodyFont) throws IOException {
         
         float[] columnWidths = {0.4f * width, 0.2f * width, 0.2f * width, 0.2f * width};
         float rowHeight = 20f;
@@ -237,19 +205,9 @@ public class PdfGenerationService {
             PDPage page = new PDPage(PDRectangle.A4);
             document.addPage(page);
 
-            // Create font provider
-            CustomFontProvider fontProvider = null;
-            try {
-                fontProvider = new CustomFontProvider();
-            } catch (Exception e) {
-                throw new CustomRuntimeException("Failed to initialize standard fonts");
-            }
-
-            // Load only the fonts we need
-            PDType1Font helvetica = (PDType1Font) fontProvider.getProvider("Helvetica");
-            PDType1Font helveticaBold = (PDType1Font) fontProvider.getProvider("Helvetica-Bold");
-            
-            // Load Dancing Script for this document
+            // Load fonts for this document
+            PDType0Font helvetica = PDType0Font.load(document, new ByteArrayInputStream(helveticaFontBytes));
+            PDType0Font helveticaBold = PDType0Font.load(document, new ByteArrayInputStream(helveticaBoldFontBytes));
             PDType0Font dancingScript = PDType0Font.load(document, new ByteArrayInputStream(signatureFontBytes));
 
             PDPageContentStream contentStream = new PDPageContentStream(document, page);
@@ -358,7 +316,7 @@ public class PdfGenerationService {
             addWrappedText(contentStream, 
                 "If this donation includes food items, both the Donor Organization and the Recipient Organization agree to the following:", 
                 margin, yPosition, helvetica, 12, page.getMediaBox().getWidth() - 2 * margin);
-            yPosition -= calculateTextHeight("If this donation includes food items...", page.getMediaBox().getWidth() - 2 * margin) + leading;
+            yPosition -= calculateTextHeight("If this donation includes food items...", page.getMediaBox().getWidth() - 2 * margin) + leading * 2;
 
             String[][] clauses = {
                 {"1. Food Donation Standards:",
