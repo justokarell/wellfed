@@ -33,8 +33,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.Map;
-import com.freefare.backend.dtosToFrontend.PendingReceiptDTO;
-import com.freefare.backend.dtosToFrontend.PaginatedPendingReceiptsDTO;
+import com.freefare.backend.dtosToFrontend.ReceiptDTO;
+import com.freefare.backend.dtosToFrontend.PaginatedReceiptsDTO;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.temporal.ChronoUnit;
 import java.time.ZonedDateTime;
@@ -320,12 +320,12 @@ public class DonationReceiptService {
         }
     }
 
-    public PaginatedPendingReceiptsDTO getPendingReceipts(String firebaseUid, int page, int size) {
-        List<PendingReceiptDTO> pendingReceipts = donationEventRepository
+    public PaginatedReceiptsDTO getPendingReceipts(String firebaseUid, int page, int size) {
+        List<ReceiptDTO> pendingReceipts = donationEventRepository
             .findPendingReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
             .stream()
             .map(projection -> {
-                PendingReceiptDTO dto = new PendingReceiptDTO();
+                ReceiptDTO dto = new ReceiptDTO();
                 dto.setExtId(projection.getExtId());
                 dto.setDonationDate(projection.getDonationDate());
                 dto.setDonorName(projection.getDonorName());
@@ -333,8 +333,8 @@ public class DonationReceiptService {
                 dto.setReceiptToken(projection.getReceiptToken());
 
                 // Generate presigned URL
-                String presignedUrl = generatePresignedUrl(projection.getReceiptFormUrl(), 8, ChronoUnit.HOURS);
-                dto.setReceiptFormUrl(presignedUrl);
+                String presignedUrl = generatePresignedUrl(projection.getReceiptUrl(), 8, ChronoUnit.HOURS);
+                dto.setReceiptUrl(presignedUrl);
                 
                 return dto;
             })
@@ -343,8 +343,41 @@ public class DonationReceiptService {
         long totalReceipts = donationEventRepository.countPendingReceiptsByRecipientFirebaseUid(firebaseUid);
         int totalPages = (int) Math.ceil((double) totalReceipts / size);
 
-        PaginatedPendingReceiptsDTO response = new PaginatedPendingReceiptsDTO();
+        PaginatedReceiptsDTO response = new PaginatedReceiptsDTO();
         response.setReceipts(pendingReceipts);
+        response.setCurrentPage(page);
+        response.setTotalPages(totalPages);
+        response.setTotalElements(totalReceipts);
+
+        return response;
+    }
+
+    public PaginatedReceiptsDTO getCompletedReceipts(String firebaseUid, int page, int size) {
+        List<ReceiptDTO> completedReceipts = donationEventRepository
+            .findCompletedReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
+            .stream()
+            .map(projection -> {
+                ReceiptDTO dto = new ReceiptDTO();
+                dto.setExtId(projection.getExtId());
+                dto.setDonationDate(projection.getDonationDate());
+                dto.setDonorName(projection.getDonorName());
+                dto.setTotalValue(projection.getTotalValue());
+                dto.setReceiptToken(projection.getReceiptToken());
+
+                // Generate presigned URL for the PDF
+                String presignedUrl = generatePresignedUrl(projection.getReceiptUrl(), 24, ChronoUnit.HOURS);
+                dto.setReceiptUrl(presignedUrl);
+                
+                return dto;
+            })
+            .collect(Collectors.toList());
+
+        // Add a count query for completed receipts
+        long totalReceipts = donationEventRepository.countCompletedReceiptsByRecipientFirebaseUid(firebaseUid);
+        int totalPages = (int) Math.ceil((double) totalReceipts / size);
+
+        PaginatedReceiptsDTO response = new PaginatedReceiptsDTO();
+        response.setReceipts(completedReceipts);
         response.setCurrentPage(page);
         response.setTotalPages(totalPages);
         response.setTotalElements(totalReceipts);

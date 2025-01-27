@@ -4,6 +4,8 @@ import { useTheme } from '@/src/context/ThemeContext';
 import nonprofitStyles from '@/src/styles/NonProfitProfile.module.css';
 import NonProfitProfileSidebar from './NonProfitProfileSidebar';
 import ReceiptsTab from './ReceiptsTab';
+import { CompletedReceipts } from '@/src/app/nonprofit-profile/components/CompletedReceipts';
+import { PendingReceipts } from '@/src/app/nonprofit-profile/components/PendingReceipts';
 import { BusinessStatus } from '@/src/types/BusinessStatus';
 
 const NonProfitProfile: React.FC = () => {
@@ -20,8 +22,10 @@ const NonProfitProfile: React.FC = () => {
 
     const renderTabContent = () => {
         switch (activeTab) {
-            case 'receipts':
-                return <ReceiptsTab />;
+            case 'pending':
+                return <PendingReceipts />;
+            case 'completed':
+                return <CompletedReceipts />;
             default: // overview
                 return (
                     <div className={nonprofitStyles.overviewTab}>

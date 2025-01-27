@@ -5,11 +5,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 @Data
-public class PendingReceiptDTO {
+public class ReceiptDTO {
     private String extId;
     private Instant donationDate;
     private String donorName;
     private BigDecimal totalValue;
-    private String receiptFormUrl;
+    private String receiptUrl;
     private String receiptToken;
 } 

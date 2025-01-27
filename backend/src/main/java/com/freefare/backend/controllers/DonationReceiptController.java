@@ -3,7 +3,7 @@ package com.freefare.backend.controllers;
 import com.freefare.backend.services.DonationReceiptService;
 import com.freefare.backend.dtosFromFrontend.DonationReceiptRequestDTO;
 import com.freefare.backend.dtosFromFrontend.DonationReceiptExternalVerificationDTO;
-import com.freefare.backend.dtosToFrontend.PaginatedPendingReceiptsDTO;
+import com.freefare.backend.dtosToFrontend.PaginatedReceiptsDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,12 +48,22 @@ public class DonationReceiptController {
     }
 
     @GetMapping("/pending")
-    public ResponseEntity<PaginatedPendingReceiptsDTO> getPendingReceipts(
+    public ResponseEntity<PaginatedReceiptsDTO> getPendingReceipts(
         Authentication authentication,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "10") int size
     ) {
         String firebaseUid = authentication.getPrincipal().toString();
         return ResponseEntity.ok(donationReceiptService.getPendingReceipts(firebaseUid, page, size));
+    }
+
+    @GetMapping("/completed")
+    public ResponseEntity<PaginatedReceiptsDTO> getCompletedReceipts(
+        Authentication authentication,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size
+    ) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        return ResponseEntity.ok(donationReceiptService.getCompletedReceipts(firebaseUid, page, size));
     }
 }

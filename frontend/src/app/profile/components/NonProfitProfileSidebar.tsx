@@ -16,10 +16,16 @@ const NonProfitProfileSidebar: React.FC<NonProfitProfileSidebarProps> = ({ activ
                 Overview
             </button>
             <button
-                className={`${styles.tab} ${activeTab === 'receipts' ? styles.active : ''}`}
-                onClick={() => onTabChange('receipts')}
+                className={`${styles.tab} ${activeTab === 'pending' ? styles.active : ''}`}
+                onClick={() => onTabChange('pending')}
             >
-                Receipts
+                Pending Receipts
+            </button>
+            <button
+                className={`${styles.tab} ${activeTab === 'completed' ? styles.active : ''}`}
+                onClick={() => onTabChange('completed')}
+            >
+                Completed Receipts
             </button>
         </div>
     );
