@@ -8,15 +8,18 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
 import javax.annotation.PostConstruct;
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.Base64;
 
 @Slf4j
 @Configuration
 public class FirebaseConfig {
 
-    @Value("${google.application.credentials.path}")
-    private String googleApplicationCredentialsPath;
+    @Value("${google.application.credentials.base64}")
+    private String googleApplicationCredentialsBase64;
 
     @PostConstruct
     public void initialize() {
@@ -25,9 +28,10 @@ public class FirebaseConfig {
             if (FirebaseApp.getApps().isEmpty()) {
                 GoogleCredentials credentials;
                 
-                if (googleApplicationCredentialsPath != null && !googleApplicationCredentialsPath.isEmpty()) {
+                if (googleApplicationCredentialsBase64 != null && !googleApplicationCredentialsBase64.isEmpty()) {
+                    byte[] decodedCredentials = Base64.getDecoder().decode(googleApplicationCredentialsBase64);
                     // Try to read from file path first
-                    try (FileInputStream serviceAccount = new FileInputStream(googleApplicationCredentialsPath)) {
+                    try (InputStream serviceAccount = new ByteArrayInputStream(decodedCredentials)) {
                         credentials = GoogleCredentials.fromStream(serviceAccount);
                         log.info("Firebase Admin SDK initialized successfully using credentials file");
                     }
