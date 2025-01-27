@@ -32,6 +32,11 @@ Freefare is a web platform that connects food businesses with nonprofits and ind
    ```bash
    docker compose up --build --force-recreate
    ```
+4. If you're using an IDE like Intellij, make sure you add the environment variable file in for local developent
+   - Run ==> Edit/Configurations...
+   - Click Backend Application
+   - In the "Build and run" section, click "Modify options", then select "Environment variables"
+   - Select the environment variable file
 
 ### Application Structure
 
