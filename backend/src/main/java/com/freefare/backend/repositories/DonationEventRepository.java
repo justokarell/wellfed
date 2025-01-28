@@ -94,7 +94,7 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
             de.donation_date as donationDate,
             u.display_name as donorName,
             de.total_value as totalValue,
-            de.receipt_form_url as receiptFormUrl,
+            de.receipt_form_url as receiptUrl,
             de.receipt_token as receiptToken
         FROM donation_events de
         JOIN users u ON de.user_id = u.id
