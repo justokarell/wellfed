@@ -56,23 +56,26 @@ export const PendingReceipts: React.FC = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {paginatedData.receipts.map((receipt) => (
-                            <tr key={receipt.extId} className={styles.donationRow}>
-                                <td>{receipt.donorName}</td>
-                                <td>{new Date(receipt.donationDate).toLocaleDateString()}</td>
-                                <td>${receipt.totalValue.toFixed(2)}</td>
-                                <td>
-                                    <a
-                                        href={receipt.receiptFormUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className={styles.donateButton}
-                                    >
-                                        Validate Receipt
-                                    </a>
-                                </td>
-                            </tr>
-                        ))}
+                        {paginatedData.receipts.map((receipt) => {
+                            console.log('Receipt:', receipt);
+                            return (
+                                <tr key={receipt.extId} className={styles.donationRow}>
+                                    <td>{receipt.donorName}</td>
+                                    <td>{new Date(receipt.donationDate).toLocaleDateString()}</td>
+                                    <td>${receipt.totalValue.toFixed(2)}</td>
+                                    <td>
+                                        <a
+                                            href={receipt.receiptUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={styles.donateButton}
+                                        >
+                                            Validate Receipt
+                                        </a>
+                                    </td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
 

@@ -7,7 +7,7 @@ export interface PendingReceipt {
     donationDate: string;
     donorName: string;
     totalValue: number;
-    receiptFormUrl: string;
+    receiptUrl: string;
     receiptToken: string;
 }
 
