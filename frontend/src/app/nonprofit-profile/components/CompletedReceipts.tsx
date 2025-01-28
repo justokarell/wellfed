@@ -1,37 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { fetchCompletedReceipts } from '../services/fetchCompletedReceiptsApi';
+import React from 'react';
 import { PaginatedPendingReceipts } from '../services/fetchPendingReceiptsApi';
 import styles from '@/src/styles/NonProfitProfile.module.css';
 import Pagination from 'react-bootstrap/Pagination';
 
-const ITEMS_PER_PAGE = 10;
+interface CompletedReceiptsProps {
+    paginatedData: PaginatedPendingReceipts | null;
+    currentPage: number;
+    isLoading: boolean;
+    error: string | null;
+    onPageChange: (page: number) => void;
+}
 
-export const CompletedReceipts: React.FC = () => {
-    const [paginatedData, setPaginatedData] = useState<PaginatedPendingReceipts | null>(null);
-    const [currentPage, setCurrentPage] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        const loadReceipts = async () => {
-            setIsLoading(true);
-            try {
-                const data = await fetchCompletedReceipts(currentPage, ITEMS_PER_PAGE);
-                setPaginatedData(data);
-            } catch (err) {
-                setError('Failed to load completed receipts');
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        loadReceipts();
-    }, [currentPage]);
-
-    const handlePageChange = (page: number) => {
-        setCurrentPage(page);
-    };
-
+export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
+    paginatedData,
+    currentPage,
+    isLoading,
+    error,
+    onPageChange
+}) => {
     if (isLoading) return <div>Loading completed receipts...</div>;
     if (error) return <div className="text-danger">{error}</div>;
     if (!paginatedData || paginatedData.receipts.length === 0) {
@@ -64,7 +50,7 @@ export const CompletedReceipts: React.FC = () => {
                                 <td>${receipt.totalValue.toFixed(2)}</td>
                                 <td>
                                     <a
-                                        href={receipt.receiptFormUrl}
+                                        href={receipt.receiptUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className={styles.donateButton}
@@ -81,11 +67,11 @@ export const CompletedReceipts: React.FC = () => {
                     <div className={styles.pagination}>
                         <Pagination>
                             <Pagination.First
-                                onClick={() => handlePageChange(0)}
+                                onClick={() => onPageChange(0)}
                                 disabled={currentPage === 0}
                             />
                             <Pagination.Prev
-                                onClick={() => handlePageChange(currentPage - 1)}
+                                onClick={() => onPageChange(currentPage - 1)}
                                 disabled={currentPage === 0}
                             />
 
@@ -93,18 +79,18 @@ export const CompletedReceipts: React.FC = () => {
                                 <Pagination.Item
                                     key={idx}
                                     active={idx === currentPage}
-                                    onClick={() => handlePageChange(idx)}
+                                    onClick={() => onPageChange(idx)}
                                 >
                                     {idx + 1}
                                 </Pagination.Item>
                             ))}
 
                             <Pagination.Next
-                                onClick={() => handlePageChange(currentPage + 1)}
+                                onClick={() => onPageChange(currentPage + 1)}
                                 disabled={currentPage === paginatedData.totalPages - 1}
                             />
                             <Pagination.Last
-                                onClick={() => handlePageChange(paginatedData.totalPages - 1)}
+                                onClick={() => onPageChange(paginatedData.totalPages - 1)}
                                 disabled={currentPage === paginatedData.totalPages - 1}
                             />
                         </Pagination>

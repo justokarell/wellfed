@@ -4,6 +4,7 @@ import com.freefare.backend.services.DonationReceiptService;
 import com.freefare.backend.dtosFromFrontend.DonationReceiptRequestDTO;
 import com.freefare.backend.dtosFromFrontend.DonationReceiptExternalVerificationDTO;
 import com.freefare.backend.dtosToFrontend.PaginatedReceiptsDTO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;

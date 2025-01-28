@@ -1,17 +1,72 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/src/context/AuthContext';
 import { useTheme } from '@/src/context/ThemeContext';
 import nonprofitStyles from '@/src/styles/NonProfitProfile.module.css';
 import NonProfitProfileSidebar from './NonProfitProfileSidebar';
-import ReceiptsTab from './ReceiptsTab';
-import { CompletedReceipts } from '@/src/app/nonprofit-profile/components/CompletedReceipts';
 import { PendingReceipts } from '@/src/app/nonprofit-profile/components/PendingReceipts';
+import { CompletedReceipts } from '@/src/app/nonprofit-profile/components/CompletedReceipts';
+import { fetchPendingReceipts, PaginatedPendingReceipts } from '@/src/app/nonprofit-profile/services/fetchPendingReceiptsApi';
+import { fetchCompletedReceipts } from '@/src/app/nonprofit-profile/services/fetchCompletedReceiptsApi';
 import { BusinessStatus } from '@/src/types/BusinessStatus';
 
 const NonProfitProfile: React.FC = () => {
     const { currentUser, businessStatus } = useAuth();
     const { isDarkMode } = useTheme();
     const [activeTab, setActiveTab] = useState('overview');
+    
+    // Pending Receipts State
+    const [pendingReceipts, setPendingReceipts] = useState<PaginatedPendingReceipts | null>(null);
+    const [pendingPage, setPendingPage] = useState(0);
+    const [pendingLoading, setPendingLoading] = useState(true);
+    const [pendingError, setPendingError] = useState<string | null>(null);
+
+    // Completed Receipts State
+    const [completedReceipts, setCompletedReceipts] = useState<PaginatedPendingReceipts | null>(null);
+    const [completedPage, setCompletedPage] = useState(0);
+    const [completedLoading, setCompletedLoading] = useState(true);
+    const [completedError, setCompletedError] = useState<string | null>(null);
+
+    // Load pending receipts
+    useEffect(() => {
+        const loadPendingReceipts = async () => {
+            setPendingLoading(true);
+            try {
+                const data = await fetchPendingReceipts(pendingPage, 10);
+                setPendingReceipts(data);
+            } catch (err) {
+                setPendingError('Failed to load pending receipts');
+            } finally {
+                setPendingLoading(false);
+            }
+        };
+
+        loadPendingReceipts();
+    }, [pendingPage]);
+
+    // Load completed receipts
+    useEffect(() => {
+        const loadCompletedReceipts = async () => {
+            setCompletedLoading(true);
+            try {
+                const data = await fetchCompletedReceipts(completedPage, 10);
+                setCompletedReceipts(data);
+            } catch (err) {
+                setCompletedError('Failed to load completed receipts');
+            } finally {
+                setCompletedLoading(false);
+            }
+        };
+
+        loadCompletedReceipts();
+    }, [completedPage]);
+
+    const handlePendingPageChange = (page: number) => {
+        setPendingPage(page);
+    };
+
+    const handleCompletedPageChange = (page: number) => {
+        setCompletedPage(page);
+    };
 
     const formatMemberSince = (timestamp: number) => {
         return new Date(timestamp).toLocaleDateString('en-US', {
@@ -23,10 +78,26 @@ const NonProfitProfile: React.FC = () => {
     const renderTabContent = () => {
         switch (activeTab) {
             case 'pending':
-                return <PendingReceipts />;
+                return (
+                    <PendingReceipts
+                        paginatedData={pendingReceipts}
+                        currentPage={pendingPage}
+                        isLoading={pendingLoading}
+                        error={pendingError}
+                        onPageChange={handlePendingPageChange}
+                    />
+                );
             case 'completed':
-                return <CompletedReceipts />;
-            default: // overview
+                return (
+                    <CompletedReceipts
+                        paginatedData={completedReceipts}
+                        currentPage={completedPage}
+                        isLoading={completedLoading}
+                        error={completedError}
+                        onPageChange={handleCompletedPageChange}
+                    />
+                );
+            default:
                 return (
                     <div className={nonprofitStyles.overviewTab}>
                         <h2 className={nonprofitStyles.welcomeHeading}>Welcome to WellFed</h2>

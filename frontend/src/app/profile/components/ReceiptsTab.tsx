@@ -141,7 +141,7 @@ const ReceiptsTab: React.FC = () => {
                                     <td>${receipt.totalValue.toFixed(2)}</td>
                                     <td>
                                         <a
-                                            href={receipt.receiptFormUrl}
+                                            href={receipt.receiptUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className={styles.donateButton}
