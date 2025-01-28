@@ -10,6 +10,7 @@ import styles from '@/src/styles/Donate.module.css';
 import { useRouter } from 'next/router';
 import FilterBar from '@/src/app/donate/components/FilterBar';
 import Link from 'next/link';
+import { BusinessStatus } from '@/src/types/BusinessStatus';
 
 const DonationMap = dynamic(
   () => import('../app/donate/components/DonateMapComponent').then((mod) => mod.default),
@@ -21,7 +22,7 @@ const DonationMap = dynamic(
 
 const DonateMap = () => {
   const { isDarkMode } = useTheme();
-  const { currentUser, loading: authLoading } = useAuth();
+  const { currentUser, loading: authLoading, businessStatus } = useAuth();
   const router = useRouter();
   const [selectedLocation, setSelectedLocation] = useState<DonationLocation | null>(null);
   const [locations, setLocations] = useState<DonationLocation[]>([]);
@@ -31,6 +32,10 @@ const DonateMap = () => {
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [flyToUserFn, setFlyToUserFn] = useState<(() => void) | null>(null);
+
+  const canPostDonations =
+    (businessStatus !== BusinessStatus.NON_PROFIT_VERIFIED && 
+     businessStatus !== BusinessStatus.NON_PROFIT_UNVERIFIED);
 
   const handleFlyToUser = useCallback((fn: () => void) => {
     setFlyToUserFn(() => fn);
@@ -108,15 +113,17 @@ const DonateMap = () => {
         <div className={styles.container}>
           <div className={styles.sidebar}>
             <div className={styles.sidebarHeader}>
-              <Link
-                href={selectedLocation
-                  ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
-                  : '/post-donation'
-                }
-                className={styles.postDonationButton}
-              >
-                Post Donation
-              </Link>
+              {canPostDonations && (
+                <Link
+                  href={selectedLocation
+                    ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
+                    : '/post-donation'
+                  }
+                  className={styles.postDonationButton}
+                >
+                  Post Donation
+                </Link>
+              )}
               <p className={styles.totalLocations}>Total Locations: {filteredLocations.length}</p>
             </div>
 

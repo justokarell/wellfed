@@ -17,12 +17,19 @@ const PostDonationGuard: React.FC<PostDonationGuardProps> = ({ children }) => {
     const { isDarkMode } = useTheme();
 
     useEffect(() => {
-        if (!loading && (businessStatus === null || businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED)) {
+        if (!loading && (
+            businessStatus === BusinessStatus.NON_PROFIT_VERIFIED || 
+            businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED
+        )) {
             router.replace('/profile');
         }
     }, [businessStatus, loading, router]);
 
-    if (loading || businessStatus === null || businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED) {
+    // Show loading state while checking status OR if we know they're a non-profit (while redirecting)
+    if (loading || 
+        businessStatus === BusinessStatus.NON_PROFIT_VERIFIED || 
+        businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED
+    ) {
         return (
             <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
                 <NavBar />
