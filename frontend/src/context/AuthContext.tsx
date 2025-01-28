@@ -73,9 +73,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const logout = async () => {
-        await signOut(auth);
-        setBusinessStatus(null);
-        router.push('/login');
+        try {
+            await signOut(auth);
+            // Clear all localStorage and sessionStorage data
+            localStorage.clear();
+            sessionStorage.clear();
+            // You might want to keep certain theme preferences, in which case you could be more selective:
+            // localStorage.removeItem('specific-key');
+            // sessionStorage.removeItem('specific-key');
+        } catch (error) {
+            console.error('Error logging out:', error);
+        }
     };
 
     useEffect(() => {

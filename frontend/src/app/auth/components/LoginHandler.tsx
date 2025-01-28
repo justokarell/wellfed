@@ -24,6 +24,10 @@ const LoginHandler = ({ formData, children, setIsLoggingIn }: LoginHandlerProps)
         setIsLoggingIn(true);
 
         try {
+            // Clear any existing data before new login
+            localStorage.clear();
+            sessionStorage.clear();
+
             const { user } = await signInWithEmailAndPassword(
                 auth,
                 formData.email,
