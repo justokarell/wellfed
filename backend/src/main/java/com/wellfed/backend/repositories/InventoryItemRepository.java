@@ -1,0 +1,15 @@
+package com.wellfed.backend.repositories;
+
+import com.wellfed.backend.entities.InventoryItemEntity;
+import com.wellfed.backend.projections.InventoryItemsResponseProjection;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+import java.util.Collection;
+
+@Repository
+public interface InventoryItemRepository extends JpaRepository<InventoryItemEntity, Long> {
+    List<InventoryItemsResponseProjection> findByUserId(Long userId);
+    List<InventoryItemEntity> findAllByUserId(Long userId);
+    void deleteAllByExtIdIn(Collection<String> extIds);
+} 

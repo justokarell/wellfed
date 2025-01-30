@@ -1,0 +1,12 @@
+package com.wellfed.backend.dtosToFrontend;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class UserAutocompleteLookupDTO {
+    private String ein;
+    private String name;
+    private String address;
+}

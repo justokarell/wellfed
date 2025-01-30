@@ -1,0 +1,10 @@
+package com.wellfed.backend.dtosFromFrontend;
+
+import lombok.Data;
+
+@Data
+public class DonationRequestLineItemDTO {
+    private String itemName;
+    private String quantity;
+    private String unitCost;
+} 
