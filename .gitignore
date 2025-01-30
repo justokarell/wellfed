@@ -85,3 +85,6 @@ backend/src/main/resources/donationEventPdfs/
 backend/.env
 config/firebase/*
 !config/firebase/.gitkeep
+
+#Shell Scripts
+*.sh
