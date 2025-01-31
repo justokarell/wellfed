@@ -32,7 +32,7 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
                     JOIN exempt_organizations eo ON de.exempt_org_id = eo.id
                     JOIN donation_items di ON de.id = di.donation_event_id
            WHERE de.user_id = :userId
-           GROUP BY de.id, de.donation_date, eo.name, eo.ein
+           GROUP BY de.id, de.ext_id, de.donation_date, eo.name, eo.ein, de.total_value, de.verification_status
            ORDER BY de.donation_date DESC
            LIMIT :limit OFFSET :offset;
         """, nativeQuery = true)

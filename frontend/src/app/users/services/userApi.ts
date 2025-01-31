@@ -54,7 +54,8 @@ export const getUserBusinessDetails = async () => {
     const headers = await getAuthHeaders();
     const response = await fetch(`${API_BASE_URL}/users/business-details`, {
         method: 'GET',
-        headers
+        headers,
+        credentials: 'include'
     });
 
     if (!response.ok) {
