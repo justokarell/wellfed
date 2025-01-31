@@ -2,8 +2,9 @@
   "name": "frontend",
   "version": "1.0.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "cp .env.dev .env.local && next dev",
+    "build:dev": "cp .env.dev .env.local && next build",
+    "build:prod": "cp .env.prod .env.local && next build",
     "start": "next start"
   },
   "dependencies": {
