@@ -4,9 +4,18 @@ import Footer from '../common/components/layout/Footer';
 import styles from '../styles/Home.module.css';
 import TypewriterText from '../common/components/layout/TypewriterText';
 import { useTheme } from '../context/ThemeContext';
+import { useRouter } from 'next/router';
+import InteractiveBackground from '../common/components/animations/InteractiveBackground';
+import { useAuth } from '../context/AuthContext';
 
 const Home: React.FC = () => {
   const { isDarkMode } = useTheme();
+  const router = useRouter();
+  const { currentUser } = useAuth();
+
+  const handleSignUp = () => {
+    router.push('/signup');
+  };
 
   return (
     <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
@@ -14,65 +23,43 @@ const Home: React.FC = () => {
       <div className={styles.hero}>
         <div className={styles.mainContent}>
           <div className={styles.textContent}>
-            <h1 className={styles.title}>Seamlessly</h1>
+            <h1 className={styles.title}>Donate Food, Save Money.</h1>
             <TypewriterText
               phrases={[
-                "Get enhanced tax deductions!",
-                "Donate to local nonprofits",
-                "Find food donations",
-                "Solve hunger"
+                "Connect with local nonprofits",
+                "Make a difference today",
+                "Fight hunger together",
+                "Help eliminate food waste"
               ]}
               typingSpeed={10}
               deletingSpeed={30}
               delayBeforeDelete={1500}
               delayBeforeRestart={700}
             />
-            <p className={styles.description}>
-              Donate leftover food, and get rewarded with just a few buttons.<br />
-              Or, get notified when local businesses have food you need.
-            </p>
+            <div className={styles.description}>
+              <ul>
+                <li>Find non-profits within walking distance of your business</li>
+                <li>Itemize your donations in seconds with our smart tools</li>
+                <li>Write off up to 15% of your net income through donations</li>
+              </ul>
+            </div>
           </div>
           <div className={styles.imageContainer}>
-            <img src="/images/food-box.png" alt="Food Box" className={styles.heroImage} />
+            <InteractiveBackground />
           </div>
         </div>
-        <div className={styles.centeredButtonContainer}>
-          <div className={styles.buttonGroup}>
-            <button className={styles.primaryButton}>Donating?</button>
-            <button className={styles.primaryButton}>Need Donations?</button>
-            <button className={styles.secondaryButton}>Hungry?</button>
+        {!currentUser && (
+          <div className={styles.centeredButtonContainer}>
+            <div className={styles.buttonGroup}>
+              <button onClick={handleSignUp} className={styles.mainCTA}>Sign up today!</button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
-
-      <div className={styles.findDonationsSection}>
-        <div className={styles.findDonationsContent}>
-          <h2 className={styles.findDonationsTitle}>Find donations near you</h2>
-          <p className={styles.findDonationsDescription}>
-            Find businesses and organizations donating food near you
-          </p>
-          <div className={styles.findDonationsButtons}>
-            <button className={styles.primaryButton}>Donations</button>
-            <button className={styles.primaryButton}>or ...</button>
-          </div>
-        </div>
-      </div>
-
-      <div className={styles.letThemComeSection}>
-        <div className={styles.letThemComeContent}>
-          <h2 className={styles.letThemComeTitle}>Let them come to you</h2>
-          <div className={styles.letThemComeDescription}>
-            <p>Post what you need to our map.</p>
-            <p>Become discoverable to local food businesses.</p>
-            <p>They'll reach out to you if they have what you need.</p>
-          </div>
-          <button className={styles.primaryButton}>Create Account</button>
-        </div>
-      </div>
-
       <Footer isHomePage={true} />
     </div>
   );
 };
 
 export default Home;
+

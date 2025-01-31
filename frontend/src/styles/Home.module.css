@@ -97,30 +97,55 @@
 
 .title {
     font-family: 'Inter var', sans-serif;
-    font-size: 4.5rem;
-    font-weight: 600;
+    font-size: 5.5rem;
+    font-weight: 700;
     color: var(--heading-color);
     margin-bottom: 1rem;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     line-height: 1.1;
+    background: linear-gradient(to right, var(--heading-color), var(--typewriter-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: fadeIn 0.8s ease-out;
 }
 
 .typewriterText {
     font-family: 'Inter var', sans-serif;
-    font-size: 1.8rem;
+    font-size: 2rem;
     line-height: 1.4;
     color: var(--typewriter-color);
     margin: 1.5rem 0;
     min-height: 1.5em;
-    font-weight: 500;
+    font-weight: 600;
+    opacity: 0.9;
 }
 
 .description {
-    font-size: 1.25rem;
-    line-height: 1.6;
+    font-size: 1.35rem;
+    line-height: 1.7;
     color: var(--text-color);
-    margin: 1.5rem 0;
+    margin: 2rem 0;
     font-family: 'Inter var', sans-serif;
+    animation: slideUp 0.8s ease-out;
+}
+
+.description li {
+    margin: 1rem 0;
+    padding-left: 2rem;
+    position: relative;
+    list-style: none;
+}
+
+.description ul {
+    padding: 0;
+    margin: 0;
+}
+
+.description li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--typewriter-color);
 }
 
 .centeredButtonContainer {
@@ -141,35 +166,26 @@
     justify-content: center;
 }
 
-.primaryButton,
-.secondaryButton {
-    padding: 1.25rem 3rem;
-    font-size: 1.25rem;
-    border-radius: 12px;
+.mainCTA {
+    padding: 1.5rem 4rem;
+    font-size: 1.5rem;
+    border-radius: 16px;
     font-family: 'Inter var', sans-serif;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    min-width: 180px;
-}
-
-.primaryButton {
-    background-color: var(--primary-button-background);
+    background: linear-gradient(135deg, var(--primary-button-background), var(--typewriter-color));
     color: white;
     border: none;
+    transition: all 0.3s ease;
+    transform: translateY(0);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    letter-spacing: 0.02em;
 }
 
-.secondaryButton {
-    background-color: var(--secondary-button-background);
-    color: var(--secondary-button-color);
-    border: none;
-}
-
-.primaryButton:hover {
-    background-color: var(--primary-button-hover);
-}
-
-.secondaryButton:hover {
-    background-color: var(--secondary-button-hover);
+.mainCTA:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(135deg, var(--primary-button-hover), var(--typewriter-color));
 }
 
 .imageContainer {
@@ -180,12 +196,8 @@
     padding-left: 2rem;
     position: relative;
     z-index: 2;
-}
-
-.heroImage {
-    max-width: 70%;
-    height: auto;
-    border-radius: 8px;
+    min-height: 700px;
+    width: 100%;
 }
 
 .findDonationsSection {
@@ -342,14 +354,32 @@
         margin-top: 3rem;
     }
 
-    .heroImage {
-        max-width: 50%;
-    }
-
     .centeredButtonContainer {
         position: relative;
         transform: none;
         left: auto;
         margin-top: 3rem;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
