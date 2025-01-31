@@ -81,7 +81,7 @@ backend/src/main/resources/donationEventPdfs/
 #/backend/Exempt_Org_Docs
 
 # Environment variables
-.env
+.env.*
 backend/.env
 config/firebase/*
 !config/firebase/.gitkeep
