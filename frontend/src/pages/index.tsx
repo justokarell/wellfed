@@ -40,7 +40,7 @@ const Home: React.FC = () => {
               <ul>
                 <li>Find non-profits within walking distance of your business</li>
                 <li>Itemize your donations in seconds with our smart tools</li>
-                <li>Write off up to 15% of your net income through donations</li>
+                <li>Write off up to 15% of your taxable income through donations</li>
               </ul>
             </div>
           </div>
