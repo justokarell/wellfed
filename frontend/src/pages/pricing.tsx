@@ -24,14 +24,6 @@ const Pricing: React.FC = () => {
               The first 50 users of Freefare will be free forever.<br />
               Yes, you read that correctly.
             </p>
-            <p className={styles.explanation}>
-              We don't want to charge you for an empty app, or the "potential" to make
-              donations. That just makes it harder for everyone. After, we'll run a large
-              discount, and eventually we'll charge a small monthly subscription fee.
-            </p>
-            <p className={styles.explanation}>
-              For now, enjoy Freefare while it's free!
-            </p>
           </div>
 
           <div className={styles.card}>
