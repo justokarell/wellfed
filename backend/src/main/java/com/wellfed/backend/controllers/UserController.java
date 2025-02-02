@@ -45,7 +45,7 @@ public class UserController {
     @GetMapping("/business-details")
     public ResponseEntity<BusinessStatus> getUserDetails(Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
-        BusinessStatus status = userService.getUserBusinessStatus(firebaseUid);
+        BusinessStatus status = userService.getUserBusinessStatusEntryPoint(firebaseUid);
         return ResponseEntity.ok(status);
     }
 

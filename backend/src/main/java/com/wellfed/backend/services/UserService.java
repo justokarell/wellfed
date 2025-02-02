@@ -86,7 +86,11 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    public BusinessStatus getUserBusinessStatus(String firebaseUid) {
+    public BusinessStatus getUserBusinessStatusEntryPoint(String firebaseUid) {
+        return getUserBusinessStatus(firebaseUid);
+    }
+
+    private BusinessStatus getUserBusinessStatus(String firebaseUid) {
         return userRepository.findBusinessStatusByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new CustomResourceNotFoundException("User not found"));
     }

@@ -264,7 +264,11 @@ public class DonationReceiptService {
     }
 
     @Transactional
-    public void handleReceiptSubmission(String token, String signature, boolean termsAccepted, String timezone) {
+    public void handleReceiptSubmissionEntryPoint(String token, String signature, boolean termsAccepted, String timezone) {
+        handleReceiptSubmission(token, signature, termsAccepted, timezone);
+    }
+
+    private void handleReceiptSubmission(String token, String signature, boolean termsAccepted, String timezone) {
         if (!termsAccepted) {
             throw new CustomIllegalArgumentException("Terms must be accepted to verify the receipt");
         }
@@ -320,7 +324,11 @@ public class DonationReceiptService {
         }
     }
 
-    public PaginatedReceiptsDTO getPendingReceipts(String firebaseUid, int page, int size) {
+    public PaginatedReceiptsDTO getPendingReceiptsEntryPoint(String firebaseUid, int page, int size) {
+        return getPendingReceipts(firebaseUid, page, size);
+    }
+
+    private PaginatedReceiptsDTO getPendingReceipts(String firebaseUid, int page, int size) {
         List<ReceiptDTO> pendingReceipts = donationEventRepository
             .findPendingReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
             .stream()
@@ -352,7 +360,11 @@ public class DonationReceiptService {
         return response;
     }
 
-    public PaginatedReceiptsDTO getCompletedReceipts(String firebaseUid, int page, int size) {
+    public PaginatedReceiptsDTO getCompletedReceiptsEntryPoint(String firebaseUid, int page, int size) {
+        return getCompletedReceipts(firebaseUid, page, size);
+    }
+
+    private PaginatedReceiptsDTO getCompletedReceipts(String firebaseUid, int page, int size) {
         List<ReceiptDTO> completedReceipts = donationEventRepository
             .findCompletedReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
             .stream()

@@ -33,7 +33,7 @@ public class DonationReceiptController {
     @PostMapping("/ext-confirm")
     public ResponseEntity<?> confirmReceipt(@RequestBody DonationReceiptExternalVerificationDTO request) {
         try {
-            donationReceiptService.handleReceiptSubmission(
+            donationReceiptService.handleReceiptSubmissionEntryPoint(
                 request.getToken(), 
                 request.getSignature(),
                 request.isTermsAccepted(),
@@ -54,7 +54,7 @@ public class DonationReceiptController {
         @RequestParam(defaultValue = "10") int size
     ) {
         String firebaseUid = authentication.getPrincipal().toString();
-        return ResponseEntity.ok(donationReceiptService.getPendingReceipts(firebaseUid, page, size));
+        return ResponseEntity.ok(donationReceiptService.getPendingReceiptsEntryPoint(firebaseUid, page, size));
     }
 
     @GetMapping("/completed")
@@ -64,6 +64,6 @@ public class DonationReceiptController {
         @RequestParam(defaultValue = "10") int size
     ) {
         String firebaseUid = authentication.getPrincipal().toString();
-        return ResponseEntity.ok(donationReceiptService.getCompletedReceipts(firebaseUid, page, size));
+        return ResponseEntity.ok(donationReceiptService.getCompletedReceiptsEntryPoint(firebaseUid, page, size));
     }
 }
