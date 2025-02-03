@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/src/config/firebase';
+import { useAuth } from '@/src/context/AuthContext';
 
 interface LoginHandlerProps {
     formData: {
@@ -16,6 +15,7 @@ const LoginHandler = ({ formData, children, setIsLoggingIn }: LoginHandlerProps)
     const router = useRouter();
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const { login } = useAuth();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -28,16 +28,10 @@ const LoginHandler = ({ formData, children, setIsLoggingIn }: LoginHandlerProps)
             localStorage.clear();
             sessionStorage.clear();
 
-            const { user } = await signInWithEmailAndPassword(
-                auth,
-                formData.email,
-                formData.password
-            );
-
-            if (!user.emailVerified) {
-                throw new Error('Please verify your email before logging in');
-            }
-
+            // Wait for the full login process to complete
+            await login(formData.email, formData.password);
+            
+            // Only redirect after we have confirmation that everything is set up
             await router.replace('/profile');
         } catch (err: any) {
             if (err.code === 'auth/invalid-credential') {

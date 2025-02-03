@@ -17,7 +17,7 @@ import { getUserBusinessDetails } from '../app/users/services/userApi';
 interface AuthContextType {
     currentUser: User | null;
     signup: (email: string, password: string, displayName?: string) => Promise<void>;
-    login: (email: string, password: string) => Promise<void>;
+    login: (email: string, password: string) => Promise<BusinessStatus | null>;
     logout: () => Promise<void>;
     loading: boolean;
     isEmailVerified: boolean;
@@ -61,15 +61,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             throw new Error('Please verify your email before logging in');
         }
 
+        setCurrentUser(user);
+        setIsEmailVerified(user.emailVerified);
+
         try {
             const userDetails = await getUserBusinessDetails();
             setBusinessStatus(userDetails);
             localStorage.setItem('businessStatus', JSON.stringify(userDetails));
+            return userDetails;
         } catch (error) {
+            console.error('Error fetching business status:', error);
+            throw error;
         }
-
-        setCurrentUser(user);
-        setIsEmailVerified(user.emailVerified);
     };
 
     const logout = async () => {
