@@ -78,9 +78,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             // Clear all localStorage and sessionStorage data
             localStorage.clear();
             sessionStorage.clear();
-            // You might want to keep certain theme preferences, in which case you could be more selective:
-            // localStorage.removeItem('specific-key');
-            // sessionStorage.removeItem('specific-key');
+            // Redirect to login page after successful logout
+            router.replace('/login');
         } catch (error) {
             console.error('Error logging out:', error);
         }
