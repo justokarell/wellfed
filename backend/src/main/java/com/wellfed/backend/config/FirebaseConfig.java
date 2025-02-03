@@ -17,7 +17,7 @@ import java.util.Base64;
 @Configuration
 public class FirebaseConfig {
 
-    @Value("${google.application.credentials.base64}")
+    @Value("${google.application.firebase.credentials.base64}")
     private String googleApplicationCredentialsBase64;
 
     @PostConstruct
@@ -35,7 +35,7 @@ public class FirebaseConfig {
                         log.info("Firebase Admin SDK initialized successfully using credentials file");
                     }
                 } else {
-                    log.error("GOOGLE_APPLICATION_CREDENTIALS environment variable not found");
+                    log.error("GOOGLE_APPLICATION_FIREBASE_CREDENTIALS environment variable not found");
                     throw new RuntimeException("Firebase credentials file path not found in environment variables");
                 }
 
