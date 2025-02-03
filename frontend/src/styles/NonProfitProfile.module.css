@@ -462,3 +462,13 @@
     color: var(--text-secondary);
     backdrop-filter: blur(1px);
 }
+
+.noDataMessage {
+    color: var(--text-primary);
+    text-align: center;
+    padding: 1rem;
+    font-size: 1rem;
+    background: var(--card-background);
+    border-radius: 8px;
+    margin: 1rem 0;
+}

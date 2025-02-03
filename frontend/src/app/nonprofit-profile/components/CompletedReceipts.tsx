@@ -18,10 +18,10 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
     error,
     onPageChange
 }) => {
-    if (isLoading) return <div>Loading completed receipts...</div>;
+    if (isLoading) return <div className={styles.noDataMessage}>Loading completed receipts...</div>;
     if (error) return <div className="text-danger">{error}</div>;
     if (!paginatedData || paginatedData.receipts.length === 0) {
-        return <div>No completed receipts found.</div>;
+        return <div className={styles.noDataMessage}>No completed receipts found.</div>;
     }
 
     return (

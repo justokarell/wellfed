@@ -18,10 +18,10 @@ export const PendingReceipts: React.FC<PendingReceiptsProps> = ({
     error,
     onPageChange
 }) => {
-    if (isLoading) return <div>Loading pending receipts...</div>;
+    if (isLoading) return <div className={styles.noDataMessage}>Loading pending receipts...</div>;
     if (error) return <div className="text-danger">{error}</div>;
     if (!paginatedData || paginatedData.receipts.length === 0) {
-        return <div>No pending receipts found.</div>;
+        return <div className={styles.noDataMessage}>No pending receipts found.</div>;
     }
 
     return (
