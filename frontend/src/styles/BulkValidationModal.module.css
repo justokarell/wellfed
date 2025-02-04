@@ -22,6 +22,8 @@
     border: 1px solid var(--border-color);
     border-radius: 4px;
     font-size: 1rem;
+    background-color: var(--card-background);
+    color: var(--text-primary);
 }
 
 .note {
@@ -243,4 +245,18 @@
 :global([data-bs-theme='light']) .detailLabel,
 :global([data-bs-theme='light']) .detailValue {
     color: #6c757d;
+}
+
+/* Update dark mode input styles */
+:global([data-bs-theme='dark']) .input {
+    background-color: #2c3034;
+    border-color: #495057;
+    color: #fff;
+}
+
+/* Update light mode input styles */
+:global([data-bs-theme='light']) .input {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+    color: #212529;
 }
