@@ -72,7 +72,7 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
                 de.donation_date >= CAST(:startDate AS timestamp with time zone) AT TIME ZONE :timezone)
            AND (:endDate IS NULL OR 
                 de.donation_date < CAST(:endDate AS timestamp with time zone) AT TIME ZONE 'UTC' AT TIME ZONE :timezone + INTERVAL '1 day')
-           GROUP BY de.id, de.donation_date, eo.name
+           GROUP BY de.id, de.donation_date, eo.name, eo.ein, de.total_value, de.verification_status
            ORDER BY de.donation_date DESC
         """, nativeQuery = true)
     List<DonationHistoryResponseProjection> findAllByUserIdAndDateRange(
