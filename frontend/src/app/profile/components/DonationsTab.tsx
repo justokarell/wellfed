@@ -223,11 +223,11 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         setModalKey(prev => prev + 1);
     }, []);
 
-    const handleBulkValidationSuccess = useCallback((validatedDonationIds: string[]) => {
+    const handleBulkValidationSuccess = useCallback((validatedDonationIds: string[], verificationStatus: 'PENDING_EMAIL' | 'PENDING_NONPROFIT') => {
         setLocalDonations(prevDonations =>
             prevDonations.map(donation =>
                 validatedDonationIds.includes(donation.extId)
-                    ? { ...donation, verificationStatus: 'PENDING' }
+                    ? { ...donation, verificationStatus }
                     : donation
             )
         );
@@ -336,6 +336,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                                 checked={selectedDonations.includes(donation.extId)}
                                                 onChange={(e) => handleSelectDonation(donation.extId, e.target.checked)}
                                                 disabled={donation.verificationStatus === 'VERIFIED_BY_NONPROFIT' ||
+                                                    donation.verificationStatus === 'VERIFIED_BY_EMAIL' ||
                                                     donation.verificationStatus === 'MANUALLY_VERIFIED'}
                                             />
                                         </td>
@@ -361,10 +362,11 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                         <td className={styles.verificationCell}>
                                             {donation.verificationStatus === 'UNVERIFIED' ? (
                                                 <FaTimes className={styles.unverifiedIcon} />
-                                            ) : donation.verificationStatus === 'PENDING' ? (
+                                            ) : donation.verificationStatus === 'PENDING_EMAIL' || donation.verificationStatus === 'PENDING_NONPROFIT' ? (
                                                 <FaPaperPlane className={styles.pendingIcon} />
                                             ) : (donation.verificationStatus === 'MANUALLY_VERIFIED' ||
-                                                donation.verificationStatus === 'VERIFIED_BY_NONPROFIT') ? (
+                                                donation.verificationStatus === 'VERIFIED_BY_NONPROFIT' ||
+                                                donation.verificationStatus === 'VERIFIED_BY_EMAIL') ? (
                                                 <FaCheck className={styles.verifiedIcon} />
                                             ) : (
                                                 <FaTimes className={styles.unverifiedIcon} />
@@ -457,7 +459,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     show={showBulkValidationModal}
                     onHide={() => setShowBulkValidationModal(false)}
                     selectedDonations={localDonations.filter(d => selectedDonations.includes(d.extId))}
-                    onSuccess={() => handleBulkValidationSuccess(selectedDonations)}
+                    onSuccess={(ids, status) => handleBulkValidationSuccess(ids, status)}
                 />
             )}
         </div>

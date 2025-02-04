@@ -100,7 +100,7 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
         JOIN users u ON de.user_id = u.id
         JOIN users recipient ON de.recipient_user_id = recipient.id
         WHERE recipient.firebase_uid = :firebaseUid
-        AND de.verification_status = 'PENDING'
+        AND de.verification_status IN ('PENDING_EMAIL', 'PENDING_NONPROFIT')
         ORDER BY de.donation_date DESC
         LIMIT :limit OFFSET :offset
         """, nativeQuery = true)
@@ -122,7 +122,7 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
         JOIN users u ON de.user_id = u.id
         JOIN users recipient ON de.recipient_user_id = recipient.id
         WHERE recipient.firebase_uid = :firebaseUid
-        AND de.verification_status != 'PENDING'
+        AND de.verification_status NOT IN('PENDING_EMAIL', 'PENDING_NONPROFIT')
         ORDER BY de.donation_date DESC
         LIMIT :limit OFFSET :offset
         """, nativeQuery = true)

@@ -34,8 +34,8 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
     List<UserAutocompleteLookupProjection> findByEinStartsWith(@Param("ein") String ein);
 
     @Query("""
-        SELECT u FROM UserEntity u 
-        WHERE u.firebaseUid = :firebaseUid 
+        SELECT u FROM UserEntity u
+        WHERE u.firebaseUid = :firebaseUid
         OR (:ein IS NOT NULL AND u.ein = :ein AND u.businessStatus = 'NON_PROFIT_VERIFIED')
     """)
     List<UserEntity> findDonorAndRecipient(

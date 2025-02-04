@@ -5,7 +5,6 @@ import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
 import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.exceptions.UserNotFoundException;
 import com.wellfed.backend.repositories.UserRepository;
-import org.springframework.core.env.Environment;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -62,8 +61,6 @@ public class DonationReceiptService {
 
     private final EmailService emailService;
 
-    private Environment environment;
-
     @Value("${public.backend.url}")
     private String publicBackendUrl;
 
@@ -117,7 +114,8 @@ public class DonationReceiptService {
     private void generateAndSendBulkReceipts(String firebaseUid, DonationReceiptRequestDTO request) {
         List<UserEntity> users = userRepository.findDonorAndRecipient(firebaseUid, request.getRecipientEin());
         
-        UserEntity user = users.stream()
+        // See if user exists
+        users.stream()
             .filter(u -> u.getFirebaseUid().equals(firebaseUid))
             .findFirst()
             .orElseThrow(() -> new UserNotFoundException("User not found"));
@@ -144,9 +142,15 @@ public class DonationReceiptService {
                 uploadedKeys.add(s3Key);
                 
                 // Set recipient info based on what was provided
-                donation.setRecipientUser(recipientUser);
-                donation.setRecipientEmail(recipientUser != null ? recipientUser.getEmail() : request.getRecipientEmail());
-                
+                if (recipientUser != null) {
+                    donation.setRecipientUser(recipientUser);
+                    donation.setRecipientEmail(recipientUser.getEmail());
+                    donation.setVerificationStatus(DonationVerificationStatus.PENDING_NONPROFIT);
+                } else {
+                    donation.setRecipientEmail(request.getRecipientEmail());
+                    donation.setVerificationStatus(DonationVerificationStatus.PENDING_EMAIL);
+                }
+
                 updatedDonations.add(donation);
             }
             
@@ -180,7 +184,6 @@ public class DonationReceiptService {
         // Store just the key in the database, but include the prefix
         donation.setReceiptFormUrl(unsignedReceiptsPrefix + "/" + s3Key + ".html");
         donation.setReceiptToken(receiptToken);
-        donation.setVerificationStatus(DonationVerificationStatus.PENDING);
         donation.setReceiptFormGeneratedAt(Instant.now());
 
         return unsignedReceiptsPrefix + "/" + s3Key + ".html";
@@ -195,7 +198,7 @@ public class DonationReceiptService {
         return templateEngine.process("receipt-form", context);
     }
 
-    private String uploadReceiptForm(String htmlContent, String token) {
+    private void uploadReceiptForm(String htmlContent, String token) {
         String s3Key = String.format("%s/%s.html", unsignedReceiptsPrefix, token);
         try {
             PutObjectRequest putObjectRequest = PutObjectRequest.builder()
@@ -209,7 +212,6 @@ public class DonationReceiptService {
         } catch (S3Exception e) {
             throw new CustomRuntimeException("Failed to upload receipt form to S3");
         }
-        return s3Key;
     }
 
     private void deleteFromS3(String key) {
@@ -291,10 +293,14 @@ public class DonationReceiptService {
             s3Key = String.format("%s/%s.pdf", signedReceiptsPrefix, token);
             uploadSignedReceipt(pdfContent, s3Key);
 
-            // Update donation status
-            donation.setVerificationStatus(DonationVerificationStatus.VERIFIED_BY_NONPROFIT);
-            donation.setSignedReceiptUrl(s3Key);
+            // Update donation status;
+            if (donation.getVerificationStatus() == DonationVerificationStatus.PENDING_EMAIL) {
+                donation.setVerificationStatus(DonationVerificationStatus.VERIFIED_BY_EMAIL);
+            } else {
+                donation.setVerificationStatus(DonationVerificationStatus.VERIFIED_BY_NONPROFIT);
+            }
 
+            donation.setSignedReceiptUrl(s3Key);
             donationEventRepository.save(donation);
         } catch (Exception e) {
             // If S3 upload was completed but database transaction failed, cleanup the S3 object

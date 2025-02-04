@@ -4,7 +4,6 @@ import com.wellfed.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
 import com.wellfed.backend.projections.ExemptOrgAutocompleteLookupProjection;
 import com.wellfed.backend.repositories.UserRepository;
 import com.wellfed.backend.repositories.DonationEventRepository;
-import com.wellfed.backend.repositories.DonationItemRepository;
 import com.wellfed.backend.repositories.ExemptOrgRepository;
 import com.wellfed.backend.dtosFromFrontend.DonationRequestDTO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,13 +33,7 @@ public class DonationService {
     private DonationEventRepository donationEventRepository;
 
     @Autowired
-    private DonationItemRepository donationItemRepository;
-
-    @Autowired
     private ExemptOrgRepository exemptOrgRepository;
-
-    @Autowired
-    private PdfGenerationService pdfGenerationService;
 
     public List<ExemptOrgAutocompleteLookupDTO> einLookupEntryPoint(String ein) {
         return einLookup(ein);
