@@ -5,13 +5,21 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
 
-    <changeSet id="1736109331-fix-donation-items-cascade" author="maxmattappillil">
-        <!-- Drop the existing foreign key constraint if it exists -->
+    <!-- First changeset: Drop the constraint if it exists -->
+    <changeSet id="1738691408-1-drop-donation-item-donation-event-constraint-if-exists" author="maxmattappillil">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists 
+                foreignKeyName="fk_donation_item_donation_event"
+                foreignKeyTableName="donation_items"/>
+        </preConditions>
+        
         <dropForeignKeyConstraint 
             baseTableName="donation_items" 
             constraintName="fk_donation_item_donation_event"/>
+    </changeSet>
 
-        <!-- Recreate the foreign key constraint with CASCADE -->
+    <!-- Second changeset: Add the new constraint with CASCADE -->
+    <changeSet id="1738691408-2-add-donation-item-donation-event-cascade-constraint" author="maxmattappillil">
         <addForeignKeyConstraint
             baseTableName="donation_items"
             baseColumnNames="donation_event_id"

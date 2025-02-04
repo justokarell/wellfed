@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="1738691409-1-add-donation-events-primary-key" author="maxmattappillil">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <primaryKeyExists tableName="donation_events"/>
+            </not>
+        </preConditions>
+        <addPrimaryKey 
+            tableName="donation_events"
+            columnNames="id"
+            constraintName="donation_events_pkey"/>
+    </changeSet>
+
+    <changeSet id="1738691409-2-add-donation-items-primary-key" author="maxmattappillil">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <primaryKeyExists tableName="donation_items"/>
+            </not>
+        </preConditions>
+        <addPrimaryKey 
+            tableName="donation_items"
+            columnNames="id"
+            constraintName="donation_items_pkey"/>
+    </changeSet>
+
+</databaseChangeLog> 
