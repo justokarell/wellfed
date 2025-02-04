@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="1736109331-fix-donation-items-cascade" author="maxmattappillil">
+        <!-- Drop the existing foreign key constraint if it exists -->
+        <dropForeignKeyConstraint 
+            baseTableName="donation_items" 
+            constraintName="fk_donation_item_donation_event"/>
+
+        <!-- Recreate the foreign key constraint with CASCADE -->
+        <addForeignKeyConstraint
+            baseTableName="donation_items"
+            baseColumnNames="donation_event_id"
+            referencedTableName="donation_events"
+            referencedColumnNames="id"
+            constraintName="fk_donation_item_donation_event"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog> 
