@@ -1018,31 +1018,49 @@
 }
 
 .verifiedIcon {
-    color: #22c55e;
+    color: #22c55e;  /* Keep nonprofit verification green */
     font-size: 1.2rem;
 }
 
-.unverifiedIcon {
-    color: #ef4444;
+.emailVerifiedIcon {
+    color: #06b6d4;  /* Cyan for email verification */
+    font-size: 1.2rem;
+}
+
+.manuallyVerifiedIcon {
+    color: #ec4899;  /* Pink instead of rose red */
     font-size: 1.2rem;
 }
 
 .pendingIcon {
-    color: #f59e0b;
+    color: #f59e0b;  /* Orange for pending */
     font-size: 1.2rem;
 }
 
-/* Dark mode variants if needed */
+.unverifiedIcon {
+    color: #ef4444;  /* Red for unverified */
+    font-size: 1.2rem;
+}
+
+/* Dark mode variants */
 :global([data-bs-theme='dark']) .verifiedIcon {
     color: #4ade80;
 }
 
-:global([data-bs-theme='dark']) .unverifiedIcon {
-    color: #f87171;
+:global([data-bs-theme='dark']) .emailVerifiedIcon {
+    color: #22d3ee;  /* Lighter cyan for dark mode */
+}
+
+:global([data-bs-theme='dark']) .manuallyVerifiedIcon {
+    color: #f472b6;  /* Lighter pink for dark mode */
 }
 
 :global([data-bs-theme='dark']) .pendingIcon {
     color: #fbbf24;
+}
+
+:global([data-bs-theme='dark']) .unverifiedIcon {
+    color: #f87171;
 }
 
 .verificationInfo {
@@ -1261,13 +1279,6 @@
     margin-top: 0.5rem;
 }
 
-.manuallyVerifiedIcon {
-    color: #22c55e;  /* Same green as verified */
-    font-size: 1.2rem;
-    position: relative;
-    display: inline-block;  /* Needed for absolute positioning of asterisk */
-}
-
 .manuallyVerifiedIcon::after {
     content: '*';
     position: absolute;
@@ -1279,10 +1290,6 @@
 }
 
 /* Dark mode variant */
-:global([data-bs-theme='dark']) .manuallyVerifiedIcon {
-    color: #4ade80;
-}
-
 :global([data-bs-theme='dark']) .manuallyVerifiedIcon::after {
     color: #fbbf24;  /* Lighter orange for dark mode */
 }

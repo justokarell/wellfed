@@ -2,12 +2,10 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import DonationVerificationModal from '@/src/common/components/DonationVerificationModal';
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
-import { DonationItem } from '../types/DonationItemType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
-import { FaCheck, FaTimes, FaShieldAlt, FaChevronDown, FaPaperPlane, FaCheckCircle, FaTimesCircle, FaUserCheck } from 'react-icons/fa';
+import { FaShieldAlt, FaChevronDown, FaPaperPlane, FaTimesCircle, FaUserCheck } from 'react-icons/fa';
 import { RiMailCheckFill } from "react-icons/ri";
 import { MdEditDocument } from "react-icons/md";
-import DonationConfirmationForm from '@/src/common/forms/DonationConfirmationForm';
 import { useAuth } from '@/src/context/AuthContext';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
 
@@ -28,7 +26,7 @@ const StatusLegend = () => (
             <span>Verified by Nonprofit</span>
         </div>
         <div className={styles.legendItem}>
-            <RiMailCheckFill className={styles.verifiedIcon} />
+            <RiMailCheckFill className={styles.emailVerifiedIcon} />
             <span>Verified by Email</span>
         </div>
         <div className={styles.legendItem}>
@@ -269,7 +267,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             case 'VERIFIED_BY_NONPROFIT':
                 return <FaUserCheck className={styles.verifiedIcon} />;
             case 'VERIFIED_BY_EMAIL':
-                return <RiMailCheckFill className={styles.verifiedIcon} />;
+                return <RiMailCheckFill className={styles.emailVerifiedIcon} />;
             case 'MANUALLY_VERIFIED':
                 return <MdEditDocument className={styles.manuallyVerifiedIcon} />;
             case 'PENDING_EMAIL':
