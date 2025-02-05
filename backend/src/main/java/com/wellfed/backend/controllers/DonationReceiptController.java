@@ -24,7 +24,7 @@ public class DonationReceiptController {
     }
 
     @PostMapping("/bulk-validate")
-    public ResponseEntity<Void> generateBulkReceiptWebforms(Authentication authentication, @RequestBody DonationReceiptRequestDTO request) {
+    public ResponseEntity<Void> generateBulkReceiptWebform(Authentication authentication, @RequestBody DonationReceiptRequestDTO request) {
         String firebaseUid = authentication.getPrincipal().toString();
         donationReceiptService.generateAndSendBulkReceiptsEntryPoint(firebaseUid, request);
         return ResponseEntity.ok().build();
@@ -45,6 +45,13 @@ public class DonationReceiptController {
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("Failed to process confirmation");
         }
+    }
+
+    @PostMapping("/manually-verify")
+    public ResponseEntity<Void> manuallyVerifyReceipts(Authentication authentication, @RequestBody DonationReceiptRequestDTO request) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        donationReceiptService.generateAndConfirmBulkReceiptsManuallyEntryPoint(firebaseUid, request);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/pending")

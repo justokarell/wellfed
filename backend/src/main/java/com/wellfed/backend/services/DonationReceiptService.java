@@ -38,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.temporal.ChronoUnit;
 import java.time.ZonedDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 @Slf4j
 @Service
@@ -104,6 +105,75 @@ public class DonationReceiptService {
 
         this.templateEngine = new TemplateEngine();
         this.templateEngine.setTemplateResolver(templateResolver);
+    }
+
+    @Transactional
+    public void generateAndConfirmBulkReceiptsManuallyEntryPoint(String firebaseUid, DonationReceiptRequestDTO request) {
+        generateAndConfirmBulkReceiptsManually(firebaseUid, request);
+    }
+
+    private void generateAndConfirmBulkReceiptsManually(String firebaseUid, DonationReceiptRequestDTO request) {
+        // See if user exists
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
+                request.getDonations().stream()
+                        .map(DonationHistoryResponseDTO::getExtId)
+                        .collect(Collectors.toList())
+        );
+
+        // Track successful uploads to handle rollback if needed
+        List<String> uploadedKeys = new ArrayList<>();
+        List<DonationEventEntity> updatedDonations = new ArrayList<>();
+
+        try {
+            // Process each donation
+            for (DonationEventEntity donation : donations) {
+                String receiptToken = UUID.randomUUID().toString();
+                donation.setReceiptToken(receiptToken);
+
+                // Set verification/confirmation time to now
+                Instant confirmationTime = Instant.now();
+
+                donation.setReceiptFormGeneratedAt(confirmationTime);
+                donation.setVerifiedAt(confirmationTime);
+                donation.setVerificationStatus(DonationVerificationStatus.MANUALLY_VERIFIED);
+
+
+                // Generate PDF directly
+                byte[] pdfContent = pdfGenerationService.generateSignedPdf(
+                    donation, 
+                    String.format("Self-verified by %s on %s", 
+                        user.getDisplayName(),
+                        ZonedDateTime.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy"))
+                    )
+                );
+
+                // Upload to S3
+                String s3Key = String.format("%s/%s.pdf", signedReceiptsPrefix, receiptToken);
+                uploadSignedReceipt(pdfContent, s3Key);
+                uploadedKeys.add(s3Key);
+
+                // Update donation with signed receipt URL
+                donation.setSignedReceiptUrl(s3Key);
+                updatedDonations.add(donation);
+            }
+
+            // All uploads successful, now save to database
+            donationEventRepository.saveAll(updatedDonations);
+
+        } catch (Exception e) {
+            // Rollback S3 uploads
+            for (String key : uploadedKeys) {
+                try {
+                    deleteFromS3(key);
+                } catch (Exception deleteError) {
+                    log.error("Failed to delete S3 object during rollback: " + key, deleteError);
+                }
+            }
+            throw e; // Re-throw to trigger transaction rollback
+        }
     }
 
     @Transactional
