@@ -4,7 +4,9 @@ import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { DonationItem } from '../types/DonationItemType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
-import { FaCheck, FaTimes, FaShieldAlt, FaChevronDown, FaPaperPlane } from 'react-icons/fa';
+import { FaCheck, FaTimes, FaShieldAlt, FaChevronDown, FaPaperPlane, FaCheckCircle, FaTimesCircle, FaUserCheck } from 'react-icons/fa';
+import { RiMailCheckFill } from "react-icons/ri";
+import { MdEditDocument } from "react-icons/md";
 import DonationConfirmationForm from '@/src/common/forms/DonationConfirmationForm';
 import { useAuth } from '@/src/context/AuthContext';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
@@ -18,6 +20,31 @@ interface DonationsTabProps {
     onPageChange: (page: number) => void;
     totalValue: string;
 }
+
+const StatusLegend = () => (
+    <div className={styles.statusLegend}>
+        <div className={styles.legendItem}>
+            <FaUserCheck className={styles.verifiedIcon} />
+            <span>Verified by Nonprofit</span>
+        </div>
+        <div className={styles.legendItem}>
+            <RiMailCheckFill className={styles.verifiedIcon} />
+            <span>Verified by Email</span>
+        </div>
+        <div className={styles.legendItem}>
+            <MdEditDocument className={styles.manuallyVerifiedIcon} />
+            <span>Self-Verified</span>
+        </div>
+        <div className={styles.legendItem}>
+            <FaPaperPlane className={styles.pendingIcon} />
+            <span>Pending Verification</span>
+        </div>
+        <div className={styles.legendItem}>
+            <FaTimesCircle className={styles.unverifiedIcon} />
+            <span>Unverified</span>
+        </div>
+    </div>
+);
 
 const DonationsTab: React.FC<DonationsTabProps> = ({
     donations = [],
@@ -223,16 +250,35 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         setModalKey(prev => prev + 1);
     }, []);
 
-    const handleBulkValidationSuccess = useCallback((validatedDonationIds: string[], verificationStatus: 'PENDING_EMAIL' | 'PENDING_NONPROFIT') => {
+    const handleBulkValidationSuccess = useCallback((
+        validatedDonationIds: string[], 
+        status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'MANUALLY_VERIFIED'
+    ) => {
         setLocalDonations(prevDonations =>
             prevDonations.map(donation =>
                 validatedDonationIds.includes(donation.extId)
-                    ? { ...donation, verificationStatus }
+                    ? { ...donation, verificationStatus: status }
                     : donation
             )
         );
         setSelectedDonations([]); // Clear selections after successful validation
     }, []);
+
+    const getVerificationIcon = (status: DonationHistory['verificationStatus']) => {
+        switch (status) {
+            case 'VERIFIED_BY_NONPROFIT':
+                return <FaUserCheck className={styles.verifiedIcon} />;
+            case 'VERIFIED_BY_EMAIL':
+                return <RiMailCheckFill className={styles.verifiedIcon} />;
+            case 'MANUALLY_VERIFIED':
+                return <MdEditDocument className={styles.manuallyVerifiedIcon} />;
+            case 'PENDING_EMAIL':
+            case 'PENDING_NONPROFIT':
+                return <FaPaperPlane className={styles.pendingIcon} />;
+            case 'UNVERIFIED':
+                return <FaTimesCircle className={styles.unverifiedIcon} />;
+        }
+    };
 
     if (error) {
         return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
@@ -248,8 +294,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     }
 
     return (
-        <div>
-            <div className={styles.sectionHeader}>
+        <div className={styles.donationsTab}>
+            <div className={styles.tabActions}>
                 <div className={styles.titleSection}>
                     <h2 className={styles.sectionTitle}>Donation History</h2>
                     {selectedDonations.length > 0 && (
@@ -261,27 +307,24 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                         </button>
                     )}
                 </div>
-                <div className={styles.tableActions}>
+                <div className={styles.exportSection}>
                     <div className={styles.dateRangeInputs}>
-                        <div className={styles.dateInputGroup}>
-                            <input
-                                type="date"
-                                value={startDate}
-                                onChange={handleStartDateChange}
-                                className={`${styles.dateInput} ${dateError ? styles.dateInputError : ''}`}
-                                placeholder="Start Date"
-                                max={new Date().toISOString().split('T')[0]}
-                            />
-                            <input
-                                type="date"
-                                value={endDate}
-                                onChange={handleEndDateChange}
-                                className={`${styles.dateInput} ${dateError ? styles.dateInputError : ''}`}
-                                placeholder="End Date"
-                                max={new Date().toISOString().split('T')[0]}
-                            />
-                            {dateError && <div className={styles.dateErrorMessage}>{dateError}</div>}
-                        </div>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={handleStartDateChange}
+                            className={`${styles.dateInput} ${dateError ? styles.dateInputError : ''}`}
+                            placeholder="Start Date"
+                            max={new Date().toISOString().split('T')[0]}
+                        />
+                        <input
+                            type="date"
+                            value={endDate}
+                            onChange={handleEndDateChange}
+                            className={`${styles.dateInput} ${dateError ? styles.dateInputError : ''}`}
+                            placeholder="End Date"
+                            max={new Date().toISOString().split('T')[0]}
+                        />
                     </div>
                     <button
                         className={styles.exportButton}
@@ -292,10 +335,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     </button>
                 </div>
             </div>
-            <div
-                ref={tableContainerRef}
-                className={styles.donationsTableContainer}
-            >
+            <StatusLegend />
+            <div ref={tableContainerRef} className={styles.donationsTableContainer}>
                 <div className={styles.tableHeader}>
                     <div className={styles.spinnerContainer}>
                         {loading && <div className={styles.headerSpinner} />}
@@ -320,7 +361,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             <th style={{ width: '250px' }}>Submission Date</th>
                             <th style={{ width: '400px' }}>Organization</th>
                             <th style={{ width: '110px' }}>Total Value</th>
-                            <th style={{ width: '100px' }}>Verified</th>
+                            <th style={{ width: '100px' }}>Status</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -360,17 +401,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                         <td>{donation.exemptOrgName}</td>
                                         <td>{formatCurrency(donation.totalValue)}</td>
                                         <td className={styles.verificationCell}>
-                                            {donation.verificationStatus === 'UNVERIFIED' ? (
-                                                <FaTimes className={styles.unverifiedIcon} />
-                                            ) : donation.verificationStatus === 'PENDING_EMAIL' || donation.verificationStatus === 'PENDING_NONPROFIT' ? (
-                                                <FaPaperPlane className={styles.pendingIcon} />
-                                            ) : (donation.verificationStatus === 'MANUALLY_VERIFIED' ||
-                                                donation.verificationStatus === 'VERIFIED_BY_NONPROFIT' ||
-                                                donation.verificationStatus === 'VERIFIED_BY_EMAIL') ? (
-                                                <FaCheck className={styles.verifiedIcon} />
-                                            ) : (
-                                                <FaTimes className={styles.unverifiedIcon} />
-                                            )}
+                                            {getVerificationIcon(donation.verificationStatus)}
                                         </td>
                                     </tr>
                                     {expandedRow.includes(donation.extId) && (

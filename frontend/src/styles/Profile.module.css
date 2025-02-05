@@ -831,16 +831,24 @@
 
 .exportButton {
     padding: 0.5rem 1rem;
-    background: var(--card-background);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
-    border-radius: 6px;
+    background: var(--donate-button-bg);
+    border: none;
+    border-radius: 4px;
+    color: white;
     cursor: pointer;
-    font-weight: 500;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition: background-color 0.2s;
 }
 
-.exportButton:hover {
-    background: rgba(var(--text-primary-rgb), 0.05);
+.exportButton:hover:not(:disabled) {
+    background: var(--donate-button-hover);
+}
+
+.exportButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--donate-button-bg);
 }
 
 .dateRangeInputs {
@@ -1251,4 +1259,104 @@
     font-weight: 500;
     letter-spacing: 0.02em;
     margin-top: 0.5rem;
+}
+
+.manuallyVerifiedIcon {
+    color: #22c55e;  /* Same green as verified */
+    font-size: 1.2rem;
+    position: relative;
+    display: inline-block;  /* Needed for absolute positioning of asterisk */
+}
+
+.manuallyVerifiedIcon::after {
+    content: '*';
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    font-size: 1rem;
+    color: #f59e0b;  /* Orange asterisk */
+    font-weight: bold;
+}
+
+/* Dark mode variant */
+:global([data-bs-theme='dark']) .manuallyVerifiedIcon {
+    color: #4ade80;
+}
+
+:global([data-bs-theme='dark']) .manuallyVerifiedIcon::after {
+    color: #fbbf24;  /* Lighter orange for dark mode */
+}
+
+.statusLegend {
+    display: flex;
+    justify-content: center;  /* Center the items horizontally */
+    gap: 2rem;  /* Increased gap for better spacing */
+    padding: 1rem;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    margin-bottom: 1rem;
+}
+
+.legendItem {
+    display: flex;
+    align-items: center;
+    justify-content: center;  /* Center the items within each legend item */
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    min-width: 140px;  /* Give each item a minimum width for better alignment */
+}
+
+.legendItem svg {
+    font-size: 1.1rem;
+}
+
+.tabActions {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.exportSection {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.dateRangeInputs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dateInput {
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.exportButton {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+}
+
+.exportButton:hover:not(:disabled) {
+    background: var(--donate-button-hover);
+}
+
+.exportButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--donate-button-bg);
 }

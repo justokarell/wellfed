@@ -13,7 +13,7 @@ interface BulkValidationModalProps {
     show: boolean;
     onHide: () => void;
     selectedDonations: DonationHistory[];
-    onSuccess: (donationIds: string[], status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT') => void;
+    onSuccess: (donationIds: string[], status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'MANUALLY_VERIFIED') => void;
 }
 
 const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
@@ -94,7 +94,11 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 setStatusMessage({ text: 'Verification request sent successfully!', type: 'success' });
                 onSuccess(
                     selectedDonations.map(d => d.extId),
-                    activeTab === 'email' ? 'PENDING_EMAIL' : 'PENDING_NONPROFIT'
+                    activeTab === 'manual' 
+                        ? 'MANUALLY_VERIFIED'
+                        : activeTab === 'email' 
+                            ? 'PENDING_EMAIL' 
+                            : 'PENDING_NONPROFIT'
                 );
                 setTimeout(() => onHide(), 1500);
             } else {
