@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import Tab from 'react-bootstrap/Tab';
 import Tabs from 'react-bootstrap/Tabs';
@@ -38,6 +38,8 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         ein: string;
         name: string;
     } | null>(null);
+    const [isAgreementChecked, setIsAgreementChecked] = useState(false);
+    const legalDisclaimerRef = useRef<HTMLDivElement>(null);
 
     const validateEmail = (email: string) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -54,6 +56,20 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         setSelectedUserInfo(ein && name ? { ein, name } : null);
     }, []);
 
+    const handleTabSelect = (key: string | null) => {
+        if (key) {
+            setActiveTab(key);
+            if (key === 'manual' && legalDisclaimerRef.current) {
+                setTimeout(() => {
+                    legalDisclaimerRef.current?.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                }, 0);
+            }
+        }
+    };
+
     const handleSubmit = useCallback(async () => {
         setIsLoading(true);
         setStatusMessage({ text: 'Sending validation request...', type: 'info' });
@@ -63,10 +79,16 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 donations: selectedDonations,
                 recipientEmail: activeTab === 'email' ? email : '',
                 donorEmail: currentUser?.email || '',
-                recipientEin: activeTab === 'user' ? selectedUserInfo?.ein || '' : ''
+                recipientEin: activeTab === 'user' ? selectedUserInfo?.ein || '' : '',
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
             };
 
-            const response = await validateDonationReceipts(payload);
+            // Use different endpoint for manual verification
+            const endpoint = activeTab === 'manual' 
+                ? 'donation-receipts/manually-verify'
+                : 'donation-receipts/bulk-validate';
+
+            const response = await validateDonationReceipts(payload, endpoint);
 
             if (response.status === 200) {
                 setStatusMessage({ text: 'Verification request sent successfully!', type: 'success' });
@@ -90,9 +112,10 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         const noEmailSelected = activeTab === 'email' && !email;
         const noUserSelected = activeTab === 'user' && !selectedUserInfo;
         const invalidEmail = activeTab === 'email' && isValidEmail === false;
+        const manualNotAgreed = activeTab === 'manual' && !isAgreementChecked;
 
-        return noEmailSelected || noUserSelected || isLoading || invalidEmail;
-    }, [activeTab, email, selectedUserInfo, isLoading, isValidEmail]);
+        return noEmailSelected || noUserSelected || isLoading || invalidEmail || manualNotAgreed;
+    }, [activeTab, email, selectedUserInfo, isLoading, isValidEmail, isAgreementChecked]);
 
     const onButtonClick = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -120,7 +143,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 >
                     <Tabs
                         activeKey={activeTab}
-                        onSelect={(k) => k && setActiveTab(k)}
+                        onSelect={handleTabSelect}
                         className={styles.tabs}
                     >
                         <Tab eventKey="user" title="Send to a WellFed User">
@@ -173,6 +196,72 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                                     <p className={styles.note}>
                                         The recipient will receive an email with a link to verify the donation.
                                     </p>
+                                </div>
+                            </div>
+                        </Tab>
+                        <Tab eventKey="manual" title="Manually Verify">
+                            <div className={styles.tabContent}>
+                                <h4 className={styles.manualVerifyHeader}>Manual Verification</h4>
+                                <div className={styles.disclaimer}>
+                                    Warning: If you cannot obtain verification directly from the nonprofit, we HIGHLY recommend the following:
+                                    <ol className={styles.warningList}>
+                                        <li>Taking a photo of your donation being received by the recipient nonprofit</li>
+                                        <li>Storing it locally for proof of donation</li>
+                                    </ol>
+                                    Please read and agree to the following disclaimer:
+                                </div>
+                                
+                                <div className={styles.legalDisclaimer} ref={legalDisclaimerRef}>
+                                    <h5>Self-Verification Legal Disclaimer</h5>
+                                    <div className={styles.legalSection}>
+                                        <h6>Accuracy of Information</h6>
+                                        <p>You certify that all information provided regarding the donation, including the description, quantity, and estimated value of the food items, is accurate and truthful to the best of your knowledge.</p>
+                                        <p>You understand that the self-verification process does not constitute verification by the nonprofit recipient or any third party.</p>
+                                    </div>
+                                    
+                                    <div className={styles.legalSection}>
+                                        <h6>Limitation of Liability</h6>
+                                        <p>The app provider and its affiliates are not responsible or liable for any tax implications, penalties, or disallowances of deductions arising from the use of the self-verification option.</p>
+                                        <p>You agree to hold the app provider and its affiliates harmless for any disputes or discrepancies related to the donation or its verification.</p>
+                                    </div>
+                                    
+                                    <div className={styles.legalSection}>
+                                        <h6>IRS Compliance</h6>
+                                        <p>You acknowledge that self-verification may not fulfill all requirements for claiming tax deductions under federal, state, or local laws. It is your responsibility to ensure compliance with IRS regulations, including obtaining written acknowledgment from the nonprofit for donations of $250 or more.</p>
+                                        <p>For donations subject to the Enhanced Tax Deduction for food donations, you are responsible for meeting all necessary documentation and legal requirements.</p>
+                                    </div>
+                                    
+                                    <div className={styles.legalSection}>
+                                        <h6>Good Faith Representation</h6>
+                                        <p>You represent and warrant that the donation was made to a qualified nonprofit organization and that the food was donated in good faith for use by the nonprofit to care for the ill, needy, or infants, as required by applicable laws.</p>
+                                    </div>
+                                    
+                                    <div className={styles.legalSection}>
+                                        <h6>Nonprofit Responsibility</h6>
+                                        <p>You understand that the nonprofit organization receiving the donation retains the right to verify or contest the donation details at any time and may choose not to acknowledge or verify the donation.</p>
+                                    </div>
+                                    
+                                    <div className={styles.legalSection}>
+                                        <h6>No Guarantee of Tax Deduction</h6>
+                                        <p>The app provider does not guarantee that self-verified donations will qualify for tax deductions. It is strongly recommended that you consult with a tax professional regarding the eligibility and substantiation of your donation.</p>
+                                    </div>
+                                    
+                                    <div className={styles.legalSection}>
+                                        <h6>Final Acknowledgment</h6>
+                                        <p>By proceeding with the self-verification process, you agree that this acknowledgment serves as a personal record for your use and does not replace written acknowledgment from the nonprofit organization, where required by law.</p>
+                                    </div>
+                                    
+                                    <div className={styles.agreementCheckbox}>
+                                        <input
+                                            type="checkbox"
+                                            id="agreement"
+                                            checked={isAgreementChecked}
+                                            onChange={(e) => setIsAgreementChecked(e.target.checked)}
+                                        />
+                                        <label htmlFor="agreement">
+                                            By clicking "I Agree," you acknowledge that you have read, understood, and accepted the terms and conditions outlined above.
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </Tab>

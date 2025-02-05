@@ -117,6 +117,11 @@ public class DonationReceiptService {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
+        // Get timezone from request, default to America/New_York if not provided
+        ZoneId timezone = request.getTimezone() != null ? 
+            ZoneId.of(request.getTimezone()) : 
+            ZoneId.of("America/New_York");
+
         List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
                 request.getDonations().stream()
                         .map(DonationHistoryResponseDTO::getExtId)
@@ -133,20 +138,21 @@ public class DonationReceiptService {
                 String receiptToken = UUID.randomUUID().toString();
                 donation.setReceiptToken(receiptToken);
 
-                // Set verification/confirmation time to now
+                // Set verification/confirmation time to now with provided timezone
                 Instant confirmationTime = Instant.now();
+                ZonedDateTime zonedTime = ZonedDateTime.ofInstant(confirmationTime, timezone);
 
                 donation.setReceiptFormGeneratedAt(confirmationTime);
                 donation.setVerifiedAt(confirmationTime);
                 donation.setVerificationStatus(DonationVerificationStatus.MANUALLY_VERIFIED);
 
-
                 // Generate PDF directly
                 byte[] pdfContent = pdfGenerationService.generateSignedPdf(
                     donation, 
-                    String.format("Self-verified by %s on %s", 
+                    String.format("Self-verified by %s on %s at %s", 
                         user.getDisplayName(),
-                        ZonedDateTime.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy"))
+                        zonedTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")),
+                        zonedTime.format(DateTimeFormatter.ofPattern("hh:mm a z"))
                     )
                 );
 

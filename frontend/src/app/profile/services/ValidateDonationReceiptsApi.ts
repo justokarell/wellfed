@@ -28,17 +28,17 @@ interface ValidationResponse {
     status: number;
     message?: string;
 }
+export const validateDonationReceipts = async (payload: any, endpoint: string): Promise<ValidationResponse> => {
 
-export const validateDonationReceipts = async (request: ValidateDonationReceiptsRequest): Promise<ValidationResponse> => {
     try {
         const headers = await getAuthHeaders();
 
         const response = await fetch(
-            `${API_BASE_URL}/donation-receipts/bulk-validate`,
+            `${API_BASE_URL}/${endpoint}`,
             {
                 method: 'POST',
                 headers,
-                body: JSON.stringify(request)
+                body: JSON.stringify(payload)
             }
         );
 
