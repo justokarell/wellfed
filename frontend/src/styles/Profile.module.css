@@ -1174,12 +1174,14 @@
 .checkboxCell input[type="checkbox"] {
     width: 16px;
     height: 16px;
+    accent-color: #3b82f6;  /* Blue color for checked state */
     cursor: pointer;
 }
 
 .checkboxCell input[type="checkbox"]:disabled {
+    accent-color: #9ca3af;  /* Grey color for disabled state */
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: 0.6;
 }
 
 .expandCell {
@@ -1366,4 +1368,12 @@
     opacity: 0.5;
     cursor: not-allowed;
     background: var(--donate-button-bg);
+}
+
+/* Style for the header checkbox */
+.donationsTable thead th input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #3b82f6;  /* Blue color for checked state */
+    cursor: pointer;
 }
