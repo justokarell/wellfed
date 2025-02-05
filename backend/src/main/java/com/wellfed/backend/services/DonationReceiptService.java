@@ -359,6 +359,11 @@ public class DonationReceiptService {
             throw new CustomIllegalArgumentException("Receipt has expired. Please contact the donor organization to send another copy of the receipt");
         }
 
+        // Don't re-validate a receipt that's already been validated
+        if (donation.getSignedReceiptUrl() != null) {
+            throw new CustomIllegalArgumentException("This receipt has already been validated!");
+        }
+
         String s3Key = null;
         try {
             // Set verification time with user's timezone

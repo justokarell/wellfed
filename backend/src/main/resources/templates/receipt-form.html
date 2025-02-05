@@ -455,7 +455,9 @@
                         alert('Thank you for confirming this donation receipt.');
                         window.close();
                     } else {
-                        throw new Error('Failed to confirm receipt');
+                        // Parse the error message from the response
+                        const errorText = await response.text();
+                        alert(errorText || 'Failed to confirm receipt');
                     }
                 } catch (error) {
                     alert('Failed to submit confirmation. Please try again.');

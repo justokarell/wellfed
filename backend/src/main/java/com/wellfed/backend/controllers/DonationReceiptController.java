@@ -1,5 +1,6 @@
 package com.wellfed.backend.controllers;
 
+import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
 import com.wellfed.backend.services.DonationReceiptService;
 import com.wellfed.backend.dtosFromFrontend.DonationReceiptRequestDTO;
 import com.wellfed.backend.dtosFromFrontend.DonationReceiptExternalVerificationDTO;
@@ -40,8 +41,8 @@ public class DonationReceiptController {
                 request.getTimezone()
             );
             return ResponseEntity.ok().build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body("Invalid token");
+        } catch (CustomIllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("Failed to process confirmation");
         }
