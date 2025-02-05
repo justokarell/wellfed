@@ -13,7 +13,7 @@ interface BulkValidationModalProps {
     show: boolean;
     onHide: () => void;
     selectedDonations: DonationHistory[];
-    onSuccess: (donationIds: string[], status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'MANUALLY_VERIFIED') => void;
+    onSuccess: (donationIds: string[], status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED') => void;
 }
 
 const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
@@ -59,7 +59,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     const handleTabSelect = (key: string | null) => {
         if (key) {
             setActiveTab(key);
-            if (key === 'manual' && legalDisclaimerRef.current) {
+            if (key === 'self' && legalDisclaimerRef.current) {
                 setTimeout(() => {
                     legalDisclaimerRef.current?.scrollTo({
                         top: 0,
@@ -83,9 +83,9 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
             };
 
-            // Use different endpoint for manual verification
-            const endpoint = activeTab === 'manual' 
-                ? 'donation-receipts/manually-verify'
+            // Use different endpoint for self verification
+            const endpoint = activeTab === 'self'
+                ? 'donation-receipts/self-verify'
                 : 'donation-receipts/bulk-validate';
 
             const response = await validateDonationReceipts(payload, endpoint);
@@ -94,8 +94,8 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 setStatusMessage({ text: 'Verification request sent successfully!', type: 'success' });
                 onSuccess(
                     selectedDonations.map(d => d.extId),
-                    activeTab === 'manual' 
-                        ? 'MANUALLY_VERIFIED'
+                    activeTab === 'self'
+                        ? 'SELF_VERIFIED'
                         : activeTab === 'email' 
                             ? 'PENDING_EMAIL' 
                             : 'PENDING_NONPROFIT'
@@ -116,9 +116,9 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         const noEmailSelected = activeTab === 'email' && !email;
         const noUserSelected = activeTab === 'user' && !selectedUserInfo;
         const invalidEmail = activeTab === 'email' && isValidEmail === false;
-        const manualNotAgreed = activeTab === 'manual' && !isAgreementChecked;
+        const selfNotAgreed = activeTab === 'self' && !isAgreementChecked;
 
-        return noEmailSelected || noUserSelected || isLoading || invalidEmail || manualNotAgreed;
+        return noEmailSelected || noUserSelected || isLoading || invalidEmail || selfNotAgreed;
     }, [activeTab, email, selectedUserInfo, isLoading, isValidEmail, isAgreementChecked]);
 
     const onButtonClick = (e: React.MouseEvent) => {
@@ -203,9 +203,9 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                                 </div>
                             </div>
                         </Tab>
-                        <Tab eventKey="manual" title="Manually Verify">
+                        <Tab eventKey="self" title="Self Verify">
                             <div className={styles.tabContent}>
-                                <h4 className={styles.manualVerifyHeader}>Manual Verification</h4>
+                                <h4 className={styles.selfVerifyHeader}>Self Verification</h4>
                                 <div className={styles.disclaimer}>
                                     Warning: If you cannot obtain verification directly from the nonprofit, we HIGHLY recommend the following:
                                     <ol className={styles.warningList}>

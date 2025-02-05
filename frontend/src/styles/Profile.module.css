@@ -1027,7 +1027,7 @@
     font-size: 1.2rem;
 }
 
-.manuallyVerifiedIcon {
+.selfVerifiedIcon {
     color: #ec4899;  /* Pink instead of rose red */
     font-size: 1.2rem;
 }
@@ -1051,7 +1051,7 @@
     color: #22d3ee;  /* Lighter cyan for dark mode */
 }
 
-:global([data-bs-theme='dark']) .manuallyVerifiedIcon {
+:global([data-bs-theme='dark']) .selfVerifiedIcon {
     color: #f472b6;  /* Lighter pink for dark mode */
 }
 
@@ -1279,7 +1279,7 @@
     margin-top: 0.5rem;
 }
 
-.manuallyVerifiedIcon::after {
+.selfVerifiedIcon::after {
     content: '*';
     position: absolute;
     top: -4px;
@@ -1290,7 +1290,7 @@
 }
 
 /* Dark mode variant */
-:global([data-bs-theme='dark']) .manuallyVerifiedIcon::after {
+:global([data-bs-theme='dark']) .selfVerifiedIcon::after {
     color: #fbbf24;  /* Lighter orange for dark mode */
 }
 

@@ -144,7 +144,7 @@ public class DonationReceiptService {
 
                 donation.setReceiptFormGeneratedAt(confirmationTime);
                 donation.setVerifiedAt(confirmationTime);
-                donation.setVerificationStatus(DonationVerificationStatus.MANUALLY_VERIFIED);
+                donation.setVerificationStatus(DonationVerificationStatus.SELF_VERIFIED);
 
                 // Generate PDF directly
                 byte[] pdfContent = pdfGenerationService.generateSignedPdf(

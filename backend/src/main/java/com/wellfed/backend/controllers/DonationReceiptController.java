@@ -48,7 +48,7 @@ public class DonationReceiptController {
         }
     }
 
-    @PostMapping("/manually-verify")
+    @PostMapping("/self-verify")
     public ResponseEntity<Void> manuallyVerifyReceipts(Authentication authentication, @RequestBody DonationReceiptRequestDTO request) {
         String firebaseUid = authentication.getPrincipal().toString();
         donationReceiptService.generateAndConfirmBulkReceiptsManuallyEntryPoint(firebaseUid, request);

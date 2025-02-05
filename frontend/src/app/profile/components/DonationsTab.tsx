@@ -30,7 +30,7 @@ const StatusLegend = () => (
             <span>Verified by Email</span>
         </div>
         <div className={styles.legendItem}>
-            <MdEditDocument className={styles.manuallyVerifiedIcon} />
+            <MdEditDocument className={styles.selfVerifiedIcon} />
             <span>Self-Verified</span>
         </div>
         <div className={styles.legendItem}>
@@ -250,7 +250,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
 
     const handleBulkValidationSuccess = useCallback((
         validatedDonationIds: string[], 
-        status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'MANUALLY_VERIFIED'
+        status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED'
     ) => {
         setLocalDonations(prevDonations =>
             prevDonations.map(donation =>
@@ -268,8 +268,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                 return <FaUserCheck className={styles.verifiedIcon} />;
             case 'VERIFIED_BY_EMAIL':
                 return <RiMailCheckFill className={styles.emailVerifiedIcon} />;
-            case 'MANUALLY_VERIFIED':
-                return <MdEditDocument className={styles.manuallyVerifiedIcon} />;
+            case 'SELF_VERIFIED':
+                return <MdEditDocument className={styles.selfVerifiedIcon} />;
             case 'PENDING_EMAIL':
             case 'PENDING_NONPROFIT':
                 return <FaPaperPlane className={styles.pendingIcon} />;
@@ -376,7 +376,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                                 onChange={(e) => handleSelectDonation(donation.extId, e.target.checked)}
                                                 disabled={donation.verificationStatus === 'VERIFIED_BY_NONPROFIT' ||
                                                     donation.verificationStatus === 'VERIFIED_BY_EMAIL' ||
-                                                    donation.verificationStatus === 'MANUALLY_VERIFIED'}
+                                                    donation.verificationStatus === 'SELF_VERIFIED'}
                                             />
                                         </td>
                                         <td className={styles.expandCell}>

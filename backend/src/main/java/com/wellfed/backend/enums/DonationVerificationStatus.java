@@ -4,7 +4,7 @@ public enum DonationVerificationStatus {
     UNVERIFIED,
     PENDING_EMAIL,
     PENDING_NONPROFIT,
-    MANUALLY_VERIFIED,
+    SELF_VERIFIED,
     VERIFIED_BY_NONPROFIT,
     VERIFIED_BY_EMAIL,
 } 

@@ -262,7 +262,7 @@
 }
 
 /* Add these new styles */
-.manualVerifyHeader {
+.selfVerifyHeader {
     color: #ef4444;  /* Red color */
     margin-bottom: 0.5rem;
 }
@@ -295,12 +295,12 @@
 }
 
 /* Update these styles */
-.tabs :global(.nav-link[data-rr-ui-event-key="manual"]) {
+.tabs :global(.nav-link[data-rr-ui-event-key="self"]) {
     color: #ef4444;
 }
 
 /* Dark mode variant */
-:global([data-bs-theme='dark']) .tabs :global(.nav-link[data-rr-ui-event-key="manual"]) {
+:global([data-bs-theme='dark']) .tabs :global(.nav-link[data-rr-ui-event-key="self"]) {
     color: #f87171;
 }
 
