@@ -25,6 +25,7 @@ import java.math.BigDecimal;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.HashMap;
+import java.util.Objects;
 import com.wellfed.backend.projections.DonationStatsProjection;
 import java.nio.charset.StandardCharsets;
 
@@ -106,9 +107,9 @@ public class ProfileService {
                     if (existingItem == null) continue;
 
                     BigDecimal newCost = new BigDecimal(item.getCost());
-                    boolean needsUpdate = !existingItem.getName().equals(item.getName()) || 
+                    boolean needsUpdate = !existingItem.getName().equals(item.getName()) ||
                                          !existingItem.getCost().equals(newCost);
-                                         
+
                     if (needsUpdate) {
                         existingItem.setName(item.getName());
                         existingItem.setCost(newCost);
@@ -145,15 +146,15 @@ public class ProfileService {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        List<DonationHistoryResponseProjection> donations = 
+        List<DonationHistoryResponseProjection> donations =
             donationEventRepository.findByUserIdWithItemsPaginated(user.getId(), size, page * size);
-        
+
         List<DonationHistoryResponseDTO> donationDTOs = donations.stream()
             .map(this::convertToDTO)
             .toList();
-        
+
         DonationStatsProjection stats = donationEventRepository.getDonationStats(user.getId());
-        
+
         Map<String, Object> response = new HashMap<>();
         response.put("donations", donationDTOs);
         response.put("totalItems", stats.getTotalDonations());
@@ -161,7 +162,7 @@ public class ProfileService {
         response.put("currentPage", page);
         response.put("totalPages", (int) Math.ceil((double) stats.getTotalDonations() / size));
         response.put("totalValue", stats.getTotalValue());
-        
+
         return response;
     }
 
@@ -181,12 +182,11 @@ public class ProfileService {
         try {
             return donation.getDonationItems().stream()
                 .map(this::parseJsonItems)
-                .filter(items -> items != null)
+                .filter(Objects::nonNull)
                 .flatMap(List::stream)
                 .toList();
         } catch (Exception e) {
-            e.printStackTrace();
-            return new ArrayList<>();
+            throw new CustomIllegalArgumentException("Error extracting donation items from donation history");
         }
     }
 
@@ -198,13 +198,12 @@ public class ProfileService {
                     new TypeReference<>() {
                     }
             );
-            
+
             return parsedItems.stream()
                 .map(this::createDonationItemDTO)
                 .toList();
         } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            throw new CustomIllegalArgumentException("Error parsing JSON Donation Items");
         }
     }
 
@@ -224,7 +223,7 @@ public class ProfileService {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        List<DonationHistoryResponseProjection> donations = 
+        List<DonationHistoryResponseProjection> donations =
             donationEventRepository.findAllByUserIdAndDateRange(user.getId(), startDate, endDate, timezone);
 
         StringBuilder csv = new StringBuilder();
@@ -237,21 +236,21 @@ public class ProfileService {
             String date = donation.getDonationDate()
                 .atZone(java.time.ZoneId.systemDefault())
                 .format(java.time.format.DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
-            
+
             // Format time as "hh:mm a z" (e.g., "02:30 PM EDT")
             String time = donation.getDonationDate()
                 .atZone(java.time.ZoneId.systemDefault())
                 .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a z"));
 
             List<DonationItemResponseDTO> items = extractDonationItems(donation);
-            
+
             for (DonationItemResponseDTO item : items) {
                 csv.append(String.format("\"%s, unit cost of $%.2f\",",
                     item.getItemName(),
                     item.getUnitCostAtDonation().doubleValue()
                 ));
                 csv.append(String.format("%d,", item.getQuantity()));
-                csv.append(String.format("$%.2f,", 
+                csv.append(String.format("$%.2f,",
                     item.getUnitCostAtDonation().multiply(BigDecimal.valueOf(item.getQuantity()))));
                 csv.append(String.format("\"%s\",", orgName));
                 csv.append(String.format("\"%s\",", ein));
