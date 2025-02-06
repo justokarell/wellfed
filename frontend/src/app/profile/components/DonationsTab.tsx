@@ -3,9 +3,9 @@ import DonationVerificationModal from '@/src/common/components/DonationVerificat
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
-import { FaShieldAlt, FaChevronDown, FaPaperPlane, FaTimesCircle, FaUserCheck } from 'react-icons/fa';
-import { RiMailCheckFill } from "react-icons/ri";
-import { MdEditDocument } from "react-icons/md";
+import { FaTimes, FaShieldAlt, FaChevronDown, FaPaperPlane, FaTimesCircle, FaUserCheck } from 'react-icons/fa';
+import { RiMailCheckFill, RiUserShared2Line } from "react-icons/ri";
+import { MdEditDocument, MdOutgoingMail } from "react-icons/md";
 import { useAuth } from '@/src/context/AuthContext';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
 
@@ -34,8 +34,12 @@ const StatusLegend = () => (
             <span>Self-Verified</span>
         </div>
         <div className={styles.legendItem}>
-            <FaPaperPlane className={styles.pendingIcon} />
-            <span>Pending Verification</span>
+            <MdOutgoingMail className={styles.pendingEmailIcon} />
+            <span>Pending Email</span>
+        </div>
+        <div className={styles.legendItem}>
+            <RiUserShared2Line className={styles.pendingNonprofitIcon} />
+            <span>Pending Nonprofit</span>
         </div>
         <div className={styles.legendItem}>
             <FaTimesCircle className={styles.unverifiedIcon} />
@@ -271,8 +275,9 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             case 'SELF_VERIFIED':
                 return <MdEditDocument className={styles.selfVerifiedIcon} />;
             case 'PENDING_EMAIL':
+                return <MdOutgoingMail className={styles.pendingEmailIcon} />;
             case 'PENDING_NONPROFIT':
-                return <FaPaperPlane className={styles.pendingIcon} />;
+                return <RiUserShared2Line className={styles.pendingNonprofitIcon} />;
             case 'UNVERIFIED':
                 return <FaTimesCircle className={styles.unverifiedIcon} />;
         }

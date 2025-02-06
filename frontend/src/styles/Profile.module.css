@@ -1297,28 +1297,38 @@
 }
 
 .statusLegend {
-    display: flex;
-    justify-content: center;  /* Center the items horizontally */
-    gap: 2rem;  /* Increased gap for better spacing */
-    padding: 1rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(200px, auto));
+    gap: 1.5rem 4rem;  /* Increased horizontal gap to 4rem */
+    padding: 1.5rem 3rem;  /* Increased horizontal padding to 3rem */
     background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 6px;
     margin-bottom: 1rem;
+    width: 100%;
+    justify-content: center;
 }
 
 .legendItem {
-    display: flex;
+    display: grid;
+    grid-template-columns: 24px 1fr;
     align-items: center;
-    justify-content: center;  /* Center the items within each legend item */
-    gap: 0.5rem;
+    justify-content: center;
+    gap: 0.75rem;
     font-size: 0.875rem;
     color: var(--text-secondary);
-    min-width: 140px;  /* Give each item a minimum width for better alignment */
+    max-width: 220px;  /* Slightly increased max-width */
+    margin: 0 auto;
 }
 
 .legendItem svg {
     font-size: 1.1rem;
+    justify-self: center;
+}
+
+.legendItem span {
+    white-space: nowrap;
+    justify-self: start;  /* Align text to start of its space */
 }
 
 .tabActions {
@@ -1376,4 +1386,23 @@
     height: 16px;
     accent-color: #3b82f6;  /* Blue color for checked state */
     cursor: pointer;
+}
+
+.pendingEmailIcon {
+    color: #f59e0b;  /* Same orange/yellow as before */
+    font-size: 1.2rem;
+}
+
+.pendingNonprofitIcon {
+    color: #f59e0b;  /* Same orange/yellow as before */
+    font-size: 1.2rem;
+}
+
+/* Dark mode variants */
+:global([data-bs-theme='dark']) .pendingEmailIcon {
+    color: #fbbf24;
+}
+
+:global([data-bs-theme='dark']) .pendingNonprofitIcon {
+    color: #fbbf24;
 }
