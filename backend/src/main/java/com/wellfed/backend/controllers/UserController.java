@@ -29,15 +29,15 @@ public class UserController {
     @PostMapping("/create")
     public ResponseEntity<UserEntity> createUser(@RequestBody UserCreationRequestDTO request) {
         UserEntity user = userService.createUserEntryPoint(
-            request.getFirebaseUid(),
-            request.getEmail(),
-            request.getDisplayName(),
-            request.isEmailVerified(),
-            request.getStreet(),
-            request.getCity(),
-            request.getState(),
-            request.getZip(),
-            request.getEin()
+                request.getFirebaseUid(),
+                request.getEmail(),
+                request.getDisplayName(),
+                request.isEmailVerified(),
+                request.getStreet(),
+                request.getCity(),
+                request.getState(),
+                request.getZip(),
+                request.getEin()
         );
         return ResponseEntity.ok(user);
     }
