@@ -78,7 +78,7 @@ public class UserService {
 
         if (ein != null && !ein.isEmpty()) {
             user.setEin(ein);
-            user.setBusinessStatus(BusinessStatus.NON_PROFIT_UNVERIFIED);
+            user.setBusinessStatus(BusinessStatus.NON_PROFIT_VERIFIED);
         } else {
             user.setBusinessStatus(BusinessStatus.FOR_PROFIT);
         }
