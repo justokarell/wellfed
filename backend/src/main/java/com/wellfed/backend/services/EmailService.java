@@ -31,6 +31,7 @@ import javax.naming.directory.Attributes;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.InitialDirContext;
 import java.util.Hashtable;
+import java.util.Set;
 
 @Service
 public class EmailService {
@@ -80,10 +81,19 @@ public class EmailService {
     }
 
     // Main method to send HTML emails
-    protected void sendHtmlEmail(String to, String subject, String htmlContent) {
-        // Validate email format and domain before attempting to send
+    protected void sendHtmlEmail(String to, Set<String> cc, String subject, String htmlContent) {
+        // Validate primary recipient email format and domain
         if (!isValidEmail(to)) {
-            throw new CustomRuntimeException("Invalid email address format or domain");
+            throw new CustomRuntimeException("Invalid primary recipient email address format or domain");
+        }
+
+        // Validate CC emails if present
+        if (cc != null && !cc.isEmpty()) {
+            for (String ccEmail : cc) {
+                if (!isValidEmail(ccEmail)) {
+                    throw new CustomRuntimeException("Invalid CC recipient email address format or domain: " + ccEmail);
+                }
+            }
         }
 
         try {
@@ -95,6 +105,14 @@ public class EmailService {
             // Set email headers (from, to, subject) and content
             email.setFrom(new InternetAddress(senderEmail));
             email.addRecipient(jakarta.mail.Message.RecipientType.TO, new InternetAddress(to));
+            
+            // Add CC recipients if present
+            if (cc != null && !cc.isEmpty()) {
+                for (String ccEmail : cc) {
+                    email.addRecipient(jakarta.mail.Message.RecipientType.CC, new InternetAddress(ccEmail));
+                }
+            }
+
             email.setSubject(subject);
             email.setContent(htmlContent, "text/html; charset=utf-8");
 

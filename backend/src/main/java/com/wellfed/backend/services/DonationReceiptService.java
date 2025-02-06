@@ -40,7 +40,7 @@ import java.time.ZonedDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.apache.commons.lang3.StringUtils;
-
+import java.util.Set;
 @Slf4j
 @Service
 public class DonationReceiptService {
@@ -236,7 +236,7 @@ public class DonationReceiptService {
 
             // Send email only if no WellFed user was selected (email-only flow)
             if (recipientUser == null && request.getRecipientEmail() != null) {
-                sendVerificationEmail(donations, request.getRecipientEmail(), request.getDonorEmail(), request.getDonationInstructions());
+                sendVerificationEmail(donations, request.getRecipientEmail(), request.getDonorEmail(), request.getDonationInstructions(), request.getCcEmails());
             }
 
         } catch (Exception e) {
@@ -315,7 +315,8 @@ public class DonationReceiptService {
         }
     }
 
-    private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, String donorEmail, String donationInstructions) {
+    private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, 
+            String donorEmail, String donationInstructions, Set<String> ccEmails) {
         // Create a map of donation token to presigned URL
         Map<String, String> donationUrls = donations.stream()
             .collect(Collectors.toMap(
@@ -337,13 +338,14 @@ public class DonationReceiptService {
             context.setVariable("donationInstructions", donationInstructions);
         }
 
-        // Send email
+        // Generate email content
         String emailContent = templateEngine.process("verification-email", context);
         
         String donorOrgName = donations.getFirst().getUser().getDisplayName();
         
         emailService.sendHtmlEmail(
             recipientEmail,
+            ccEmails,  // Pass the CC list
             String.format("Donation Receipt Verification Required: %s", donorOrgName),
             emailContent
         );

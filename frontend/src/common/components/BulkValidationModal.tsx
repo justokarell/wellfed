@@ -41,6 +41,8 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     const [isAgreementChecked, setIsAgreementChecked] = useState(false);
     const legalDisclaimerRef = useRef<HTMLDivElement>(null);
     const [donationInstructions, setDonationInstructions] = useState('');
+    const [ccEmails, setCcEmails] = useState('');
+    const [isCcValid, setIsCcValid] = useState<boolean | null>(null);
 
     const validateEmail = (email: string) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -71,6 +73,19 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         }
     };
 
+    const validateCcEmails = (emails: string): boolean => {
+        if (!emails.trim()) return true; // Empty is valid
+        const emailList = emails.split(',').map(e => e.trim());
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailList.every(email => emailRegex.test(email));
+    };
+
+    const handleCcEmailsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newCcEmails = e.target.value;
+        setCcEmails(newCcEmails);
+        setIsCcValid(newCcEmails === '' ? null : validateCcEmails(newCcEmails));
+    };
+
     const handleSubmit = useCallback(async () => {
         setIsLoading(true);
         setStatusMessage({ text: 'Sending validation request...', type: 'info' });
@@ -82,7 +97,10 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 donorEmail: currentUser?.email || '',
                 recipientEin: activeTab === 'user' ? selectedUserInfo?.ein || '' : '',
                 timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                donationInstructions: activeTab === 'email' ? donationInstructions : undefined
+                donationInstructions: activeTab === 'email' ? donationInstructions : undefined,
+                ccEmails: activeTab === 'email' && ccEmails ? 
+                    Array.from(new Set(ccEmails.split(',').map(email => email.trim()))) : 
+                    []
             };
 
             // Use different endpoint for self verification
@@ -112,16 +130,17 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         } finally {
             setIsLoading(false);
         }
-    }, [activeTab, email, selectedUserInfo, selectedDonations, onHide, currentUser, onSuccess, donationInstructions]);
+    }, [activeTab, email, selectedUserInfo, selectedDonations, onHide, currentUser, onSuccess, donationInstructions, ccEmails]);
 
     const isSubmitDisabled = useCallback(() => {
         const noEmailSelected = activeTab === 'email' && !email;
         const noUserSelected = activeTab === 'user' && !selectedUserInfo;
         const invalidEmail = activeTab === 'email' && isValidEmail === false;
+        const invalidCc = activeTab === 'email' && isCcValid === false;
         const selfNotAgreed = activeTab === 'self' && !isAgreementChecked;
 
-        return noEmailSelected || noUserSelected || isLoading || invalidEmail || selfNotAgreed;
-    }, [activeTab, email, selectedUserInfo, isLoading, isValidEmail, isAgreementChecked]);
+        return noEmailSelected || noUserSelected || isLoading || invalidEmail || invalidCc || selfNotAgreed;
+    }, [activeTab, email, selectedUserInfo, isLoading, isValidEmail, isCcValid, isAgreementChecked]);
 
     const onButtonClick = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -199,6 +218,27 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                                     )}
                                     <p className={styles.note}>
                                         The recipient will receive an email with a link to verify the donation.
+                                    </p>
+                                </div>
+
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="ccEmails">CC Recipients (comma-separated)</label>
+                                    <input
+                                        type="text"
+                                        id="ccEmails"
+                                        className={`${styles.input} ${isCcValid === false ? styles.invalid : isCcValid === true ? styles.valid : ''}`}
+                                        value={ccEmails}
+                                        onChange={handleCcEmailsChange}
+                                        placeholder="email1@example.com, email2@example.com"
+                                        disabled={isLoading}
+                                    />
+                                    {isCcValid === false && (
+                                        <p className={styles.invalidMessage}>
+                                            Please enter valid email addresses, separated by commas
+                                        </p>
+                                    )}
+                                    <p className={styles.note}>
+                                        Add additional recipients who should be CC'd on the verification email.
                                     </p>
                                 </div>
 
