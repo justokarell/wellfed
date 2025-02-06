@@ -22,13 +22,15 @@ interface ValidateDonationReceiptsRequest {
     recipientEmail: string;
     donorEmail: string;
     recipientEin: string;
+    timezone: string;
+    donationInstructions?: string;
 }
 
 interface ValidationResponse {
     status: number;
     message?: string;
 }
-export const validateDonationReceipts = async (payload: any, endpoint: string): Promise<ValidationResponse> => {
+export const validateDonationReceipts = async (payload: ValidateDonationReceiptsRequest, endpoint: string): Promise<ValidationResponse> => {
 
     try {
         const headers = await getAuthHeaders();

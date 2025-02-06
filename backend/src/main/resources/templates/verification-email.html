@@ -12,6 +12,11 @@
 
         <p>Hello,</p>
 
+        <div th:if="${hasInstructions}" style="margin: 20px 0; padding: 15px; background-color: #f8fafc; border-left: 4px solid #6c55ec; border-radius: 4px;">
+            <h3 style="color: #4a5568; margin: 0 0 10px 0; font-size: 16px;">Message from the Donor:</h3>
+            <p style="color: #4a5568; margin: 0; font-style: italic; line-height: 1.6;" th:text="${donationInstructions}"></p>
+        </div>
+
         <p>You have been requested to verify the following donation receipts:</p>
 
         <div th:each="donation : ${donations}"
@@ -70,9 +75,17 @@
             </a>
         </div>
 
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+            <p style="color: #718096; font-size: 0.9em; margin: 0;">
+                This email was sent from a no-reply address. For any questions or responses, please contact the donor directly at 
+                <span style="color: #4a5568; font-weight: 500;" th:text="${donorEmail}"></span>.
+            </p>
+        </div>
+
         <p style="color: #718096; font-size: 0.9em; margin-top: 20px;">
             If you did not expect this verification request, please ignore this email.
         </p>
+        
     </div>
 </body>
 

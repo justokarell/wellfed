@@ -39,6 +39,7 @@ import java.time.temporal.ChronoUnit;
 import java.time.ZonedDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 @Service
@@ -235,7 +236,7 @@ public class DonationReceiptService {
 
             // Send email only if no WellFed user was selected (email-only flow)
             if (recipientUser == null && request.getRecipientEmail() != null) {
-                sendVerificationEmail(donations, request.getRecipientEmail(), request.getDonorEmail());
+                sendVerificationEmail(donations, request.getRecipientEmail(), request.getDonorEmail(), request.getDonationInstructions());
             }
 
         } catch (Exception e) {
@@ -314,7 +315,7 @@ public class DonationReceiptService {
         }
     }
 
-    private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, String donorEmail) {
+    private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, String donorEmail, String donationInstructions) {
         // Create a map of donation token to presigned URL
         Map<String, String> donationUrls = donations.stream()
             .collect(Collectors.toMap(
@@ -330,6 +331,13 @@ public class DonationReceiptService {
         context.setVariable("donorEmail", donorEmail);
         context.setVariable("donationUrls", donationUrls);
         
+        // Add donation instructions if present
+        if (StringUtils.isNotBlank(donationInstructions)) {
+            context.setVariable("hasInstructions", true);
+            context.setVariable("donationInstructions", donationInstructions);
+        }
+
+        // Send email
         String emailContent = templateEngine.process("verification-email", context);
         
         String donorOrgName = donations.getFirst().getUser().getDisplayName();

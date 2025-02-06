@@ -407,3 +407,43 @@
     background-color: rgba(255, 255, 255, 0.03);
     border-color: rgba(255, 255, 255, 0.1);
 }
+
+.instructionsInput {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--card-background);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 100px;
+    font-family: inherit;
+    transition: border-color 0.2s ease;
+}
+
+.instructionsInput:focus {
+    outline: none;
+    border-color: var(--donate-button-bg);
+    box-shadow: 0 0 0 2px rgba(108, 85, 236, 0.1);
+}
+
+/* Dark mode specific styles */
+:global([data-bs-theme='dark']) .instructionsInput {
+    background-color: #2c3034;
+    border-color: #495057;
+    color: #fff;
+}
+
+:global([data-bs-theme='dark']) .instructionsInput:focus {
+    border-color: var(--donate-button-bg);
+    box-shadow: 0 0 0 2px rgba(108, 85, 236, 0.15);
+}
+
+/* Disabled state */
+.instructionsInput:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    background-color: rgba(var(--text-primary-rgb), 0.05);
+}

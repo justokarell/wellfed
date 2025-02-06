@@ -12,4 +12,5 @@ import java.util.List;
     private String recipientEmail;
     private String recipientEin;
     private String timezone;
+    private String donationInstructions;
 }

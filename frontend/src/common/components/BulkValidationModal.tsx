@@ -40,6 +40,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     } | null>(null);
     const [isAgreementChecked, setIsAgreementChecked] = useState(false);
     const legalDisclaimerRef = useRef<HTMLDivElement>(null);
+    const [donationInstructions, setDonationInstructions] = useState('');
 
     const validateEmail = (email: string) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -80,7 +81,8 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                 recipientEmail: activeTab === 'email' ? email : '',
                 donorEmail: currentUser?.email || '',
                 recipientEin: activeTab === 'user' ? selectedUserInfo?.ein || '' : '',
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                donationInstructions: activeTab === 'email' ? donationInstructions : undefined
             };
 
             // Use different endpoint for self verification
@@ -110,7 +112,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
         } finally {
             setIsLoading(false);
         }
-    }, [activeTab, email, selectedUserInfo, selectedDonations, onHide, currentUser, onSuccess]);
+    }, [activeTab, email, selectedUserInfo, selectedDonations, onHide, currentUser, onSuccess, donationInstructions]);
 
     const isSubmitDisabled = useCallback(() => {
         const noEmailSelected = activeTab === 'email' && !email;
@@ -177,16 +179,14 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                                 </div>
                             </div>
                         </Tab>
-                        <Tab eventKey="email" title="Send Via Email">
+                        <Tab eventKey="email" title="Send via Email">
                             <div className={styles.tabContent}>
                                 <div className={styles.inputGroup}>
                                     <label htmlFor="email">Recipient Email</label>
                                     <input
                                         type="email"
                                         id="email"
-                                        className={`${styles.input} ${isValidEmail === false ? styles.invalid :
-                                            isValidEmail === true ? styles.valid : ''
-                                            }`}
+                                        className={`${styles.input} ${isValidEmail === false ? styles.invalid : isValidEmail === true ? styles.valid : ''}`}
                                         value={email}
                                         onChange={handleEmailChange}
                                         placeholder="Enter recipient's email"
@@ -199,6 +199,22 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                                     )}
                                     <p className={styles.note}>
                                         The recipient will receive an email with a link to verify the donation.
+                                    </p>
+                                </div>
+
+                                <div className={styles.inputGroup}>
+                                    <label htmlFor="instructions">Donation Instructions</label>
+                                    <textarea
+                                        id="instructions"
+                                        className={styles.instructionsInput}
+                                        value={donationInstructions}
+                                        onChange={(e) => setDonationInstructions(e.target.value)}
+                                        placeholder="Add any specific instructions or notes about the donation..."
+                                        disabled={isLoading}
+                                        rows={4}
+                                    />
+                                    <p className={styles.note}>
+                                        These instructions will be included in the verification email.
                                     </p>
                                 </div>
                             </div>
