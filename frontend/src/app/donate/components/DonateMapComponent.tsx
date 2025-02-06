@@ -222,6 +222,7 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
             'K31', '#22c55e',            // green
             'K35', '#7c3aed',            // purple (changed from red)
             'K36', '#7c3aed',            // purple
+            'L41', '#279983',            // Sea Green
             'X19', '#eab308',            // yellow
             'X20', '#eab308',
             'X21', '#eab308',

@@ -153,6 +153,7 @@ public class ClosestPointsService {
                 Map.entry("K31", "Food Bank"),
                 Map.entry("K35", "Soup Kitchen"),
                 Map.entry("K36", "Meals on Wheels"),
+                Map.entry("L41", "Homeless Shelter"),
                 Map.entry("X19", "Support N.E.C."),
                 Map.entry("X20", "Christianity"),
                 Map.entry("X21", "Protestant"),
