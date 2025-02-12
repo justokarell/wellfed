@@ -11,6 +11,8 @@ import lombok.Data;
 import org.locationtech.jts.geom.Point;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
+import org.hibernate.type.SqlTypes;
+import org.hibernate.annotations.JdbcTypeCode;
 
 import java.util.Set;
 
@@ -57,4 +59,8 @@ public class UserEntity extends AbstractEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BusinessStatus businessStatus = BusinessStatus.FOR_PROFIT;
+
+    @Column(columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
+    private Set<String> nonProfitCcEmails;
 }

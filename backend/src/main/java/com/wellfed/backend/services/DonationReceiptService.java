@@ -212,6 +212,12 @@ public class DonationReceiptService {
         List<String> uploadedKeys = new ArrayList<>();
         List<DonationEventEntity> updatedDonations = new ArrayList<>();
 
+        // Look up user by email in the event a for-profit business sends a receipt via email-only, and this email belongs to a WellFed user
+        UserEntity emailMatchedWellFedUser = null;
+        if (recipientUser == null && request.getRecipientEmail() != null) {
+            emailMatchedWellFedUser = userRepository.findByEmail(request.getRecipientEmail()).orElse(null);
+        }
+
         try {
             // Process each donation
             for (DonationEventEntity donation : donations) {
@@ -225,6 +231,9 @@ public class DonationReceiptService {
                     donation.setVerificationStatus(DonationVerificationStatus.PENDING_NONPROFIT);
                 } else {
                     donation.setRecipientEmail(request.getRecipientEmail());
+                    if (emailMatchedWellFedUser != null) {
+                        donation.setRecipientUser(emailMatchedWellFedUser);
+                    }
                     donation.setVerificationStatus(DonationVerificationStatus.PENDING_EMAIL);
                 }
 
@@ -234,9 +243,11 @@ public class DonationReceiptService {
             // All uploads successful, now save to database
             donationEventRepository.saveAll(updatedDonations);
 
-            // Send email only if no WellFed user was selected (email-only flow)
-            if (recipientUser == null && request.getRecipientEmail() != null) {
+            // Email Flow
+            if (recipientUser == null && request.getRecipientEmail() != null) { // Email only
                 sendVerificationEmail(donations, request.getRecipientEmail(), request.getDonorEmail(), request.getDonationInstructions(), request.getCcEmails());
+            } else { // If sending to a user in-app, send a verification email as well
+                sendVerificationEmail(donations, recipientUser.getEmail(), request.getDonorEmail(), request.getDonationInstructions(), recipientUser.getNonProfitCcEmails());
             }
 
         } catch (Exception e) {
@@ -255,15 +266,14 @@ public class DonationReceiptService {
     private String processAndUploadReceipt(DonationEventEntity donation) {
         String receiptToken = UUID.randomUUID().toString();
         String htmlContent = generateReceiptHtml(donation, receiptToken);
-        String s3Key = receiptToken;
-        uploadReceiptForm(htmlContent, s3Key);
+        uploadReceiptForm(htmlContent, receiptToken);
 
         // Store just the key in the database, but include the prefix
-        donation.setReceiptFormUrl(unsignedReceiptsPrefix + "/" + s3Key + ".html");
+        donation.setReceiptFormUrl(unsignedReceiptsPrefix + "/" + receiptToken + ".html");
         donation.setReceiptToken(receiptToken);
         donation.setReceiptFormGeneratedAt(Instant.now());
 
-        return unsignedReceiptsPrefix + "/" + s3Key + ".html";
+        return unsignedReceiptsPrefix + "/" + receiptToken + ".html";
     }
 
     private String generateReceiptHtml(DonationEventEntity donation, String token) {

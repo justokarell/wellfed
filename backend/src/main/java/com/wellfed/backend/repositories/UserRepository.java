@@ -14,7 +14,10 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
     Optional<UserEntity> findByFirebaseUid(String firebaseUid);
+
     boolean existsByFirebaseUid(String firebaseUid);
+
+    Optional<UserEntity> findByEmail(String email);
 
     @Query("SELECT u.businessStatus FROM UserEntity u WHERE u.firebaseUid = :firebaseUid")
     Optional<BusinessStatus> findBusinessStatusByFirebaseUid(String firebaseUid);

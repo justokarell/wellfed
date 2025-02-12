@@ -3,6 +3,7 @@ package com.wellfed.backend.services;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wellfed.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
+import com.wellfed.backend.enums.BusinessStatus;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
 import com.wellfed.backend.projections.InventoryItemsResponseProjection;
 import com.wellfed.backend.repositories.DonationEventRepository;
@@ -42,6 +43,9 @@ public class ProfileService {
 
     @Autowired
     private DonationEventRepository donationEventRepository;
+
+    @Autowired
+    private EmailService emailService;
 
     public List<InventoryItemsResponseProjection> getInventoryItemsEntryPoint(String firebaseUid) {
         return getInventoryItems(firebaseUid);
@@ -260,5 +264,46 @@ public class ProfileService {
         }
 
         return csv.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Transactional
+    public void updateNonprofitCcListEntryPoint(String firebaseUid, Set<String> ccEmails) {
+        updateNonprofitCcList(firebaseUid, ccEmails);
+    }
+
+    private void updateNonprofitCcList(String firebaseUid, Set<String> ccEmails) {
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+        
+        if (user.getBusinessStatus() != BusinessStatus.NON_PROFIT_VERIFIED) {
+            throw new CustomIllegalArgumentException("Only verified non-profits can update their CC list");
+        }
+
+        // Validate each email
+        if (ccEmails != null && !ccEmails.isEmpty()) {
+            for (String ccEmail : ccEmails) {
+                if (!emailService.isValidEmail(ccEmail)) {
+                    throw new CustomIllegalArgumentException("Invalid email address: " + ccEmail);
+                }
+            }
+        }
+        
+        user.setNonProfitCcEmails(ccEmails);
+        userRepository.save(user);
+    }
+
+    public Set<String> getNonprofitCcListEntryPoint(String firebaseUid) {
+        return getNonprofitCcList(firebaseUid);
+    }
+
+    private Set<String> getNonprofitCcList(String firebaseUid) {
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+            .orElseThrow(() -> new UserNotFoundException("User not found"));
+        
+        if (user.getBusinessStatus() != BusinessStatus.NON_PROFIT_VERIFIED) {
+            throw new CustomIllegalArgumentException("Only verified non-profits can access CC list");
+        }
+        
+        return user.getNonProfitCcEmails() != null ? user.getNonProfitCcEmails() : Set.of();
     }
 } 

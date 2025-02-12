@@ -147,7 +147,7 @@ public class EmailService {
     }
 
     // Add these validation methods
-    private boolean isValidEmail(String email) {
+    boolean isValidEmail(String email) {
         if (!EMAIL_PATTERN.matcher(email).matches()) {
             return false;
         }

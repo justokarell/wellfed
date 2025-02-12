@@ -14,6 +14,7 @@ import org.springframework.http.ContentDisposition;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/profile")
@@ -72,4 +73,21 @@ public class ProfileController {
         
         return new ResponseEntity<>(csvData, headers, HttpStatus.OK);
     }
+
+    @GetMapping("/nonprofit-cc-list")
+    public ResponseEntity<Set<String>> getNonprofitCcList(Authentication authentication) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        Set<String> ccList = profileService.getNonprofitCcListEntryPoint(firebaseUid);
+        return ResponseEntity.ok(ccList);
+    }
+
+    @PostMapping("/update-nonprofit-cc-list")
+    public ResponseEntity<Void> updateNonprofitCcList(
+            @RequestBody Set<String> ccEmails,
+            Authentication authentication) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        profileService.updateNonprofitCcListEntryPoint(firebaseUid, ccEmails);
+        return ResponseEntity.ok().build();
+    }
+
 } 
