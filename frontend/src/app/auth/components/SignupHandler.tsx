@@ -130,7 +130,7 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
                 if (backendError.response?.status === 422) {
                     setError('Could not validate the provided address. Please check and try again.');
                 } else if (backendError.response?.status === 409) {
-                    setError('An account already exists with this ID. Please try logging in.');
+                    setError(backendError.response?.data?.message || 'An account already exists with this ID. Please try logging in.');
                 } else {
                     setError('Failed to complete signup. Please try again.');
                 }

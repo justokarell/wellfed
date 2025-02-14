@@ -19,5 +19,6 @@
     <include file="/db/changelog/2_2025/1738693650_fix_donation_events_donation_items_primary_key.xml"/>
     <include file="db/changelog/2_2025/1738693663_fix_donation_items_cascade.xml"/>
     <include file="db/changelog/2_2025/1739333822_add_non_profit_cc_emails_to_users.xml"/>
+    <include file="db/changelog/2_2025/1739576280_add_unique_constraint_to_ein.xml"/>
 
 </databaseChangeLog>

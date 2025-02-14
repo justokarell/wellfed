@@ -48,6 +48,10 @@ public class UserService {
             throw new UserAlreadyExistsException("User already exists");
         }
 
+        if (ein != null && userRepository.existsByEin(ein)) {
+            throw new UserAlreadyExistsException("This EIN is already associated with an existing account");
+        }
+
         // Capitalize address components
         String capitalizedStreet = capitalize(street);
         String capitalizedCity = capitalize(city);

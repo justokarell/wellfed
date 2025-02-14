@@ -15,6 +15,8 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
     Optional<UserEntity> findByFirebaseUid(String firebaseUid);
 
+    boolean existsByEin(String ein);
+
     boolean existsByFirebaseUid(String firebaseUid);
 
     Optional<UserEntity> findByEmail(String email);
