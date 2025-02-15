@@ -64,7 +64,6 @@ const NavBar: React.FC = () => {
                 <Link href="/how-it-works" className={styles.dropdownItem}>How It Works</Link>
                 <Link href="/how-to-post" className={styles.dropdownItem}>How To Post</Link>
                 <Link href="/enhanced-tax-deductions" className={styles.dropdownItem}>Enhanced Tax Deductions</Link>
-                <Link href="/community-fridge-discount" className={styles.dropdownItem}>Community Fridge Discounts</Link>
                 <Link href="/pricing" className={styles.dropdownItem}>Pricing</Link>
               </div>
             )}
