@@ -52,19 +52,71 @@
 .content {
     position: relative;
     z-index: 2;
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 8rem 2rem 4rem;
 }
 
 .title {
     font-family: 'Inter var', sans-serif;
-    font-size: 4rem;
-    font-weight: 600;
+    font-size: 3.5rem;
+    font-weight: 700;
     color: var(--heading-color);
-    margin-bottom: 1rem;
+    margin-bottom: 3rem;
     letter-spacing: -0.02em;
     line-height: 1.1;
+    text-align: center;
+}
+
+.mainContent {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.leadText {
+    font-family: 'Inter var', sans-serif;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    color: var(--text-color);
+    margin-bottom: 3rem;
+    font-weight: 400;
+}
+
+.sectionHeading {
+    font-family: 'Inter var', sans-serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--heading-color);
+    margin-top: 2.5rem;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+.paragraph {
+    font-family: 'Inter var', sans-serif;
+    font-size: 1.25rem;
+    line-height: 1.7;
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+}
+
+.missionList {
+    margin: 2rem 0 3rem;
+    padding-left: 2rem;
+}
+
+.missionList li {
+    font-family: 'Inter var', sans-serif;
+    font-size: 1.25rem;
+    line-height: 1.7;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+    position: relative;
+    padding-left: 0.5rem;
+}
+
+.missionList li::marker {
+    color: var(--heading-color);
 }
 
 .subtitle {
@@ -115,7 +167,20 @@
     }
 
     .title {
-        font-size: 3rem;
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .leadText {
+        font-size: 1.25rem;
+    }
+
+    .paragraph {
+        font-size: 1.125rem;
+    }
+
+    .missionList li {
+        font-size: 1.125rem;
     }
 
     .subtitle {
@@ -128,5 +193,11 @@
 
     .sectionText {
         font-size: 1rem;
+    }
+
+    .sectionHeading {
+        font-size: 1.75rem;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
     }
 }
