@@ -85,12 +85,24 @@
     font-family: 'Inter var', sans-serif;
     font-size: 1.25rem;
     color: var(--text-color);
-    margin-bottom: 2rem;
-    line-height: 1.6;
+    margin-bottom: 3rem;
+    line-height: 1.8;
+    padding: 2rem;
+    background: var(--important-background);
+    border-radius: 12px;
+    border-left: 4px solid var(--important-border);
 }
 
 .section {
     margin-bottom: 3rem;
+    background: var(--step-background);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: background-color 0.2s ease;
+}
+
+.section:hover {
+    background: var(--step-hover-background);
 }
 
 .subtitle {
@@ -100,6 +112,8 @@
     color: var(--heading-color);
     margin-bottom: 1.5rem;
     letter-spacing: -0.02em;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--important-border);
 }
 
 .text {
@@ -107,17 +121,21 @@
     font-size: 1.125rem;
     color: var(--text-color);
     margin-bottom: 1.5rem;
-    line-height: 1.6;
+    line-height: 1.8;
+    max-width: 75ch;
 }
 
 .link {
     color: var(--link-color);
     text-decoration: none;
     transition: color 0.2s ease;
+    padding: 0.1em 0.2em;
+    border-radius: 3px;
 }
 
 .link:hover {
     color: var(--link-hover-color);
+    background: var(--important-background);
 }
 
 .highlight {
@@ -219,5 +237,15 @@
 
     .stepTitle {
         font-size: 1.25rem;
+    }
+
+    .section {
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .description {
+        padding: 1.5rem;
+        margin-bottom: 2rem;
     }
 }
