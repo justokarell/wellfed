@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import NavBar from '../common/components/layout/NavBar';
 import Footer from '../common/components/layout/Footer';
 import styles from '../styles/Pricing.module.css';
@@ -12,63 +13,122 @@ const Pricing: React.FC = () => {
       <NavBar />
 
       <main className={styles.main}>
-        <div className={styles.counterSection}>
-          <h1 className={styles.counter}>15</h1>
-          <h2 className={styles.counterSubtitle}>Free Forever Accounts Remaining</h2>
-        </div>
+        <h1 className={styles.mainTitle}>Referral Program</h1>
+        
+        <div className={styles.threeColumnSection}>
+          {/* Nonprofit Side */}
+          <section className={styles.column}>
+            <div className={styles.card}>
+              <div className={styles.cardHeader}>
+                <h2 className={styles.sectionTitle}>For Nonprofits</h2>
+                <p className={styles.subtitle}>
+                  Grow your impact, earn rewards
+                </p>
+                <span className={styles.infoIconWrapper}>
+                  <span className={styles.infoIcon}>ⓘ</span>
+                  <span className={styles.tooltip}>
+                    No Limits! The more businesses you refer, the more you save. Refer 12 businesses, and your entire year's subscription is covered!
+                  </span>
+                </span>
+              </div>
 
-        <div className={styles.section}>
-          <div className={styles.contentSide}>
-            <h2 className={styles.sectionTitle}>We want to solve a problem</h2>
-            <p className={styles.explanation}>
-              The first 50 users of Freefare will be free forever.<br />
-              Yes, you read that correctly.
-            </p>
-          </div>
+              <div className={styles.cardContent}>
+                <div className={styles.price}>
+                  <span className={styles.dollarSign}>$</span>
+                  <span className={styles.amount}>75</span>
+                  <span className={styles.period}>/month*</span>
+                </div>
 
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>Free forever our first 50 users</h3>
-            <div className={styles.price}>
-              <span className={styles.dollarSign}>$</span>
-              <span className={styles.amount}>0</span>
-              <span className={styles.period}>/month</span>
+                <div className={styles.highlight}>
+                  <p>1 free month for every referral—unlimited and forever!</p>
+                </div>
+
+                <Link href="/signup" className={styles.ctaButton}>
+                  Start Saving
+                </Link>
+
+                <div className={styles.steps}>
+                  <h3 className={styles.processTitle}>How It Works:</h3>
+                  <ul className={styles.processList}>
+                    {/* <li>Sign up</li> */}
+                    <li>Sign up, then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"Non-profit Referral"</strong></li>
+                    <li>We'll send you a unique link to share with a for-profit business</li>
+                    <li>For every business that subscribes, you get <strong>one month free</strong> and they get a discounted rate of <strong>$75/month for life!</strong></li>
+                  </ul> */
+                </div>
+              </div>
             </div>
-            <ul className={styles.features}>
-              <li>✓ Unlimited posts</li>
-              <li>✓ Unlimited requests</li>
-              <li>✓ Free forever for first 50 users (Contact us for details)</li>
-              <li>✓ Direct support from the founders</li>
-            </ul>
-            <button className={styles.signupButton}>Sign up</button>
-          </div>
-        </div>
+          </section>
 
-        <div className={styles.section}>
-          <div className={styles.contentSide}>
-            <h2 className={styles.sectionTitle}>Regular Pricing</h2>
-            <p className={styles.explanation}>
-              If you're a business, all local nonprofits on our app will get notified when you
-              have something to donate.
-            </p>
-            <p className={styles.explanation}>
-              If you're a nonprofit, you'll get notified whenever there's surplus food nearby.
-            </p>
-          </div>
+          {/* For-profit Side */}
+          <section className={styles.column}>
+            <div className={styles.card}>
+              <div className={styles.cardHeader}>
+                <h2 className={styles.sectionTitle}>For Businesses</h2>
+                <p className={styles.subtitle}>
+                  Maximize savings and impact
+                </p>
+              </div>
 
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>Any business</h3>
-            <div className={styles.price}>
-              <span className={styles.dollarSign}>$</span>
-              <span className={styles.amount}>40</span>
-              <span className={styles.period}>/month</span>
+              <div className={styles.cardContent}>
+                <div className={styles.price}>
+                  <span className={styles.dollarSign}>$</span>
+                  <span className={styles.amount}>75</span>
+                  <span className={styles.period}>/month*</span>
+                </div>
+
+                <div className={styles.highlight}>
+                  <p>Sign up one non-profit, lock in $75/month forever!</p>
+                </div>
+
+                <Link href="/signup" className={styles.ctaButton}>
+                  Start Saving
+                </Link>
+
+                <div className={styles.steps}>
+                  <h3 className={styles.processTitle}>How It Works:</h3>
+                  <ul className={styles.processList}>
+                    <li>Sign up, then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"For-profit Referral"</strong></li>
+                    <li>We'll send you a unique link to share with a non-profit business</li>
+                    <li>If they sign up, you get a discounted rate of <strong>$75/mo for life</strong> and they get <strong>one month free!</strong></li>
+                  </ul>
+                </div>
+              </div>
             </div>
-            <ul className={styles.features}>
-              <li>✓ Unlimited posts</li>
-              <li>✓ Unlimited requests</li>
-              <li>✓ Direct support from the founders</li>
-            </ul>
-            <button className={styles.signupButton}>Sign up</button>
-          </div>
+          </section>
+
+          {/* Pricing Card */}
+          <section className={styles.column}>
+            <div className={styles.card}>
+              <span className={styles.tag}>LIMITED TIME OFFER</span>
+              <div className={styles.cardHeader}>
+                <h2 className={styles.sectionTitle}>Regular Signup</h2>
+                <p className={styles.subtitle}>
+                  Get started with WellFed
+                </p>
+              </div>
+
+              <div className={styles.cardContent}>
+                <div className={styles.price}>
+                  <span className={styles.dollarSign}>$</span>
+                  <span className={styles.amount}>100</span>
+                  <span className={styles.period}>/month</span>
+                </div>
+                
+                <div className={styles.highlight}>
+                  <p>Don't want to refer? Sign up now for $100/mo!</p>
+                </div>
+
+                <Link href="/signup" className={styles.ctaButton}>
+                  Sign Up Now
+                </Link>
+
+                <div className={styles.steps}>
+                  {/* Empty steps section to maintain consistent card structure */}
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
 

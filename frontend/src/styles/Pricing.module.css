@@ -12,6 +12,7 @@
     --price-secondary: #475569;
     --button-background: #6c55ec;
     --button-hover-background: #5544d4;
+    --tooltip-background: #ffffff;
 }
 
 .darkTheme {
@@ -27,6 +28,7 @@
     --price-secondary: #cbd5e1;
     --button-background: #0ea5e9;
     --button-hover-background: #0284c7;
+    --tooltip-background: #1e293b;
 }
 
 .container {
@@ -68,86 +70,192 @@
     z-index: 2;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 8rem 2rem 4rem;
+    padding: 6rem 2rem 4rem;
 }
 
-.counterSection {
-    text-align: center;
-    margin-bottom: 4rem;
-}
-
-.counter {
+.mainTitle {
     font-family: 'Inter var', sans-serif;
-    font-size: 6rem;
+    font-size: 3rem;
     font-weight: 600;
-    color: var(--counter-color);
-    margin: 0;
-    line-height: 1;
-}
-
-.counterSubtitle {
-    font-family: 'Inter var', sans-serif;
-    font-size: 1.5rem;
     color: var(--heading-color);
-    margin: 1rem 0 0;
-    font-weight: 500;
+    text-align: center;
+    margin-bottom: 3rem;
+    letter-spacing: -0.02em;
 }
 
 .section {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 4rem;
     margin-bottom: 6rem;
 }
 
 .contentSide {
-    flex: 1;
-    max-width: 600px;
-    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
 }
 
 .sectionTitle {
     font-family: 'Inter var', sans-serif;
-    font-size: 2.5rem;
+    font-size: 2rem;
     font-weight: 600;
     color: var(--heading-color);
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.5rem;
     letter-spacing: -0.02em;
+    text-align: center;
+}
+
+.subtitle {
+    font-family: 'Inter var', sans-serif;
+    font-size: 1.125rem;
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+    text-align: center;
 }
 
 .explanation {
     font-family: 'Inter var', sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     line-height: 1.6;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
     color: var(--text-color);
 }
 
-.card {
-    flex: 1;
-    max-width: 400px;
+.processCard {
     background: var(--card-background);
     border-radius: 12px;
     padding: 2rem;
+    margin-top: 2rem;
 }
 
-.card:hover {
-    background: var(--card-hover-background);
-}
-
-.cardTitle {
+.processTitle {
     font-family: 'Inter var', sans-serif;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
     color: var(--heading-color);
     margin-bottom: 1.5rem;
-    letter-spacing: -0.02em;
+}
+
+.processList {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+}
+
+.processList li {
+    font-family: 'Inter var', sans-serif;
+    margin: 1rem 0;
+    color: var(--text-color);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    padding-left: 1.75rem;
+    position: relative;
+}
+
+.processList li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--counter-color);
+}
+
+.highlight {
+    background: var(--card-hover-background);
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin: 1.5rem 0 2rem;
+    border-left: 4px solid var(--counter-color);
+    text-align: center;
+}
+
+.highlight p {
+    font-family: 'Inter var', sans-serif;
+    font-size: 1.25rem;
+    color: var(--heading-color);
+    margin: 0;
+    line-height: 1.6;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.ctaButton {
+    display: inline-block;
+    font-family: 'Inter var', sans-serif;
+    background: var(--button-background);
+    color: white;
+    text-decoration: none;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-align: center;
+    transition: all 0.2s ease;
+    width: 100%;
+    margin-bottom: 2rem;
+}
+
+.ctaButton:hover {
+    background: var(--button-hover-background);
+    transform: translateY(-2px);
+}
+
+.pricingSection {
+    display: flex;
+    justify-content: center;
+    padding-top: 2rem;
+}
+
+.card {
+    background: var(--card-background);
+    border-radius: 16px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    padding-top: 1rem;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+}
+
+.tag {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--counter-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.cardHeader {
+    padding: 1.5rem 2.5rem 0;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+
+.cardContent {
+    padding: 0 2.5rem 2.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .price {
     font-family: 'Inter var', sans-serif;
-    font-size: 3.5rem;
+    font-size: 4rem;
+    padding-top: 2rem;
     margin-bottom: 1.5rem;
     display: flex;
     align-items: baseline;
@@ -156,75 +264,135 @@
 }
 
 .dollarSign {
-    font-size: 2rem;
+    font-size: 2.5rem;
     color: var(--price-secondary);
+    margin-right: 0.2rem;
 }
 
 .amount {
     font-weight: 600;
-    margin: 0 0.2rem;
+    line-height: 1;
 }
 
 .period {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     color: var(--price-secondary);
+    margin-left: 0.2rem;
 }
 
-.features {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 2rem;
-}
-
-.features li {
+.priceDescription {
     font-family: 'Inter var', sans-serif;
-    margin: 1rem 0;
-    color: var(--text-color);
     font-size: 1.125rem;
+    color: var(--text-color);
+    margin-bottom: 2rem;
     line-height: 1.6;
 }
 
 .signupButton {
+    display: inline-block;
     font-family: 'Inter var', sans-serif;
     background: var(--button-background);
     color: white;
-    border: none;
-    padding: 0.875rem 1.5rem;
+    text-decoration: none;
+    padding: 1rem 2rem;
     border-radius: 8px;
     font-size: 1.125rem;
     font-weight: 500;
-    cursor: pointer;
     width: 100%;
+    text-align: center;
+    transition: background-color 0.2s ease;
 }
 
 .signupButton:hover {
     background: var(--button-hover-background);
 }
 
-@media (max-width: 1024px) {
-    .section {
+.sideBySideSection {
+    display: flex;
+    gap: 3rem;
+    margin-bottom: 6rem;
+    align-items: stretch;
+}
+
+.halfSection {
+    flex: 1;
+    min-width: 0;
+}
+
+.contentSide {
+    height: 100%;
+}
+
+.processCard {
+    height: calc(100% - 160px); /* Adjust based on title and explanation height */
+    display: flex;
+    flex-direction: column;
+}
+
+.ctaButton {
+    margin-top: auto;
+}
+
+.steps {
+    flex: 1;
+}
+
+.threeColumnSection {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 6rem;
+    align-items: stretch;
+}
+
+.column {
+    flex: 1;
+    min-width: 0;
+}
+
+.spacer {
+    flex: 1;
+    min-height: 2rem;
+}
+
+@media (max-width: 1200px) {
+    .threeColumnSection {
         flex-direction: column;
         gap: 2rem;
-        padding: 0 1rem;
     }
 
-    .contentSide,
-    .card {
-        max-width: 100%;
+    .column {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .spacer {
+        min-height: 1rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .sideBySideSection {
+        flex-direction: column;
+        gap: 3rem;
+    }
+
+    .halfSection {
+        width: 100%;
+    }
+
+    .card, .pricingCard {
+        height: auto;
+    }
+
+    .mainTitle {
+        font-size: 2.5rem;
     }
 }
 
 @media (max-width: 768px) {
     .main {
         padding: 6rem 1.5rem 3rem;
-    }
-
-    .counter {
-        font-size: 4rem;
-    }
-
-    .counterSubtitle {
-        font-size: 1.25rem;
     }
 
     .sectionTitle {
@@ -235,11 +403,76 @@
         font-size: 1.125rem;
     }
 
-    .cardTitle {
+    .processTitle {
         font-size: 1.25rem;
     }
 
-    .features li {
+    .processList li,
+    .highlight p,
+    .priceDescription {
         font-size: 1rem;
     }
+
+    .price {
+        font-size: 3rem;
+    }
+
+    .dollarSign {
+        font-size: 2rem;
+    }
+
+    .period {
+        font-size: 1.25rem;
+    }
+}
+
+.infoIconWrapper {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+}
+
+.infoIcon {
+    color: var(--counter-color);
+    cursor: help;
+    font-size: 1.125rem;
+}
+
+.tooltip {
+    visibility: hidden;
+    position: absolute;
+    bottom: 100%;
+    left: auto;
+    transform: translateY(-10px);
+    background: var(--tooltip-background);
+    color: var(--text-color);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    width: max-content;
+    max-width: 300px;
+    text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    opacity: 0;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    z-index: 10;
+    border: 1px solid var(--counter-color);
+    right: 0;
+}
+
+.tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: auto;
+    transform: translateY(-10px);
+    border-width: 6px;
+    border-style: solid;
+    border-color: var(--counter-color) transparent transparent transparent;
+    right: 10px;
+}
+
+.infoIconWrapper:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
 }

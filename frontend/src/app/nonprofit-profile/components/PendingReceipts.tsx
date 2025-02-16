@@ -44,7 +44,6 @@ export const PendingReceipts: React.FC<PendingReceiptsProps> = ({
                     </thead>
                     <tbody>
                         {paginatedData.receipts.map((receipt) => {
-                            console.log('Receipt:', receipt);
                             return (
                                 <tr key={receipt.extId} className={styles.donationRow}>
                                     <td>{receipt.donorName}</td>
