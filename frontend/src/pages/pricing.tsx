@@ -51,7 +51,8 @@ const Pricing: React.FC = () => {
                   <h3 className={styles.processTitle}>How It Works:</h3>
                   <ul className={styles.processList}>
                     {/* <li>Sign up</li> */}
-                    <li>Sign up, then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"Non-profit Referral"</strong></li>
+                    <li>Initially sign up at the regular rate of $100/mo</li>
+                    <li>Then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"Non-profit Referral"</strong></li>
                     <li>We'll send you a unique link to share with a for-profit business</li>
                     <li>For every business that subscribes, you get <strong>one month free</strong> and they get a discounted rate of <strong>$75/month for life!</strong></li>
                   </ul> */
@@ -88,7 +89,8 @@ const Pricing: React.FC = () => {
                 <div className={styles.steps}>
                   <h3 className={styles.processTitle}>How It Works:</h3>
                   <ul className={styles.processList}>
-                    <li>Sign up, then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"For-profit Referral"</strong></li>
+                    <li>Initially sign up at the regular rate of $100/mo</li>
+                    <li>Then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"For-profit Referral"</strong></li>
                     <li>We'll send you a unique link to share with a non-profit business</li>
                     <li>If they sign up, you get a discounted rate of <strong>$75/mo for life</strong> and they get <strong>one month free!</strong></li>
                   </ul>
