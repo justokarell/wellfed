@@ -11,7 +11,7 @@ import { BusinessStatus } from '@/src/types/BusinessStatus';
 import { fetchNonprofitCcList, updateNonprofitCcList } from '@/src/app/nonprofit-profile/services/nonprofitCcEmailsApi';
 import Toast from '@/src/common/components/layout/Toast';
 
-const MAX_CC_EMAILS = 5;
+const MAX_CC_EMAILS = 6;
 
 const NonProfitProfile: React.FC = () => {
     const { currentUser, businessStatus } = useAuth();
@@ -163,7 +163,7 @@ const NonProfitProfile: React.FC = () => {
         <div className={nonprofitStyles.ccSection}>
             <h3 className={nonprofitStyles.ccTitle}>CC Recipients</h3>
             <p className={nonprofitStyles.ccDescription}>
-                Add up to 5 email addresses to be CC'd on all donation verification requests.
+                Add or modify up to 6 email addresses to be CC'd on all donation verification requests.
             </p>
 
             {isCcListLoading ? (

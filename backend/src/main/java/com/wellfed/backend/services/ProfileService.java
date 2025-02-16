@@ -279,6 +279,10 @@ public class ProfileService {
             throw new CustomIllegalArgumentException("Only verified non-profits can update their CC list");
         }
 
+        if (ccEmails.size() > 6) {
+            throw new CustomIllegalArgumentException("Maximum 6 CC emails allowed");
+        }
+
         // Validate each email
         if (ccEmails != null && !ccEmails.isEmpty()) {
             for (String ccEmail : ccEmails) {

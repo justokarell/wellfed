@@ -624,8 +624,8 @@
 .welcomeBox {
     background: var(--card-background);
     border-radius: 8px;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
+    /* padding: 1.5rem; */
+    margin-bottom: 1rem;
 }
 
 .ccBox {
