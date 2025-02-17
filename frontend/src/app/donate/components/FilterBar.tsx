@@ -3,6 +3,8 @@ import styles from '../../../styles/Donate.module.css';
 
 interface FilterBarProps {
     onFilterChange: (selectedTypes: string[]) => void;
+    onWellFedFilterChange: (showOnlyActive: boolean) => void;
+    showOnlyActiveWellFed: boolean;
     locations: Array<{
         nteeCdDescription: string;
     }>;
@@ -10,7 +12,7 @@ interface FilterBarProps {
     onFindMe: () => void;
 }
 
-const FilterBar = ({ onFilterChange, locations, userLocation, onFindMe }: FilterBarProps) => {
+const FilterBar = ({ onFilterChange, onWellFedFilterChange, showOnlyActiveWellFed, locations, userLocation, onFindMe }: FilterBarProps) => {
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -88,6 +90,17 @@ const FilterBar = ({ onFilterChange, locations, userLocation, onFindMe }: Filter
                             ))}
                         </div>
                     )}
+                </div>
+
+                <div className={styles.wellFedFilter}>
+                    <label className={styles.wellFedFilterLabel}>
+                        <input
+                            type="checkbox"
+                            checked={showOnlyActiveWellFed}
+                            onChange={(e) => onWellFedFilterChange(e.target.checked)}
+                        />
+                        <span>WellFed Non-Profits Accepting Donations</span>
+                    </label>
                 </div>
 
                 {selectedTypes.length > 0 && (

@@ -48,6 +48,7 @@ const DonateMap = () => {
   const [flyToUserFn, setFlyToUserFn] = useState<(() => void) | null>(null);
   const [selectedInstructions, setSelectedInstructions] = useState<string | null>(null);
   const selectedCardRef = useRef<HTMLDivElement>(null);
+  const [showOnlyActiveWellFed, setShowOnlyActiveWellFed] = useState(false);
 
   const canPostDonations =
     (businessStatus !== BusinessStatus.NON_PROFIT_VERIFIED && 
@@ -96,10 +97,16 @@ const DonateMap = () => {
     setActiveFilters(selectedTypes);
   };
 
-  const filteredLocations = locations.filter(location =>
-    activeFilters.length === 0 ||
-    activeFilters.includes(location.nteeCdDescription.split(' - ')[0])
-  );
+  const filteredLocations = locations.filter(location => {
+    if (showOnlyActiveWellFed) {
+      if (!location.wellFedUser || !location.currentlyAcceptingDonations) {
+        return false;
+      }
+    }
+
+    return activeFilters.length === 0 ||
+           activeFilters.includes(location.nteeCdDescription.split(' - ')[0]);
+  });
 
   const handleInstructionsClick = (e: React.MouseEvent, instructions: string) => {
     e.stopPropagation(); // Prevent location card click
@@ -142,6 +149,8 @@ const DonateMap = () => {
         <div className={styles.filterBarContainer}>
           <FilterBar
             onFilterChange={handleFilterChange}
+            onWellFedFilterChange={setShowOnlyActiveWellFed}
+            showOnlyActiveWellFed={showOnlyActiveWellFed}
             locations={locations}
             userLocation={userLocation}
             onFindMe={() => flyToUserFn && flyToUserFn()}
