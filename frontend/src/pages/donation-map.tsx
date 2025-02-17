@@ -105,6 +105,12 @@ const DonateMap = () => {
     setSelectedInstructions(instructions);
   };
 
+  const canPostDonationToLocation = (location: DonationLocation | null) => {
+    if (!location) return true; // No location selected, allow general posting
+    if (!location.wellFedUser) return true; // Non-WellFed users can always receive
+    return location.currentlyAcceptingDonations; // WellFed users must be accepting
+  };
+
   // Show loading screen if user is not logged in
   if (authLoading || !currentUser) {
     return (
@@ -134,15 +140,27 @@ const DonateMap = () => {
           <div className={styles.sidebar}>
             <div className={styles.sidebarHeader}>
               {canPostDonations && (
-                <Link
-                  href={selectedLocation
-                    ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
-                    : '/post-donation'
-                  }
-                  className={styles.postDonationButton}
-                >
-                  Post Donation
-                </Link>
+                <div className={styles.postDonationWrapper}>
+                  <Link
+                    href={selectedLocation
+                      ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
+                      : '/post-donation'
+                    }
+                    className={`${styles.postDonationButton} ${!canPostDonationToLocation(selectedLocation) ? styles.disabled : ''}`}
+                    onClick={(e) => {
+                      if (!canPostDonationToLocation(selectedLocation)) {
+                        e.preventDefault();
+                      }
+                    }}
+                  >
+                    Post Donation
+                  </Link>
+                  {selectedLocation?.wellFedUser && !selectedLocation.currentlyAcceptingDonations && (
+                    <div className={styles.postDonationTooltip}>
+                      This organization is not currently accepting donations
+                    </div>
+                  )}
+                </div>
               )}
               <p className={styles.totalLocations}>Total Locations: {filteredLocations.length}</p>
             </div>
