@@ -47,6 +47,7 @@ const DonateMap = () => {
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [flyToUserFn, setFlyToUserFn] = useState<(() => void) | null>(null);
   const [selectedInstructions, setSelectedInstructions] = useState<string | null>(null);
+  const selectedCardRef = useRef<HTMLDivElement>(null);
 
   const canPostDonations =
     (businessStatus !== BusinessStatus.NON_PROFIT_VERIFIED && 
@@ -110,6 +111,16 @@ const DonateMap = () => {
     if (!location.wellFedUser) return true; // Non-WellFed users can always receive
     return location.currentlyAcceptingDonations; // WellFed users must be accepting
   };
+
+  // Add useEffect to handle scrolling when selection changes
+  useEffect(() => {
+    if (selectedLocation && selectedCardRef.current) {
+      selectedCardRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest'
+      });
+    }
+  }, [selectedLocation]);
 
   // Show loading screen if user is not logged in
   if (authLoading || !currentUser) {
@@ -182,6 +193,7 @@ const DonateMap = () => {
                 filteredLocations.map(location => (
                   <div
                     key={location.ein}
+                    ref={selectedLocation?.ein === location.ein ? selectedCardRef : null}
                     className={`${styles.locationCard} ${selectedLocation?.ein === location.ein ? styles.selected : ''}`}
                     onClick={() => setSelectedLocation(location)}
                   >
