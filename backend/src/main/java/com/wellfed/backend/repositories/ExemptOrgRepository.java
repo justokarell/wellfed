@@ -21,6 +21,10 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
                    e.census_bureau_formatted_address AS address
             FROM exempt_organizations e
             WHERE e.ein LIKE (:ein)
+              AND (
+                  (e.is_well_fed_user = false) OR 
+                  (e.is_well_fed_user = true AND e.currently_accepting_donations = true)
+              )
             LIMIT 10
             """, nativeQuery = true)
     List<ExemptOrgAutocompleteLookupProjection> findByEinStartsWith(@Param("ein") String ein);
@@ -35,6 +39,10 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
               AND e.census_bureau_formatted_address IS NOT NULL
               AND e.ntee_cd in ('K30', 'K31', 'K35', 'K36', 'L41', 'X19', 'X20', 'X21', 'X22', 'X30', 
                                'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42')
+              AND (
+                  (e.is_well_fed_user = false) OR 
+                  (e.is_well_fed_user = true AND e.currently_accepting_donations = true)
+              )
             LIMIT 20
             """, nativeQuery = true)
     List<ExemptOrgAutocompleteLookupProjection> findByStateAndNameStartsWith(
