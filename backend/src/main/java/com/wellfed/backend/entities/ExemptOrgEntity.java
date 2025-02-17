@@ -106,7 +106,7 @@ public class ExemptOrgEntity extends AbstractEntity {
     private boolean isWellFedUser;
 
     @Column
-    private boolean isOnline;
+    private boolean currentlyAcceptingDonations;
 
     @Column
     private String donationInstructions;

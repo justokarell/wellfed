@@ -18,7 +18,7 @@ const getAuthHeaders = async () => {
 interface NonProfitProfileOverviewDTO {
     ccList: Set<string>;
     donationInstructions: string;
-    onlineStatus: boolean;
+    currentlyAcceptingDonations: boolean;
 }
 
 export const fetchNonprofitOverviewDetails = async (): Promise<NonProfitProfileOverviewDTO> => {
@@ -43,7 +43,7 @@ export const fetchNonprofitOverviewDetails = async (): Promise<NonProfitProfileO
 export const updateNonprofitOverviewDetails = async (
     ccEmails: string[], 
     donationInstructions: string,
-    onlineStatus: boolean
+    currentlyAcceptingDonations: boolean
 ): Promise<void> => {
     try {
         const headers = await getAuthHeaders();
@@ -55,7 +55,7 @@ export const updateNonprofitOverviewDetails = async (
             body: JSON.stringify({
                 ccList: ccEmails,
                 donationInstructions,
-                onlineStatus
+                currentlyAcceptingDonations
             })
         });
 

@@ -5,6 +5,10 @@ export interface DonationLocation {
   nteeCdDescription: string;
   longitude: number;
   latitude: number;
+  wellFedUser: boolean;
+  currentlyAcceptingDonations: boolean;
+  donationInstructions: string | null;
+  availabilityInfo: string | null;
 }
 
 export interface MapBounds {

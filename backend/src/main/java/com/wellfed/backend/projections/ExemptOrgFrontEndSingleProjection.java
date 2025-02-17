@@ -7,4 +7,9 @@ public interface ExemptOrgFrontEndSingleProjection {
     String getNteeCd();
     Double getLongitude(); // WKT string returned by ST_AsText
     Double getLatitude();
+    Boolean getIsWellfedUser();
+    Boolean getCurrentlyAcceptingDonations();
+    String getDonationInstructions();
+    String getAvailabilityInfo();
+
 }

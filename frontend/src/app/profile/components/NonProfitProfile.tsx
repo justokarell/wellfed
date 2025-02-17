@@ -50,14 +50,14 @@ const NonProfitProfile: React.FC = () => {
     const [donationInstructions, setDonationInstructions] = useState('');
     const [isDonationInstructionsSaving, setIsDonationInstructionsSaving] = useState(false);
 
-    // Add new state for online status
-    const [isOnline, setIsOnline] = useState(false);
+    // Add new state for checking if they're currently accepting donations
+    const [isCurrentlyAcceptingDonations, setIsCurrentlyAcceptingDonations] = useState(false);
 
     // Add new state for tracking initial values
     const [initialValues, setInitialValues] = useState({
         ccList: [] as string[],
         donationInstructions: '',
-        onlineStatus: false
+        currentlyAcceptingDonations: false
     });
 
     // Load pending receipts
@@ -107,13 +107,13 @@ const NonProfitProfile: React.FC = () => {
                     
                     setCcInputs(paddedEmails);
                     setDonationInstructions(data.donationInstructions || '');
-                    setIsOnline(data.onlineStatus);
+                    setIsCurrentlyAcceptingDonations(data.currentlyAcceptingDonations);
                     
                     // Store initial values
                     setInitialValues({
                         ccList: sortedEmails,
                         donationInstructions: data.donationInstructions || '',
-                        onlineStatus: data.onlineStatus
+                        currentlyAcceptingDonations: data.currentlyAcceptingDonations
                     });
                 } catch (err) {
                     setCcListError('Failed to load profile details');
@@ -166,9 +166,9 @@ const NonProfitProfile: React.FC = () => {
         
         // Compare other fields
         const instructionsChanged = donationInstructions !== initialValues.donationInstructions;
-        const onlineStatusChanged = isOnline !== initialValues.onlineStatus;
+        const currentlyAcceptingDonationsChanged = isCurrentlyAcceptingDonations !== initialValues.currentlyAcceptingDonations;
 
-        return emailsChanged || instructionsChanged || onlineStatusChanged;
+        return emailsChanged || instructionsChanged || currentlyAcceptingDonationsChanged;
     };
 
     const handleUpdateProfile = async () => {
@@ -189,13 +189,13 @@ const NonProfitProfile: React.FC = () => {
 
         try {
             const uniqueEmails = Array.from(new Set(validEmails)).sort((a, b) => a.localeCompare(b));
-            await updateNonprofitOverviewDetails(uniqueEmails, donationInstructions, isOnline);
+            await updateNonprofitOverviewDetails(uniqueEmails, donationInstructions, isCurrentlyAcceptingDonations);
             
             // Update initial values after successful save
             setInitialValues({
                 ccList: uniqueEmails,
                 donationInstructions,
-                onlineStatus: isOnline
+                currentlyAcceptingDonations: isCurrentlyAcceptingDonations
             });
             
             setCcInputs([...uniqueEmails, ...Array(MAX_CC_EMAILS - uniqueEmails.length).fill('')]);
@@ -264,19 +264,19 @@ const NonProfitProfile: React.FC = () => {
     );
 
     // Add the toggle switch component
-    const renderOnlineStatusToggle = () => (
-        <div className={nonprofitStyles.onlineStatusContainer}>
-            <label className={nonprofitStyles.onlineStatusToggle}>
+    const renderCurrentlyAcceptingDonationsToggle = () => (
+        <div className={nonprofitStyles.currentlyAcceptingDonationsContainer}>
+            <label className={nonprofitStyles.currentlyAcceptingDonationsToggle}>
                 <input
                     type="checkbox"
-                    checked={isOnline}
-                    onChange={(e) => setIsOnline(e.target.checked)}
-                    className={nonprofitStyles.onlineStatusCheckbox}
+                    checked={isCurrentlyAcceptingDonations}
+                    onChange={(e) => setIsCurrentlyAcceptingDonations(e.target.checked)}
+                    className={nonprofitStyles.currentlyAcceptingDonationsCheckbox}
                 />
-                <span className={nonprofitStyles.onlineStatusSlider}></span>
+                <span className={nonprofitStyles.currentlyAcceptingDonationsSlider}></span>
             </label>
-            <span className={nonprofitStyles.onlineStatusLabel}>
-                {isOnline ? 'Available to Receive Donations' : 'Unavailable to Receive Donations'}
+            <span className={nonprofitStyles.currentlyAcceptingDonationsLabel}>
+                {isCurrentlyAcceptingDonations ? 'Accepting Donations' : 'Not Accepting Donations'}
             </span>
         </div>
     );
@@ -302,7 +302,7 @@ const NonProfitProfile: React.FC = () => {
                                 <h2 className={nonprofitStyles.welcomeHeading}>Welcome to WellFed</h2>
                                 {businessStatus === BusinessStatus.NON_PROFIT_VERIFIED && (
                                     <div className={nonprofitStyles.headerControls}>
-                                        {renderOnlineStatusToggle()}
+                                        {renderCurrentlyAcceptingDonationsToggle()}
                                     </div>
                                 )}
                             </div>

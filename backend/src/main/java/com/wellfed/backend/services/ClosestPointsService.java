@@ -141,7 +141,11 @@ public class ClosestPointsService {
                         p.getAddress(),
                         getNteeCodeType(p.getNteeCd()),
                         p.getLongitude(),
-                        p.getLatitude()
+                        p.getLatitude(),
+                        p.getIsWellfedUser(),
+                        p.getCurrentlyAcceptingDonations(),
+                        p.getDonationInstructions(),
+                        p.getAvailabilityInfo()
                 )
                 )
                 .collect(Collectors.toList());

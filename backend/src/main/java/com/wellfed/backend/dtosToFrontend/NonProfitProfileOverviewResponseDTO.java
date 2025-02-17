@@ -9,5 +9,5 @@ import java.util.Set;
 public class NonProfitProfileOverviewResponseDTO {
     private Set<String> ccList = new HashSet<>();
     private String donationInstructions;
-    private boolean onlineStatus;
+    private boolean currentlyAcceptingDonations;
 }

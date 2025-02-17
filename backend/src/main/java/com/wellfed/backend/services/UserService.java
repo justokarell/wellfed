@@ -93,7 +93,7 @@ public class UserService {
             // Update the exempt org table if this user's EIN corresponds to an existing business in the exempt org table
             exemptOrgRepository.findByEin(ein).ifPresent(exemptOrg -> {
                 exemptOrg.setWellFedUser(true);
-                exemptOrg.setOnline(true);
+                exemptOrg.setCurrentlyAcceptingDonations(true);
                 exemptOrgRepository.save(exemptOrg);
             });
 

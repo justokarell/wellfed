@@ -8,5 +8,5 @@ import java.util.Set;
 public class NonProfitProfileOverviewUpdateDTO {
     private Set<String> ccList;
     private String donationInstructions;
-    private boolean onlineStatus;
+    private boolean currentlyAcceptingDonations;
 }

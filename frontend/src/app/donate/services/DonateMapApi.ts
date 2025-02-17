@@ -34,32 +34,15 @@ const getAuthHeaders = async () => {
 export const getNearbyDonationLocations = async () => {
     const headers = await getAuthHeaders();
 
-    // Check cache first
-    const cached = localStorage.getItem(CACHE_KEY_NEARBY);
-    if (cached) {
-        const parsedCache: CachedData = JSON.parse(cached);
-        if (isCacheValid(parsedCache.timestamp)) {
-            return parsedCache.data;
-        }
-        localStorage.removeItem(CACHE_KEY_NEARBY); //Clear Expired Cache
-    }
-
-    // Update URL to remove userId
     const response = await fetch(`${API_BASE_URL}/donation-locations/nearby`, {
         headers
     });
+    
     if (!response.ok) {
         throw new Error(await response.text());
     }
-    const data = await response.json();
-
-    // Cache the results
-    localStorage.setItem(CACHE_KEY_NEARBY, JSON.stringify({
-        data,
-        timestamp: Date.now()
-    }));
-
-    return data;
+    
+    return await response.json();
 };
 
 export const getDonationLocationsInBounds = async (bounds: MapBounds): Promise<DonationLocation[]> => {

@@ -70,9 +70,13 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
          e.ein AS ein,
          e.name AS name,
          e.census_bureau_formatted_address AS address,
-         e.ntee_cd as nteeCd,
+         e.ntee_cd AS nteeCd,
          ST_X(e.coordinates) AS longitude,
-         ST_Y(e.coordinates) AS latitude
+         ST_Y(e.coordinates) AS latitude,
+         e.is_well_fed_user AS isWellFedUser,
+         e.currently_accepting_donations AS currentlyAcceptingDonations,
+         e.donation_instructions AS donationInstructions,
+         e.availability_info AS availabilityInfo
          FROM
              exempt_organizations e
          WHERE

@@ -12,4 +12,8 @@ public class ExemptOrgFrontEndSingleDTO {
     private String nteeCdDescription;
     private Double longitude;
     private Double latitude;
+    private boolean isWellFedUser;
+    private boolean currentlyAcceptingDonations;
+    private String donationInstructions;
+    private String availabilityInfo;
     }

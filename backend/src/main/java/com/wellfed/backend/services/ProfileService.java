@@ -308,7 +308,7 @@ public class ProfileService {
         userRepository.save(user);
 
         exemptOrgEntity.setDonationInstructions(donationInstructions);
-        exemptOrgEntity.setOnline(nonProfitProfileOverviewUpdateDTO.isOnlineStatus());
+        exemptOrgEntity.setCurrentlyAcceptingDonations(nonProfitProfileOverviewUpdateDTO.isCurrentlyAcceptingDonations());
         exemptOrgRepository.save(exemptOrgEntity);
 
     }
@@ -332,7 +332,7 @@ public class ProfileService {
 
         nonProfitProfileOverviewResponseDTO.setCcList(user.getNonProfitCcEmails() != null ? user.getNonProfitCcEmails() : Set.of());
         nonProfitProfileOverviewResponseDTO.setDonationInstructions(exemptOrgEntity.getDonationInstructions());
-        nonProfitProfileOverviewResponseDTO.setOnlineStatus(exemptOrgEntity.isOnline());
+        nonProfitProfileOverviewResponseDTO.setCurrentlyAcceptingDonations(exemptOrgEntity.isCurrentlyAcceptingDonations());
 
         return nonProfitProfileOverviewResponseDTO;
     }

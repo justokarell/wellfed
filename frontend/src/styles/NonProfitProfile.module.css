@@ -794,7 +794,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.onlineStatusContainer {
+.currentlyAcceptingDonationsContainer {
     background: rgba(var(--text-primary-rgb), 0.03);
     padding: 0.5rem 1rem;
     border-radius: 8px;
@@ -805,7 +805,7 @@
     transition: all 0.2s ease;
 }
 
-.onlineStatusContainer:hover {
+.currentlyAcceptingDonationsContainer:hover {
     border-color: rgba(var(--text-primary-rgb), 0.12);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
@@ -842,20 +842,20 @@
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.onlineStatusToggle {
+.currentlyAcceptingDonationsToggle {
     position: relative;
     display: inline-block;
     width: 50px;
     height: 26px;
 }
 
-.onlineStatusCheckbox {
+.currentlyAcceptingDonationsCheckbox {
     opacity: 0;
     width: 0;
     height: 0;
 }
 
-.onlineStatusSlider {
+.currentlyAcceptingDonationsSlider {
     position: absolute;
     cursor: pointer;
     top: 0;
@@ -867,7 +867,7 @@
     border-radius: 34px;
 }
 
-.onlineStatusSlider:before {
+.currentlyAcceptingDonationsSlider:before {
     position: absolute;
     content: "";
     height: 18px;
@@ -879,15 +879,15 @@
     border-radius: 50%;
 }
 
-.onlineStatusCheckbox:checked + .onlineStatusSlider {
+.currentlyAcceptingDonationsCheckbox:checked + .currentlyAcceptingDonationsSlider {
     background-color: var(--donate-button-bg);
 }
 
-.onlineStatusCheckbox:checked + .onlineStatusSlider:before {
+.currentlyAcceptingDonationsCheckbox:checked + .currentlyAcceptingDonationsSlider:before {
     transform: translateX(24px);
 }
 
-.onlineStatusLabel {
+.currentlyAcceptingDonationsLabel {
     font-size: 0.9375rem;
     color: var(--text-primary);
     font-weight: 500;

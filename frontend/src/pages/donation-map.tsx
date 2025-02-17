@@ -20,6 +20,20 @@ const DonationMap = dynamic(
   }
 );
 
+const LocationStatusIndicator = ({ location }: { location: DonationLocation }) => {
+  console.log(location);
+  if (!location.wellFedUser) return null;
+
+  return (
+    <div className={styles.statusIndicator}>
+      <span className={`${styles.statusDot} ${location.currentlyAcceptingDonations ? styles.active : styles.inactive}`} />
+      <span className={styles.statusText}>
+        {location.currentlyAcceptingDonations ? 'Accepting Donations' : 'Not Accepting Donations'}
+      </span>
+    </div>
+  );
+};
+
 const DonateMap = () => {
   const { isDarkMode } = useTheme();
   const { currentUser, loading: authLoading, businessStatus } = useAuth();
@@ -32,6 +46,7 @@ const DonateMap = () => {
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [flyToUserFn, setFlyToUserFn] = useState<(() => void) | null>(null);
+  const [selectedInstructions, setSelectedInstructions] = useState<string | null>(null);
 
   const canPostDonations =
     (businessStatus !== BusinessStatus.NON_PROFIT_VERIFIED && 
@@ -84,6 +99,11 @@ const DonateMap = () => {
     activeFilters.length === 0 ||
     activeFilters.includes(location.nteeCdDescription.split(' - ')[0])
   );
+
+  const handleInstructionsClick = (e: React.MouseEvent, instructions: string) => {
+    e.stopPropagation(); // Prevent location card click
+    setSelectedInstructions(instructions);
+  };
 
   // Show loading screen if user is not logged in
   if (authLoading || !currentUser) {
@@ -147,12 +167,25 @@ const DonateMap = () => {
                     className={`${styles.locationCard} ${selectedLocation?.ein === location.ein ? styles.selected : ''}`}
                     onClick={() => setSelectedLocation(location)}
                   >
-                    <h3>{location.name}</h3>
+                    <div className={styles.locationCardHeader}>
+                      <h3>{location.name}</h3>
+                      <LocationStatusIndicator location={location} />
+                    </div>
                     <p>{location.address}</p>
                     <p className={styles.ein}>EIN: {location.ein}</p>
-                    <span className={`${styles.locationType} ${styles[location.nteeCdDescription.split(' - ')[0].toLowerCase()]}`}>
-                      {location.nteeCdDescription}
-                    </span>
+                    <div className={styles.locationCardFooter}>
+                      <span className={`${styles.locationType} ${styles[location.nteeCdDescription.split(' - ')[0].toLowerCase()]}`}>
+                        {location.nteeCdDescription}
+                      </span>
+                      {location.donationInstructions && (
+                        <button 
+                          className={styles.instructionsButton}
+                          onClick={(e) => handleInstructionsClick(e, location.donationInstructions!)}
+                        >
+                          Donation Instructions
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))
               )}
@@ -176,6 +209,24 @@ const DonateMap = () => {
         </div>
       </div>
       <Footer />
+
+      {/* Add Modal */}
+      {selectedInstructions && (
+        <div className={styles.modalOverlay} onClick={() => setSelectedInstructions(null)}>
+          <div className={styles.modal} onClick={e => e.stopPropagation()}>
+            <h3>Donation Instructions</h3>
+            <div className={styles.modalContent}>
+              {selectedInstructions}
+            </div>
+            <button 
+              className={styles.modalClose}
+              onClick={() => setSelectedInstructions(null)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
