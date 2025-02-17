@@ -102,5 +102,17 @@ public class ExemptOrgEntity extends AbstractEntity {
     @Column
     private Point coordinates;
 
-    // Getters and setters
+    @Column
+    private boolean isWellFedUser;
+
+    @Column
+    private boolean isOnline;
+
+    @Column
+    private String donationInstructions;
+
+    @Column
+    private String availabilityInfo;
+    
+
 }

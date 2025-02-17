@@ -2,11 +2,15 @@ package com.wellfed.backend.services;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wellfed.backend.dtosFromFrontend.NonProfitProfileOverviewUpdateDTO;
 import com.wellfed.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
+import com.wellfed.backend.dtosToFrontend.NonProfitProfileOverviewResponseDTO;
+import com.wellfed.backend.entities.ExemptOrgEntity;
 import com.wellfed.backend.enums.BusinessStatus;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
 import com.wellfed.backend.projections.InventoryItemsResponseProjection;
 import com.wellfed.backend.repositories.DonationEventRepository;
+import com.wellfed.backend.repositories.ExemptOrgRepository;
 import com.wellfed.backend.repositories.UserRepository;
 import com.wellfed.backend.repositories.InventoryItemRepository;
 import com.wellfed.backend.entities.UserEntity;
@@ -46,6 +50,8 @@ public class ProfileService {
 
     @Autowired
     private EmailService emailService;
+    @Autowired
+    private ExemptOrgRepository exemptOrgRepository;
 
     public List<InventoryItemsResponseProjection> getInventoryItemsEntryPoint(String firebaseUid) {
         return getInventoryItems(firebaseUid);
@@ -267,11 +273,11 @@ public class ProfileService {
     }
 
     @Transactional
-    public void updateNonprofitCcListEntryPoint(String firebaseUid, Set<String> ccEmails) {
-        updateNonprofitCcList(firebaseUid, ccEmails);
+    public void updateNonprofitOverviewPageDetailsEntryPoint(String firebaseUid, NonProfitProfileOverviewUpdateDTO nonProfitProfileOverviewUpdateDTO) {
+        updateNonprofitOverviewPageDetails(firebaseUid, nonProfitProfileOverviewUpdateDTO);
     }
 
-    private void updateNonprofitCcList(String firebaseUid, Set<String> ccEmails) {
+    private void updateNonprofitOverviewPageDetails(String firebaseUid, NonProfitProfileOverviewUpdateDTO nonProfitProfileOverviewUpdateDTO) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
         
@@ -279,12 +285,18 @@ public class ProfileService {
             throw new CustomIllegalArgumentException("Only verified non-profits can update their CC list");
         }
 
+        ExemptOrgEntity exemptOrgEntity = exemptOrgRepository.findByEin(user.getEin())
+                .orElseThrow( () -> new CustomIllegalArgumentException("Exempt org not found with User's EIN"));
+
+        Set<String> ccEmails = nonProfitProfileOverviewUpdateDTO.getCcList();
+        String donationInstructions = nonProfitProfileOverviewUpdateDTO.getDonationInstructions();
+
         if (ccEmails.size() > 6) {
             throw new CustomIllegalArgumentException("Maximum 6 CC emails allowed");
         }
 
         // Validate each email
-        if (ccEmails != null && !ccEmails.isEmpty()) {
+        if (!ccEmails.isEmpty()) {
             for (String ccEmail : ccEmails) {
                 if (!emailService.isValidEmail(ccEmail)) {
                     throw new CustomIllegalArgumentException("Invalid email address: " + ccEmail);
@@ -294,20 +306,34 @@ public class ProfileService {
         
         user.setNonProfitCcEmails(ccEmails);
         userRepository.save(user);
+
+        exemptOrgEntity.setDonationInstructions(donationInstructions);
+        exemptOrgEntity.setOnline(nonProfitProfileOverviewUpdateDTO.isOnlineStatus());
+        exemptOrgRepository.save(exemptOrgEntity);
+
     }
 
-    public Set<String> getNonprofitCcListEntryPoint(String firebaseUid) {
-        return getNonprofitCcList(firebaseUid);
+    public NonProfitProfileOverviewResponseDTO getNonprofitOverviewPageDetailsEntryPoint(String firebaseUid) {
+        return getNonprofitOverviewPageDetails(firebaseUid);
     }
 
-    private Set<String> getNonprofitCcList(String firebaseUid) {
+    private NonProfitProfileOverviewResponseDTO getNonprofitOverviewPageDetails(String firebaseUid) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
         
         if (user.getBusinessStatus() != BusinessStatus.NON_PROFIT_VERIFIED) {
             throw new CustomIllegalArgumentException("Only verified non-profits can access CC list");
         }
-        
-        return user.getNonProfitCcEmails() != null ? user.getNonProfitCcEmails() : Set.of();
+
+        ExemptOrgEntity exemptOrgEntity = exemptOrgRepository.findByEin(user.getEin())
+                .orElseThrow( () -> new CustomIllegalArgumentException("Exempt org not found with User's EIN"));
+
+        NonProfitProfileOverviewResponseDTO nonProfitProfileOverviewResponseDTO = new NonProfitProfileOverviewResponseDTO();
+
+        nonProfitProfileOverviewResponseDTO.setCcList(user.getNonProfitCcEmails() != null ? user.getNonProfitCcEmails() : Set.of());
+        nonProfitProfileOverviewResponseDTO.setDonationInstructions(exemptOrgEntity.getDonationInstructions());
+        nonProfitProfileOverviewResponseDTO.setOnlineStatus(exemptOrgEntity.isOnline());
+
+        return nonProfitProfileOverviewResponseDTO;
     }
 } 

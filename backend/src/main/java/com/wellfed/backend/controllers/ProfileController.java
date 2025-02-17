@@ -1,6 +1,8 @@
 package com.wellfed.backend.controllers;
 
+import com.wellfed.backend.dtosFromFrontend.NonProfitProfileOverviewUpdateDTO;
 import com.wellfed.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
+import com.wellfed.backend.dtosToFrontend.NonProfitProfileOverviewResponseDTO;
 import com.wellfed.backend.projections.InventoryItemsResponseProjection;
 import com.wellfed.backend.services.ProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +16,6 @@ import org.springframework.http.ContentDisposition;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/profile")
@@ -74,19 +75,19 @@ public class ProfileController {
         return new ResponseEntity<>(csvData, headers, HttpStatus.OK);
     }
 
-    @GetMapping("/nonprofit-cc-list")
-    public ResponseEntity<Set<String>> getNonprofitCcList(Authentication authentication) {
+    @GetMapping("/nonprofit-overview-details")
+    public ResponseEntity<NonProfitProfileOverviewResponseDTO> getNonprofitCcList(Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
-        Set<String> ccList = profileService.getNonprofitCcListEntryPoint(firebaseUid);
-        return ResponseEntity.ok(ccList);
+        NonProfitProfileOverviewResponseDTO nonProfitProfileOverviewResponseDTO = profileService.getNonprofitOverviewPageDetailsEntryPoint(firebaseUid);
+        return ResponseEntity.ok(nonProfitProfileOverviewResponseDTO);
     }
 
-    @PostMapping("/update-nonprofit-cc-list")
+    @PostMapping("/update-nonprofit-overview-details")
     public ResponseEntity<Void> updateNonprofitCcList(
-            @RequestBody Set<String> ccEmails,
+            @RequestBody NonProfitProfileOverviewUpdateDTO nonProfitProfileOverviewUpdateDTO,
             Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
-        profileService.updateNonprofitCcListEntryPoint(firebaseUid, ccEmails);
+        profileService.updateNonprofitOverviewPageDetailsEntryPoint(firebaseUid, nonProfitProfileOverviewUpdateDTO);
         return ResponseEntity.ok().build();
     }
 

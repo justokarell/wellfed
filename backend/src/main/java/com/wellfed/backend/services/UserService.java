@@ -5,6 +5,7 @@ import com.wellfed.backend.entities.UserEntity;
 import com.wellfed.backend.enums.BusinessStatus;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
 import com.wellfed.backend.projections.UserAutocompleteLookupProjection;
+import com.wellfed.backend.repositories.ExemptOrgRepository;
 import com.wellfed.backend.repositories.UserRepository;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -26,6 +27,9 @@ public class UserService {
 
     @Autowired
     private AddressValidationService addressValidationService;
+
+    @Autowired
+    private ExemptOrgRepository exemptOrgRepository;
 
     public UserEntity createUserEntryPoint(String firebaseUid, String email, String displayName,
                                            boolean emailVerified, String street, String city,
@@ -82,7 +86,17 @@ public class UserService {
 
         if (ein != null && !ein.isEmpty()) {
             user.setEin(ein);
+
+            // ToDo: Need to change this back to NON_PROFIT_UNVERIFIED later on
             user.setBusinessStatus(BusinessStatus.NON_PROFIT_VERIFIED);
+
+            // Update the exempt org table if this user's EIN corresponds to an existing business in the exempt org table
+            exemptOrgRepository.findByEin(ein).ifPresent(exemptOrg -> {
+                exemptOrg.setWellFedUser(true);
+                exemptOrg.setOnline(true);
+                exemptOrgRepository.save(exemptOrg);
+            });
+
         } else {
             user.setBusinessStatus(BusinessStatus.FOR_PROFIT);
         }

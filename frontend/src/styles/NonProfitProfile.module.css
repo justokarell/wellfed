@@ -180,10 +180,12 @@
 }
 
 .overviewTab {
-    padding: 2rem;
-    background: var(--card-background);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.overviewContent {
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
 .overviewTab h2 {
@@ -481,16 +483,18 @@
 }
 
 .ccTitle {
-    font-size: 1.125rem;
+    font-size: 1.25rem;
     font-weight: 600;
     color: var(--text-primary);
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
 }
 
 .ccDescription {
     color: var(--text-secondary);
-    font-size: 0.875rem;
-    margin-bottom: 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
 }
 
 .ccInputGroup {
@@ -501,12 +505,27 @@
 
 .ccInput {
     flex: 1;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    font-size: 0.875rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.12);
+    border-radius: 8px;
+    font-size: 0.9375rem;
     background: var(--card-background);
     color: var(--text-primary);
+    transition: all 0.2s ease;
+}
+
+.ccInput:hover {
+    border-color: rgba(var(--text-primary-rgb), 0.2);
+}
+
+.ccInput:focus {
+    outline: none;
+    border-color: var(--donate-button-bg);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+
+.ccInput.ccInputError {
+    border-color: #ef4444;
 }
 
 .ccAddButton {
@@ -570,25 +589,8 @@
 
 .ccGrid {
     display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.ccInput {
-    width: 100%;
-    padding: 0.625rem 0.875rem;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    font-size: 0.875rem;
-    background: var(--card-background);
-    color: var(--text-primary);
-    transition: border-color 0.2s ease;
-}
-
-.ccInput:focus {
-    outline: none;
-    border-color: var(--donate-button-bg);
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
 }
 
 .ccSubmitButton {
@@ -623,9 +625,10 @@
 
 .welcomeBox {
     background: var(--card-background);
-    border-radius: 8px;
-    /* padding: 1.5rem; */
-    margin-bottom: 1rem;
+    border-radius: 16px;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
 }
 
 .ccBox {
@@ -633,4 +636,326 @@
     border-radius: 8px;
     padding: 1.5rem;
     max-width: 600px;
+}
+
+.donationInstructionsBox {
+    background: var(--card-background);
+    border-radius: 8px;
+    padding: 1.5rem;
+    max-width: 600px;
+    margin-top: 2rem;
+}
+
+.donationInstructionsSection {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+    max-width: none;
+}
+
+.donationInstructionsTitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+}
+
+.donationInstructionsDescription {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.donationInstructionsInput {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.12);
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    background: var(--card-background);
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.5;
+}
+
+.donationInstructionsInput:hover {
+    border-color: rgba(var(--text-primary-rgb), 0.2);
+}
+
+.donationInstructionsInput:focus {
+    outline: none;
+    border-color: var(--donate-button-bg);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+
+.donationInstructionsInput::placeholder {
+    color: var(--text-secondary);
+}
+
+.donationInstructionsSubmitButton {
+    width: auto;
+    min-width: 120px;
+    padding: 0.625rem 1.25rem;
+    margin-top: 1rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: background-color 0.2s ease;
+}
+
+.donationInstructionsSubmitButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.donationInstructionsSubmitButton:not(:disabled):hover {
+    background: var(--donate-button-hover);
+}
+
+.welcomeHeader {
+    padding: 2rem 2.5rem;
+    background: linear-gradient(to right, rgba(var(--text-primary-rgb), 0.02), rgba(var(--text-primary-rgb), 0.001));
+}
+
+.welcomeHeaderContent {
+    flex: 1;
+    margin-right: 2rem;
+}
+
+.welcomeHeaderControls {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-end;
+}
+
+.welcomeHeaderTop {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 0.75rem;
+    justify-content: space-between;
+}
+
+.welcomeHeading {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+.welcomeSubheading {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+    line-height: 1.5;
+}
+
+.verificationMessage {
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.verificationIcon {
+    font-size: 1.75rem;
+    opacity: 0.8;
+}
+
+.settingsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+    align-items: start;
+}
+
+.settingsBox {
+    background: var(--card-background);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.08);
+}
+
+.settingsBox:hover {
+    border-color: rgba(var(--text-primary-rgb), 0.12);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.onlineStatusContainer {
+    background: rgba(var(--text-primary-rgb), 0.03);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.08);
+    transition: all 0.2s ease;
+}
+
+.onlineStatusContainer:hover {
+    border-color: rgba(var(--text-primary-rgb), 0.12);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.headerControls {
+    min-width: auto;
+    padding: 0;
+    margin-left: auto;
+    margin-right: -2rem;
+}
+
+.updateProfileButton {
+    padding: 0.75rem 1.5rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.updateProfileButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.updateProfileButton:not(:disabled):hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.onlineStatusToggle {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.onlineStatusCheckbox {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.onlineStatusSlider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.onlineStatusSlider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+.onlineStatusCheckbox:checked + .onlineStatusSlider {
+    background-color: var(--donate-button-bg);
+}
+
+.onlineStatusCheckbox:checked + .onlineStatusSlider:before {
+    transform: translateX(24px);
+}
+
+.onlineStatusLabel {
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.welcomeText {
+    padding: 0 1.5rem 1.5rem;
+}
+
+.updateButtonContainer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 70px;
+    padding: 0 2.5rem;
+    border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.06);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .welcomeHeader {
+        flex-direction: column;
+    }
+
+    .welcomeHeaderContent {
+        margin-right: 0;
+        margin-bottom: 1.5rem;
+    }
+
+    .welcomeHeaderControls {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .ccGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .verificationMessage {
+        padding: 1.5rem;
+    }
+
+    .welcomeHeaderTop {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .headerControls {
+        width: 100%;
+    }
+
+    .updateButtonContainer {
+        height: 60px;
+        padding: 0 1.5rem;
+    }
+
+    .welcomeHeader {
+        padding: 1.5rem;
+    }
+
+    .welcomeHeaderTop {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .headerControls {
+        width: 100%;
+    }
 }

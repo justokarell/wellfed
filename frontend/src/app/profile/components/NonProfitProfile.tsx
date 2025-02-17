@@ -8,7 +8,7 @@ import { CompletedReceipts } from '@/src/app/nonprofit-profile/components/Comple
 import { fetchPendingReceipts, PaginatedPendingReceipts } from '@/src/app/nonprofit-profile/services/fetchPendingReceiptsApi';
 import { fetchCompletedReceipts } from '@/src/app/nonprofit-profile/services/fetchCompletedReceiptsApi';
 import { BusinessStatus } from '@/src/types/BusinessStatus';
-import { fetchNonprofitCcList, updateNonprofitCcList } from '@/src/app/nonprofit-profile/services/nonprofitCcEmailsApi';
+import { fetchNonprofitOverviewDetails, updateNonprofitOverviewDetails } from '@/src/app/nonprofit-profile/services/nonprofitOverviewDetailsApi';
 import Toast from '@/src/common/components/layout/Toast';
 
 const MAX_CC_EMAILS = 6;
@@ -46,6 +46,20 @@ const NonProfitProfile: React.FC = () => {
     const [toastType, setToastType] = useState<'info' | 'success' | 'error'>('info');
     const [isToastVisible, setIsToastVisible] = useState(false);
 
+    // Add new state for donation instructions
+    const [donationInstructions, setDonationInstructions] = useState('');
+    const [isDonationInstructionsSaving, setIsDonationInstructionsSaving] = useState(false);
+
+    // Add new state for online status
+    const [isOnline, setIsOnline] = useState(false);
+
+    // Add new state for tracking initial values
+    const [initialValues, setInitialValues] = useState({
+        ccList: [] as string[],
+        donationInstructions: '',
+        onlineStatus: false
+    });
+
     // Load pending receipts
     useEffect(() => {
         const loadPendingReceipts = async () => {
@@ -80,25 +94,36 @@ const NonProfitProfile: React.FC = () => {
         loadCompletedReceipts();
     }, [completedPage]);
 
-    // Load CC list when component mounts
+    // Load CC list and donation instructions when component mounts
     useEffect(() => {
-        const loadCcList = async () => {
+        const loadProfileDetails = async () => {
             if (businessStatus === BusinessStatus.NON_PROFIT_VERIFIED) {
                 setIsCcListLoading(true);
                 try {
-                    const data = await fetchNonprofitCcList();
+                    const data = await fetchNonprofitOverviewDetails();
                     // Sort emails alphabetically and pad with empty strings
-                    const sortedEmails = [...data].sort((a, b) => a.localeCompare(b));
-                    setCcInputs([...sortedEmails, ...Array(MAX_CC_EMAILS - data.length).fill('')]);
+                    const sortedEmails = [...data.ccList].sort((a, b) => a.localeCompare(b));
+                    const paddedEmails = [...sortedEmails, ...Array(MAX_CC_EMAILS - sortedEmails.length).fill('')];
+                    
+                    setCcInputs(paddedEmails);
+                    setDonationInstructions(data.donationInstructions || '');
+                    setIsOnline(data.onlineStatus);
+                    
+                    // Store initial values
+                    setInitialValues({
+                        ccList: sortedEmails,
+                        donationInstructions: data.donationInstructions || '',
+                        onlineStatus: data.onlineStatus
+                    });
                 } catch (err) {
-                    setCcListError('Failed to load CC list');
+                    setCcListError('Failed to load profile details');
                 } finally {
                     setIsCcListLoading(false);
                 }
             }
         };
 
-        loadCcList();
+        loadProfileDetails();
     }, [businessStatus]);
 
     const handlePendingPageChange = (page: number) => {
@@ -129,30 +154,58 @@ const NonProfitProfile: React.FC = () => {
         setTimeout(() => setIsToastVisible(false), 3000);
     };
 
-    const handleSubmitCcEmails = async () => {
+    // Add function to check if there are changes
+    const hasChanges = () => {
+        // Get current valid emails
+        const currentEmails = ccInputs
+            .filter(email => email.trim() !== '')
+            .sort((a, b) => a.localeCompare(b));
+
+        // Compare arrays
+        const emailsChanged = JSON.stringify(currentEmails) !== JSON.stringify(initialValues.ccList);
+        
+        // Compare other fields
+        const instructionsChanged = donationInstructions !== initialValues.donationInstructions;
+        const onlineStatusChanged = isOnline !== initialValues.onlineStatus;
+
+        return emailsChanged || instructionsChanged || onlineStatusChanged;
+    };
+
+    const handleUpdateProfile = async () => {
         setIsSaving(true);
         setCcEmailError(null);
         
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const validEmails = ccInputs.filter(email => email.trim() !== '');
         
-        if (validEmails.some(email => !emailRegex.test(email))) {
-            setCcEmailError('Please ensure all emails are valid');
+        // Check each non-empty email
+        const invalidEmails = validEmails.filter(email => !emailRegex.test(email));
+        
+        if (invalidEmails.length > 0) {
+            showToast('One or more email addresses are invalid', 'error');
             setIsSaving(false);
             return;
         }
 
         try {
             const uniqueEmails = Array.from(new Set(validEmails)).sort((a, b) => a.localeCompare(b));
-            await updateNonprofitCcList(uniqueEmails);
+            await updateNonprofitOverviewDetails(uniqueEmails, donationInstructions, isOnline);
+            
+            // Update initial values after successful save
+            setInitialValues({
+                ccList: uniqueEmails,
+                donationInstructions,
+                onlineStatus: isOnline
+            });
+            
             setCcInputs([...uniqueEmails, ...Array(MAX_CC_EMAILS - uniqueEmails.length).fill('')]);
             setCcEmailError(null);
-            showToast('CC list updated successfully!', 'success');
+            showToast('Profile updated successfully!', 'success');
         } catch (err) {
             if (err instanceof Error) {
                 showToast(err.message, 'error');
             } else {
-                showToast('Failed to update CC list', 'error');
+                showToast('Failed to update profile', 'error');
             }
         } finally {
             setIsSaving(false);
@@ -171,49 +224,117 @@ const NonProfitProfile: React.FC = () => {
             ) : ccListError ? (
                 <p className={nonprofitStyles.ccError}>{ccListError}</p>
             ) : (
-                <>
-                    <div className={nonprofitStyles.ccGrid}>
-                        {ccInputs.map((email, index) => (
-                            <input
-                                key={index}
-                                type="email"
-                                value={email}
-                                onChange={(e) => handleCcInputChange(index, e.target.value)}
-                                placeholder={`Email ${index + 1}`}
-                                className={nonprofitStyles.ccInput}
-                            />
-                        ))}
-                    </div>
-                    <button
-                        onClick={handleSubmitCcEmails}
-                        disabled={isSaving}
-                        className={nonprofitStyles.ccSubmitButton}
-                    >
-                        {isSaving ? 'Saving...' : 'Save Changes'}
-                    </button>
-                </>
+                <div className={nonprofitStyles.ccGrid}>
+                    {ccInputs.map((email, index) => (
+                        <input
+                            key={index}
+                            type="email"
+                            value={email}
+                            onChange={(e) => handleCcInputChange(index, e.target.value)}
+                            placeholder={`Email ${index + 1}`}
+                            className={`${nonprofitStyles.ccInput} ${
+                                email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) 
+                                    ? nonprofitStyles.ccInputError 
+                                    : ''
+                            }`}
+                        />
+                    ))}
+                </div>
             )}
+        </div>
+    );
+
+    const renderDonationInstructionsSection = () => (
+        <div className={nonprofitStyles.donationInstructionsSection}>
+            <h3 className={nonprofitStyles.donationInstructionsTitle}>
+                Donation Instructions
+            </h3>
+            <p className={nonprofitStyles.donationInstructionsDescription}>
+                Provide instructions for donors about how to make donations to your organization. 
+                This information will be visible to donors when they select your organization.
+            </p>
+            <textarea
+                className={nonprofitStyles.donationInstructionsInput}
+                value={donationInstructions}
+                onChange={(e) => setDonationInstructions(e.target.value)}
+                placeholder="Enter instructions for donors about how to make donations to your organization..."
+                rows={6}
+            />
+        </div>
+    );
+
+    // Add the toggle switch component
+    const renderOnlineStatusToggle = () => (
+        <div className={nonprofitStyles.onlineStatusContainer}>
+            <label className={nonprofitStyles.onlineStatusToggle}>
+                <input
+                    type="checkbox"
+                    checked={isOnline}
+                    onChange={(e) => setIsOnline(e.target.checked)}
+                    className={nonprofitStyles.onlineStatusCheckbox}
+                />
+                <span className={nonprofitStyles.onlineStatusSlider}></span>
+            </label>
+            <span className={nonprofitStyles.onlineStatusLabel}>
+                {isOnline ? 'Available to Receive Donations' : 'Unavailable to Receive Donations'}
+            </span>
         </div>
     );
 
     const renderOverviewTab = () => (
         <div className={nonprofitStyles.overviewTab}>
-            <div className={nonprofitStyles.welcomeBox}>
-                <h2 className={nonprofitStyles.welcomeHeading}>Welcome to WellFed</h2>
-                <p className={nonprofitStyles.welcomeText}>
-                    {businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED ? (
-                        "Your account is currently pending verification. We'll review your non-profit status and notify you once verified."
-                    ) : (
-                        'Your non-profit account has been verified. You can now receive and verify donations.'
+            <div className={nonprofitStyles.overviewContent}>
+                <div className={nonprofitStyles.welcomeBox}>
+                    {businessStatus === BusinessStatus.NON_PROFIT_VERIFIED && (
+                        <div className={nonprofitStyles.updateButtonContainer}>
+                            <button
+                                onClick={handleUpdateProfile}
+                                disabled={isSaving || !hasChanges()}
+                                className={nonprofitStyles.updateProfileButton}
+                            >
+                                {isSaving ? 'Saving...' : 'Update Profile'}
+                            </button>
+                        </div>
                     )}
-                </p>
-            </div>
-
-            {businessStatus === BusinessStatus.NON_PROFIT_VERIFIED && (
-                <div className={nonprofitStyles.ccBox}>
-                    {renderCcSection()}
+                    <div className={nonprofitStyles.welcomeHeader}>
+                        <div className={nonprofitStyles.welcomeHeaderContent}>
+                            <div className={nonprofitStyles.welcomeHeaderTop}>
+                                <h2 className={nonprofitStyles.welcomeHeading}>Welcome to WellFed</h2>
+                                {businessStatus === BusinessStatus.NON_PROFIT_VERIFIED && (
+                                    <div className={nonprofitStyles.headerControls}>
+                                        {renderOnlineStatusToggle()}
+                                    </div>
+                                )}
+                            </div>
+                            <p className={nonprofitStyles.welcomeSubheading}>
+                                {businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED ? (
+                                    "Your account is currently pending verification."
+                                ) : (
+                                    'Manage your donation settings below.'
+                                )}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED && (
+                        <div className={nonprofitStyles.verificationMessage}>
+                            <span className={nonprofitStyles.verificationIcon}>⏳</span>
+                            <p>We'll review your non-profit status and notify you once verified.</p>
+                        </div>
+                    )}
                 </div>
-            )}
+
+                {businessStatus === BusinessStatus.NON_PROFIT_VERIFIED && (
+                    <div className={nonprofitStyles.settingsGrid}>
+                        <div className={nonprofitStyles.settingsBox}>
+                            {renderCcSection()}
+                        </div>
+                        <div className={nonprofitStyles.settingsBox}>
+                            {renderDonationInstructionsSection()}
+                        </div>
+                    </div>
+                )}
+            </div>
         </div>
     );
 

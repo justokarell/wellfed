@@ -20,5 +20,7 @@
     <include file="db/changelog/2_2025/1738693663_fix_donation_items_cascade.xml"/>
     <include file="db/changelog/2_2025/1739333822_add_non_profit_cc_emails_to_users.xml"/>
     <include file="db/changelog/2_2025/1739576280_add_unique_constraint_to_ein.xml"/>
+    <include file="db/changelog/2_2025/1739741055_add_isWellfedUser_and_isOnline_and_donationInstructions_and_availabilityInfo.xml"/>
+    <include file="/db/changelog/2_2025/1739746609_add_ein_unique_constraint_to_exempt_org_table.xml"/>
 
 </databaseChangeLog>

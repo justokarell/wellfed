@@ -15,16 +15,22 @@ const getAuthHeaders = async () => {
     };
 };
 
-export const fetchNonprofitCcList = async (): Promise<string[]> => {
+interface NonProfitProfileOverviewDTO {
+    ccList: Set<string>;
+    donationInstructions: string;
+    onlineStatus: boolean;
+}
+
+export const fetchNonprofitOverviewDetails = async (): Promise<NonProfitProfileOverviewDTO> => {
     try {
         const headers = await getAuthHeaders();
-        const url = `${API_BASE_URL}/profile/nonprofit-cc-list`;
+        const url = `${API_BASE_URL}/profile/nonprofit-overview-details`;
 
         const response = await fetch(url, { headers });
 
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(errorText || 'Failed to fetch CC list');
+            throw new Error(errorText || 'Failed to fetch Non-Profit overview details');
         }
 
         const data = await response.json();
@@ -34,20 +40,28 @@ export const fetchNonprofitCcList = async (): Promise<string[]> => {
     }
 };
 
-export const updateNonprofitCcList = async (ccEmails: string[]): Promise<void> => {
+export const updateNonprofitOverviewDetails = async (
+    ccEmails: string[], 
+    donationInstructions: string,
+    onlineStatus: boolean
+): Promise<void> => {
     try {
         const headers = await getAuthHeaders();
-        const url = `${API_BASE_URL}/profile/update-nonprofit-cc-list`;
+        const url = `${API_BASE_URL}/profile/update-nonprofit-overview-details`;
 
         const response = await fetch(url, {
             method: 'POST',
             headers,
-            body: JSON.stringify(ccEmails)
+            body: JSON.stringify({
+                ccList: ccEmails,
+                donationInstructions,
+                onlineStatus
+            })
         });
 
         if (!response.ok) {
             const errorJson = await response.json();
-            throw new Error(errorJson.message || 'Failed to update CC list');
+            throw new Error(errorJson.message || 'Failed to update profile details');
         }
     } catch (error) {
         throw error;
