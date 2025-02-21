@@ -57,7 +57,11 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
                    e.census_bureau_formatted_address AS address, -- Alias to match the projection field
                    e.ntee_cd AS nteeCd,
                    ST_X(e.coordinates) AS longitude,
-                   ST_Y(e.coordinates) AS latitude
+                   ST_Y(e.coordinates) AS latitude,
+                   e.is_well_fed_user AS isWellFedUser,
+                   e.currently_accepting_donations AS currentlyAcceptingDonations,
+                   e.donation_instructions AS donationInstructions,
+                   e.availability_info AS availabilityInfo
             FROM exempt_organizations e
             WHERE e.coordinates IS NOT NULL
               AND e.deductibility = '1'
