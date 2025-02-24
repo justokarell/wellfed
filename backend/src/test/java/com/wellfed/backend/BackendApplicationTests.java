@@ -1,4 +1,4 @@
-package com.freefare.backend;
+package com.wellfed.backend;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
