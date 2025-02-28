@@ -26,9 +26,8 @@ const Footer: React.FC<FooterProps> = ({ transparent = false, isHomePage = false
         <div className={styles.footerRight}>
           <div className={styles.footerLinks}>
             <Link href="/about">About</Link>
-            <Link href="/contact">Contact</Link>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
+            <Link href="/contact" className={styles.link}>Contact</Link>
+            <Link href="/privacy-and-terms">Privacy & Terms</Link>
           </div>
           
           <div className={styles.socialLinks}>

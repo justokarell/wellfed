@@ -1,0 +1,238 @@
+.lightTheme {
+    --page-background: #ffffff;
+    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
+    --noise-opacity: 0.3;
+    --heading-color: #0f172a;
+    --text-color: #475569;
+    --card-background: rgba(15, 23, 42, 0.03);
+    --card-hover-background: rgba(15, 23, 42, 0.05);
+}
+
+.darkTheme {
+    --page-background: #0a0f1a;
+    --gradient-colors: rgba(139, 92, 246, 0.12), rgba(34, 211, 238, 0.12) 70%, rgba(139, 92, 246, 0.12);
+    --noise-opacity: 0.4;
+    --heading-color: #ffffff;
+    --text-color: #cbd5e1;
+    --card-background: rgba(255, 255, 255, 0.03);
+    --card-hover-background: rgba(255, 255, 255, 0.05);
+    --input-background: rgba(255, 255, 255, 0.06);
+}
+
+.container {
+    background: var(--page-background);
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+}
+
+.container::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center,
+            var(--gradient-colors));
+    transform: rotate(-12deg);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    opacity: var(--noise-opacity);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.main {
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8rem 2rem 4rem;
+    flex: 1;
+    width: 100%;
+}
+
+.title {
+    font-family: 'Inter var', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--heading-color);
+    text-align: center;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--text-color);
+    font-size: 1.2rem;
+    margin-bottom: 4rem;
+}
+
+.content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 300px);
+    padding: 2rem 0;
+}
+
+.message {
+    font-size: 1.75rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--heading-color);
+    margin-bottom: 3rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.contactWrapper {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.form {
+    background: var(--card-background);
+    padding: 2.5rem;
+    border-radius: 16px;
+    border: 1px solid rgba(var(--gradient-colors), 0.2);
+    box-shadow: 0 4px 20px rgba(var(--gradient-colors), 0.1);
+}
+
+.formGroup {
+    margin-bottom: 1.5rem;
+}
+
+.formGroup label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--heading-color);
+    font-weight: 500;
+}
+
+.formGroup input[type="text"],
+.formGroup input[type="email"],
+.formGroup textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(var(--gradient-colors), 0.3);
+    border-radius: 6px;
+    background: var(--input-background, var(--page-background));
+    color: var(--text-color);
+    font-size: 1rem;
+}
+
+.formGroup input:focus,
+.formGroup textarea:focus {
+    outline: none;
+    border-color: rgba(var(--gradient-colors), 0.5);
+    box-shadow: 0 0 0 2px rgba(var(--gradient-colors), 0.1);
+}
+
+.formGroup textarea {
+    width: 100%;
+    padding: 1.25rem;
+    border: 1px solid rgba(var(--gradient-colors), 0.3);
+    border-radius: 12px;
+    background: var(--input-background, var(--page-background));
+    color: var(--text-color);
+    font-size: 1.1rem;
+    resize: vertical;
+    min-height: 180px;
+}
+
+.formGroup textarea::placeholder {
+    color: var(--text-color);
+    opacity: 0.5;
+}
+
+.formGroup textarea:focus {
+    outline: none;
+    border-color: rgba(var(--gradient-colors), 0.5);
+    box-shadow: 0 0 0 3px rgba(var(--gradient-colors), 0.1);
+}
+
+.submitButton {
+    background: var(--card-hover-background);
+    color: var(--heading-color);
+    border: 1px solid rgba(var(--gradient-colors), 0.3);
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.submitButton:hover {
+    background: rgba(var(--gradient-colors), 0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--gradient-colors), 0.15);
+}
+
+.darkTheme .submitButton:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 768px) {
+    .main {
+        padding: 6rem 1rem 3rem;
+    }
+
+    .title {
+        font-size: 2.5rem;
+    }
+
+    .subtitle {
+        font-size: 1.1rem;
+    }
+
+    .message {
+        font-size: 1.5rem;
+        padding: 0 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .form {
+        padding: 1.5rem;
+        margin: 0 1rem;
+    }
+
+    .formGroup textarea {
+        padding: 1rem;
+        font-size: 1rem;
+        min-height: 150px;
+    }
+
+    .submitButton {
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+    }
+
+    .subjectWrapper {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}
+
+/* Remove unused styles */
+.subjectWrapper,
+.checkboxLabel,
+.email {
+    display: none;
+} 

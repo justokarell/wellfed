@@ -37,6 +37,7 @@ const NavBar: React.FC = () => {
             <Link href="/post-donation" className={styles.link}>Post Donation</Link>
           )}
           <Link href="/about-us" className={styles.link}>About Us</Link>
+          <Link href="/faq" className={styles.link}>FAQ</Link>
           <div
             className={styles.dropdownContainer}
             onMouseEnter={() => setIsDropdownOpen(true)}
