@@ -47,9 +47,6 @@ const HowToPost: React.FC = () => {
           </div>
         </div>
 
-        <div className={styles.videoPlaceholder}>
-          Video will go here eventually
-        </div>
       </main>
 
       <Footer />
