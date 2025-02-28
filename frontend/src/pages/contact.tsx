@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import NavBar from '../common/components/layout/NavBar';
 import Footer from '../common/components/layout/Footer';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
+import { useRouter } from 'next/router';
 import styles from '../styles/Contact.module.css';
 import { sendContactMessage } from '@/src/app/profile/services/ContactApi';
 import Toast from '@/src/common/components/layout/Toast';
 
 const Contact: React.FC = () => {
     const { isDarkMode } = useTheme();
+    const { currentUser, loading: authLoading } = useAuth();
+    const router = useRouter();
     const [message, setMessage] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [toast, setToast] = useState<{
@@ -19,6 +23,25 @@ const Contact: React.FC = () => {
         type: 'info',
         isVisible: false
     });
+
+    useEffect(() => {
+        if (!authLoading && !currentUser) {
+            router.replace('/login');
+        }
+    }, [currentUser, authLoading, router]);
+
+    // Show loading screen if user is not logged in
+    if (authLoading || !currentUser) {
+        return (
+            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+                <NavBar />
+                <div className={styles.main}>
+                    <div className={styles.loading}></div>
+                </div>
+                <Footer />
+            </div>
+        );
+    }
 
     const showToast = (message: string, type: 'info' | 'success' | 'error') => {
         setToast({ message, type, isVisible: true });
