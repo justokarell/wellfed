@@ -9,7 +9,12 @@ import com.google.api.services.gmail.GmailScopes;
 import com.google.api.services.gmail.model.Message;
 import com.google.auth.http.HttpCredentialsAdapter;
 import com.google.auth.oauth2.GoogleCredentials;
+import com.wellfed.backend.dtosFromFrontend.ContactMessageDTO;
+import com.wellfed.backend.entities.UserEntity;
 import com.wellfed.backend.exceptions.CustomRuntimeException;
+import com.wellfed.backend.exceptions.UserNotFoundException;
+import com.wellfed.backend.repositories.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.apache.commons.codec.binary.Base64;
@@ -53,6 +58,9 @@ public class EmailService {
     // Gmail API client instance
     private Gmail gmailService;
 
+    @Autowired
+    private UserRepository userRepository;
+
     public EmailService() {
     }
 
@@ -81,7 +89,7 @@ public class EmailService {
     }
 
     // Main method to send HTML emails
-    protected void sendHtmlEmail(String to, Set<String> cc, String subject, String htmlContent) {
+    protected void wellfedEmailTemplateSender(String to, Set<String> cc, String subject, String htmlContent) {
         // Validate primary recipient email format and domain
         if (!isValidEmail(to)) {
             throw new CustomRuntimeException("Invalid primary recipient email address format or domain");
@@ -169,5 +177,29 @@ public class EmailService {
         } catch (NamingException e) {
             return false;
         }
+    }
+
+    // Add this new method to EmailService
+    public void sendFeedbackEmail(ContactMessageDTO contactMessageDTO, String firebaseUid) {
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        String message = contactMessageDTO.getMessage();
+        String subject = "Feedback";
+        String htmlContent = String.format("""
+            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+                <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+                    <strong style="color: #111;">From:</strong> %s
+                </div>
+                <div style="line-height: 1.6;">
+                    %s
+                </div>
+            </div>
+            """,
+            user.getDisplayName(),
+            message
+        );
+
+        wellfedEmailTemplateSender("justo@wellfed.io", null, subject, htmlContent);
     }
 } 

@@ -353,7 +353,7 @@ public class DonationReceiptService {
         
         String donorOrgName = donations.getFirst().getUser().getDisplayName();
         
-        emailService.sendHtmlEmail(
+        emailService.wellfedEmailTemplateSender(
             recipientEmail,
             ccEmails,  // Pass the CC list
             String.format("Donation Receipt Verification Required: %s", donorOrgName),
