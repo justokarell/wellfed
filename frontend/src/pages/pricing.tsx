@@ -13,14 +13,14 @@ const Pricing: React.FC = () => {
       <NavBar />
 
       <main className={styles.main}>
-        <h1 className={styles.mainTitle}>Referral Program</h1>
+        <h1 className={styles.mainTitle}>Pricing</h1>
         
         <div className={styles.threeColumnSection}>
-          {/* Nonprofit Side */}
+          {/* Referral Program Side */}
           <section className={styles.column}>
             <div className={styles.card}>
               <div className={styles.cardHeader}>
-                <h2 className={styles.sectionTitle}>For Nonprofits</h2>
+                <h2 className={styles.sectionTitle}>Referral Program</h2>
                 <p className={styles.subtitle}>
                   Grow your impact, earn rewards
                 </p>
@@ -50,49 +50,16 @@ const Pricing: React.FC = () => {
                 <div className={styles.steps}>
                   <h3 className={styles.processTitle}>How It Works:</h3>
                   <ul className={styles.processList}>
-                    {/* <li>Sign up</li> */}
                     <li>Initially sign up at the regular rate of $100/mo</li>
-                    <li>Then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"Non-profit Referral"</strong></li>
-                    <li>We'll send you a unique link to share with a for-profit business</li>
-                    <li>For every business that subscribes, you get <strong>one month free</strong> and they get a discounted rate of <strong>$75/month for life!</strong></li>
-                  </ul> */
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* For-profit Side */}
-          <section className={styles.column}>
-            <div className={styles.card}>
-              <div className={styles.cardHeader}>
-                <h2 className={styles.sectionTitle}>For Businesses</h2>
-                <p className={styles.subtitle}>
-                  Maximize savings and impact
-                </p>
-              </div>
-
-              <div className={styles.cardContent}>
-                <div className={styles.price}>
-                  <span className={styles.dollarSign}>$</span>
-                  <span className={styles.amount}>75</span>
-                  <span className={styles.period}>/month*</span>
-                </div>
-
-                <div className={styles.highlight}>
-                  <p>Sign up one non-profit, lock in $75/month forever!</p>
-                </div>
-
-                <Link href="/signup" className={styles.ctaButton}>
-                  Start Saving
-                </Link>
-
-                <div className={styles.steps}>
-                  <h3 className={styles.processTitle}>How It Works:</h3>
-                  <ul className={styles.processList}>
-                    <li>Initially sign up at the regular rate of $100/mo</li>
-                    <li>Then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"For-profit Referral"</strong></li>
-                    <li>We'll send you a unique link to share with a non-profit business</li>
-                    <li>If they sign up, you get a discounted rate of <strong>$75/mo for life</strong> and they get <strong>one month free!</strong></li>
+                    <li>Then send an email to <strong>justo@wellfed.io</strong> with the subject line <strong>"WellFed Referral Program"</strong> and include:
+                      <ul className={styles.subList}>
+                        <li>Your business name</li>
+                        <li>Names of businesses you're referring</li>
+                        <li>Their EIN numbers (if they're nonprofits)</li>
+                      </ul>
+                    </li>
+                    <li>We'll send you a unique link to share</li>
+                    <li>For every business that subscribes, you both get <strong>one month free!</strong> Refer 12 businesses and get <strong>ONE YEAR FREE!</strong></li>
                   </ul>
                 </div>
               </div>

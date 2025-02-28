@@ -219,6 +219,8 @@
 .card:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    border-color: rgba(59, 130, 246, 0.7);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
 }
 
 .tag {
@@ -475,4 +477,35 @@
 .infoIconWrapper:hover .tooltip {
     visibility: visible;
     opacity: 1;
+}
+
+/* Add a specific class for the referral card */
+.column:first-child .card {
+    border: 2px solid rgb(59, 130, 246); /* Brighter blue, no transparency */
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+}
+
+.column:first-child .card:hover {
+    border-color: rgb(59, 130, 246);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+}
+
+.subList {
+    list-style: none;
+    padding-left: 1rem;
+    margin: 0.5rem 0;
+}
+
+.subList li {
+    font-size: 1.125rem;
+    margin: 0.25rem 0;
+    padding-left: 1.25rem;
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+.subList li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
 }
