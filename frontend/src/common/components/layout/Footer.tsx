@@ -31,7 +31,7 @@ const Footer: React.FC<FooterProps> = ({ transparent = false, isHomePage = false
           </div>
           
           <div className={styles.socialLinks}>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.instagram.com/wellfed_app/" target="_blank" rel="noopener noreferrer">
               <Image src="/images/instagram.png" alt="Instagram" width={20} height={20} />
             </a>
           </div>
