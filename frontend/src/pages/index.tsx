@@ -75,9 +75,9 @@ const Home: React.FC = () => {
             />
             <div className={styles.description}>
               <ul>
-                <li>Find non-profits within walking distance of your business</li>
-                <li>Itemize your donations in seconds with our smart tools</li>
-                <li>Reduce your tax bill and be a key player in eliminating food waste</li>
+                <li>Find nonprofits just steps away</li>
+                <li>Itemize donations in seconds</li>
+                <li>Reduce your tax bill and help eliminate food waste</li>
               </ul>
             </div>
           </div>
