@@ -15,4 +15,5 @@ public class DonationHistoryResponseDTO {
     private BigDecimal totalValue;
     private List<DonationItemResponseDTO> donationItems;
     private DonationVerificationStatus verificationStatus;
+    private String signedReceiptUrl;
 } 

@@ -14,4 +14,5 @@ public interface DonationHistoryResponseProjection {
     BigDecimal getTotalValue();
     List<DonationItemsResponseProjection> getDonationItems();
     DonationVerificationStatus getVerificationStatus();
+    String getSignedReceiptUrl();
 } 

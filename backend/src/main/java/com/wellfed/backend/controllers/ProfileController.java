@@ -66,13 +66,13 @@ public class ProfileController {
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false, defaultValue = "UTC") String timezone) {
         String firebaseUid = authentication.getPrincipal().toString();
-        byte[] csvData = profileService.getAllDonationHistoryAsCsvEntryPoint(firebaseUid, startDate, endDate, timezone);
+        byte[] zipData = profileService.getAllDonationHistoryExportedEntryPoint(firebaseUid, startDate, endDate, timezone);
         
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.parseMediaType("text/csv"));
-        headers.setContentDisposition(ContentDisposition.attachment().filename("donation_history.csv").build());
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDisposition(ContentDisposition.attachment().filename("donation_history.zip").build());
         
-        return new ResponseEntity<>(csvData, headers, HttpStatus.OK);
+        return new ResponseEntity<>(zipData, headers, HttpStatus.OK);
     }
 
     @GetMapping("/nonprofit-overview-details")

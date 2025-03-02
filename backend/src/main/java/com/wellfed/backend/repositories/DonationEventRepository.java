@@ -57,6 +57,9 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
                de.donation_date as donationDate,
                eo.name as exemptOrgName,
                de.total_value as totalValue,
+               de.signed_receipt_url as signedReceiptUrl,
+               de.ext_id as extId,
+               eo.ein as ein,
                json_agg(
                          json_build_object(
                              'itemName', di.item_name,
@@ -72,7 +75,7 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
                 de.donation_date >= CAST(:startDate AS timestamp with time zone) AT TIME ZONE :timezone)
            AND (:endDate IS NULL OR 
                 de.donation_date < CAST(:endDate AS timestamp with time zone) AT TIME ZONE 'UTC' AT TIME ZONE :timezone + INTERVAL '1 day')
-           GROUP BY de.id, de.donation_date, eo.name, eo.ein, de.total_value, de.verification_status
+           GROUP BY de.id, de.donation_date, eo.name, eo.ein, de.total_value, de.verification_status, de.signed_receipt_url, de.ext_id
            ORDER BY de.donation_date DESC
         """, nativeQuery = true)
     List<DonationHistoryResponseProjection> findAllByUserIdAndDateRange(

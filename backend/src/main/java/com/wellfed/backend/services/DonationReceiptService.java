@@ -2,16 +2,8 @@ package com.wellfed.backend.services;
 
 import com.wellfed.backend.entities.UserEntity;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
-import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.exceptions.UserNotFoundException;
 import com.wellfed.backend.repositories.UserRepository;
-import software.amazon.awssdk.core.sync.RequestBody;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
-import software.amazon.awssdk.services.s3.model.S3Exception;
-import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import com.wellfed.backend.dtosFromFrontend.DonationReceiptRequestDTO;
 import com.wellfed.backend.entities.DonationEventEntity;
 import com.wellfed.backend.enums.DonationVerificationStatus;
@@ -23,9 +15,6 @@ import org.thymeleaf.context.Context;
 import com.wellfed.backend.dtosToFrontend.DonationHistoryResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
-import software.amazon.awssdk.services.s3.presigner.S3Presigner;
-import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -41,19 +30,20 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import org.apache.commons.lang3.StringUtils;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
+import java.nio.charset.StandardCharsets;
 @Slf4j
 @Service
 public class DonationReceiptService {
 
-    private String bucketName;
+//    private String unsignedReceiptsPrefix;
+//    private String signedReceiptsPrefix;
 
-    private String region;
+    @Autowired
+    private AWSService awsService;
 
-    private String unsignedReceiptsPrefix;
-
-    private String signedReceiptsPrefix;
-
-    private final S3Client s3Client;
+    @Autowired
+    private PdfGenerationService pdfGenerationService;
 
     private final TemplateEngine templateEngine;
 
@@ -66,9 +56,11 @@ public class DonationReceiptService {
     @Value("${public.backend.url}")
     private String publicBackendUrl;
 
-    private final S3Presigner s3Presigner;
+    @Value("${aws.s3.bucket.unsigned-receipts-prefix}")
+    private String unsignedReceiptsPrefix;
 
-    private final PdfGenerationService pdfGenerationService;
+    @Value("${aws.s3.bucket.signed-receipts-prefix}")
+    private String signedReceiptsPrefix;
 
     public DonationReceiptService(
             @Value("${aws.s3.bucket.name}") String bucketName,
@@ -77,25 +69,15 @@ public class DonationReceiptService {
             @Value("${aws.s3.bucket.signed-receipts-prefix}") String signedReceiptsPrefix,
             DonationEventRepository donationEventRepository,
             UserRepository userRepository,
-            EmailService emailService,
-            PdfGenerationService pdfGenerationService
+            EmailService emailService
+//            PdfGenerationService pdfGenerationService
     ){
-        this.bucketName = bucketName;
-        this.region = region;
         this.unsignedReceiptsPrefix = unsignedReceiptsPrefix;
         this.signedReceiptsPrefix = signedReceiptsPrefix;
         this.donationEventRepository = donationEventRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
-        this.pdfGenerationService = pdfGenerationService;
-
-        this.s3Client = S3Client.builder()
-            .region(Region.of(region))
-            .build();
-
-        this.s3Presigner = S3Presigner.builder()
-            .region(Region.of(region))
-            .build();
+//        this.pdfGenerationService = pdfGenerationService;
 
         // Configure Thymeleaf template engine
         ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
@@ -159,7 +141,8 @@ public class DonationReceiptService {
 
                 // Upload to S3
                 String s3Key = String.format("%s/%s.pdf", signedReceiptsPrefix, receiptToken);
-                uploadSignedReceipt(pdfContent, s3Key);
+
+                awsService.uploadToS3(pdfContent, s3Key, "application/pdf");
                 uploadedKeys.add(s3Key);
 
                 // Update donation with signed receipt URL
@@ -174,7 +157,7 @@ public class DonationReceiptService {
             // Rollback S3 uploads
             for (String key : uploadedKeys) {
                 try {
-                    deleteFromS3(key);
+                    awsService.deleteFromS3(key);
                 } catch (Exception deleteError) {
                     log.error("Failed to delete S3 object during rollback: " + key, deleteError);
                 }
@@ -254,7 +237,7 @@ public class DonationReceiptService {
             // Rollback S3 uploads
             for (String key : uploadedKeys) {
                 try {
-                    deleteFromS3(key);
+                    awsService.deleteFromS3(key);
                 } catch (Exception deleteError) {
                     log.error("Failed to delete S3 object during rollback: " + key, deleteError);
                 }
@@ -266,7 +249,10 @@ public class DonationReceiptService {
     private String processAndUploadReceipt(DonationEventEntity donation) {
         String receiptToken = UUID.randomUUID().toString();
         String htmlContent = generateReceiptHtml(donation, receiptToken);
-        uploadReceiptForm(htmlContent, receiptToken);
+
+        // Upload receipt to AWS
+        String s3Key = String.format("%s/%s.html", unsignedReceiptsPrefix, receiptToken);
+        awsService.uploadToS3(htmlContent.getBytes(StandardCharsets.UTF_8), s3Key, "text/html");
 
         // Store just the key in the database, but include the prefix
         donation.setReceiptFormUrl(unsignedReceiptsPrefix + "/" + receiptToken + ".html");
@@ -285,46 +271,6 @@ public class DonationReceiptService {
         return templateEngine.process("receipt-form", context);
     }
 
-    private void uploadReceiptForm(String htmlContent, String token) {
-        String s3Key = String.format("%s/%s.html", unsignedReceiptsPrefix, token);
-        try {
-            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(bucketName)
-                .key(s3Key)
-                .contentType("text/html")
-                .build();
-
-            s3Client.putObject(putObjectRequest, 
-                RequestBody.fromString(htmlContent));
-        } catch (S3Exception e) {
-            throw new CustomRuntimeException("Failed to upload receipt form to S3");
-        }
-    }
-
-    private void deleteFromS3(String key) {
-        DeleteObjectRequest deleteRequest = DeleteObjectRequest.builder()
-                .bucket(bucketName)
-                .key(key)
-                .build();
-        s3Client.deleteObject(deleteRequest);
-    }
-
-    private String generatePresignedUrl(String s3Key, long amount, ChronoUnit unit) {
-        try {
-            GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
-                .signatureDuration(Duration.of(amount, unit))
-                .getObjectRequest(GetObjectRequest.builder()
-                    .bucket(bucketName)
-                    .key(s3Key)
-                    .build())
-                .build();
-
-            return s3Presigner.presignGetObject(presignRequest).url().toString();
-        } catch (Exception e) {
-            throw new CustomRuntimeException("Failed to generate presigned URL");
-        }
-    }
-
     private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, 
             String donorEmail, String donationInstructions, Set<String> ccEmails) {
         // Create a map of donation token to presigned URL
@@ -333,7 +279,7 @@ public class DonationReceiptService {
                 DonationEventEntity::getReceiptToken,  // use token as key
                 donation -> {
                     String s3Key = String.format("%s/%s.html", unsignedReceiptsPrefix, donation.getReceiptToken());
-                    return generatePresignedUrl(s3Key, 7, ChronoUnit.DAYS);
+                    return awsService.generatePresignedUrl(s3Key, 7, ChronoUnit.DAYS);
                 }
             ));
 
@@ -355,7 +301,7 @@ public class DonationReceiptService {
         
         emailService.wellfedEmailTemplateSender(
             recipientEmail,
-            ccEmails,  // Pass the CC list
+            ccEmails,
             String.format("Donation Receipt Verification Required: %s", donorOrgName),
             emailContent
         );
@@ -392,7 +338,7 @@ public class DonationReceiptService {
 
             // Upload to S3
             s3Key = String.format("%s/%s.pdf", signedReceiptsPrefix, token);
-            uploadSignedReceipt(pdfContent, s3Key);
+            awsService.uploadToS3(pdfContent, s3Key, "application/pdf");
 
             // Update donation status;
             if (donation.getVerificationStatus() == DonationVerificationStatus.PENDING_EMAIL) {
@@ -407,27 +353,12 @@ public class DonationReceiptService {
             // If S3 upload was completed but database transaction failed, cleanup the S3 object
             if (s3Key != null) {
                 try {
-                    deleteFromS3(s3Key);
+                    awsService.deleteFromS3(s3Key);
                 } catch (Exception deleteError) {
                     log.error("Failed to delete S3 object during rollback: " + s3Key, deleteError);
                 }
             }
             throw e;
-        }
-    }
-
-    private void uploadSignedReceipt(byte[] pdfContent, String s3Key) {
-        try {
-            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(bucketName)
-                .key(s3Key)
-                .contentType("application/pdf")
-                .build();
-
-            s3Client.putObject(putObjectRequest,
-                RequestBody.fromBytes(pdfContent));
-        } catch (S3Exception e) {
-            throw new CustomRuntimeException("Failed to upload signed receipt to S3");
         }
     }
 
@@ -448,7 +379,7 @@ public class DonationReceiptService {
                 dto.setReceiptToken(projection.getReceiptToken());
 
                 // Generate presigned URL
-                String presignedUrl = generatePresignedUrl(projection.getReceiptUrl(), 8, ChronoUnit.HOURS);
+                String presignedUrl =  awsService.generatePresignedUrl(projection.getReceiptUrl(), 8, ChronoUnit.HOURS);
                 dto.setReceiptUrl(presignedUrl);
                 
                 return dto;
@@ -484,7 +415,7 @@ public class DonationReceiptService {
                 dto.setReceiptToken(projection.getReceiptToken());
 
                 // Generate presigned URL for the PDF
-                String presignedUrl = generatePresignedUrl(projection.getReceiptUrl(), 24, ChronoUnit.HOURS);
+                String presignedUrl = awsService.generatePresignedUrl(projection.getReceiptUrl(), 24, ChronoUnit.HOURS);
                 dto.setReceiptUrl(presignedUrl);
                 
                 return dto;

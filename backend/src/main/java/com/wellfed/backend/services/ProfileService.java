@@ -8,6 +8,7 @@ import com.wellfed.backend.dtosToFrontend.NonProfitProfileOverviewResponseDTO;
 import com.wellfed.backend.entities.ExemptOrgEntity;
 import com.wellfed.backend.enums.BusinessStatus;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
+import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.projections.InventoryItemsResponseProjection;
 import com.wellfed.backend.repositories.DonationEventRepository;
 import com.wellfed.backend.repositories.ExemptOrgRepository;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.math.BigDecimal;
@@ -33,9 +35,17 @@ import java.util.HashMap;
 import java.util.Objects;
 import com.wellfed.backend.projections.DonationStatsProjection;
 import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
+import java.util.zip.ZipOutputStream;
+import java.util.zip.ZipEntry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.apache.commons.lang3.StringUtils;
 
 @Service
 public class ProfileService {
+
+    private static final Logger log = LoggerFactory.getLogger(ProfileService.class);
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -50,8 +60,12 @@ public class ProfileService {
 
     @Autowired
     private EmailService emailService;
+
     @Autowired
     private ExemptOrgRepository exemptOrgRepository;
+
+    @Autowired
+    private AWSService awsService;
 
     public List<InventoryItemsResponseProjection> getInventoryItemsEntryPoint(String firebaseUid) {
         return getInventoryItems(firebaseUid);
@@ -185,6 +199,7 @@ public class ProfileService {
         dto.setTotalValue(donation.getTotalValue());
         dto.setDonationItems(extractDonationItems(donation));
         dto.setVerificationStatus(donation.getVerificationStatus());
+        dto.setSignedReceiptUrl(donation.getSignedReceiptUrl());
         return dto;
     }
 
@@ -225,36 +240,139 @@ public class ProfileService {
         return dto;
     }
 
-    public byte[] getAllDonationHistoryAsCsvEntryPoint(String firebaseUid, String startDate, String endDate, String timezone) {
-        return getAllDonationHistoryAsCsv(firebaseUid, startDate, endDate, timezone);
+    public byte[] getAllDonationHistoryExportedEntryPoint(String firebaseUid, String startDate, String endDate, String timezone) {
+        return getAllDonationHistoryExported(firebaseUid, startDate, endDate, timezone);
     }
 
-    private byte[] getAllDonationHistoryAsCsv(String firebaseUid, String startDate, String endDate, String timezone) {
+    private byte[] getAllDonationHistoryExported(String firebaseUid, String startDate, String endDate, String timezone) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
             .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        List<DonationHistoryResponseProjection> donations =
+        List<DonationHistoryResponseProjection> donationHistoryResponseProjections =
             donationEventRepository.findAllByUserIdAndDateRange(user.getId(), startDate, endDate, timezone);
 
-        StringBuilder csv = new StringBuilder();
-        csv.append("Description,Quantity,Total Estimated Value,Donee Organization,Date,Time\n");
+        List<DonationHistoryResponseDTO> donationDTOs = donationHistoryResponseProjections.stream()
+                .map(this::convertToDTO)
+                .toList();
 
-        for (DonationHistoryResponseProjection donation : donations) {
-            String orgName = donation.getExemptOrgName();
-            String ein = donation.getEin();
+        // Create ZIP output stream
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+            ZipEntry csvEntry = new ZipEntry("donation_history.csv");
+            zos.putNextEntry(csvEntry);
+
+            // Add CSVs to zip
+            byte[] csvData = generateCsvContent(donationDTOs);
+            zos.write(csvData);
+            zos.closeEntry();
+
+            // Add PDFs to zip
+            generateZippedPdfContent(donationDTOs, zos);
+        } catch (Exception e) {
+            throw new CustomRuntimeException("Failed to create zip file: " + e.getMessage());
+        }
+
+        return baos.toByteArray();
+    }
+
+    private void generateZippedPdfContent(List<DonationHistoryResponseDTO> donationDtos, ZipOutputStream zos) throws Exception {
+        // Create receipts directory entry
+        zos.putNextEntry(new ZipEntry("signed_receipts/"));
+        zos.closeEntry();
+
+        // Filter donations that have signed receipt URLs
+        List<DonationHistoryResponseDTO> donationsDtosWithReceipts = donationDtos.stream()
+            .filter(donation -> StringUtils.isNotBlank(donation.getSignedReceiptUrl()))
+            .toList();
+
+        // If no receipts found, return early
+        if (donationsDtosWithReceipts.isEmpty()) {
+            return;
+        }
+
+        // Track created directories to avoid duplicates
+        Set<String> createdDirs = new HashSet<>();
+
+        // Add signed receipts to zip
+        for (DonationHistoryResponseDTO donation : donationsDtosWithReceipts) {
+            String signedReceiptUrl = donation.getSignedReceiptUrl();
+            try {
+                byte[] pdfContent = awsService.downloadFromS3(signedReceiptUrl);
+                if (pdfContent != null) {
+                    addPdfToZip(donation, pdfContent, zos, createdDirs);
+                }
+            } catch (Exception e) {
+                // Log error but continue processing other receipts
+                log.error("Failed to download receipt for donation {}: {}", 
+                    donation.getExtId(), e.getMessage());
+            }
+        }
+    }
+
+    private void addPdfToZip(
+        DonationHistoryResponseDTO donation,
+        byte[] pdfContent, 
+        ZipOutputStream zos, 
+        Set<String> createdDirs
+    ) throws Exception {
+        // Format the date for folder structure (YYYY-MM)
+        String monthDir = donation.getDonationDate()
+            .atZone(java.time.ZoneId.systemDefault())
+            .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM"));
+        
+        // Create month directory if it doesn't exist
+        String monthPath = String.format("signed_receipts/%s/", monthDir);
+        if (!createdDirs.contains(monthPath)) {
+            zos.putNextEntry(new ZipEntry(monthPath));
+            zos.closeEntry();
+            createdDirs.add(monthPath);
+        }
+        
+        // Format date for filename (YYYY-MM-DD_HH-MM-SS)
+        String dateTime = donation.getDonationDate()
+            .atZone(java.time.ZoneId.systemDefault())
+            .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+        
+        // Sanitize organization name for filename (remove special chars)
+        String safeOrgName = donation.getExemptOrgName()
+            .replaceAll("[^a-zA-Z0-9]", "_")
+            .replaceAll("_+", "_");
+        
+        // Create filename: OrgName_Date_Time_ExtId.pdf
+        // Including the extId at the end ensures uniqueness
+        String fileName = String.format("%s/%s_%s_%s.pdf", 
+            monthPath.substring(0, monthPath.length() - 1), // Remove trailing slash
+            safeOrgName,
+            dateTime,
+            UUID.randomUUID().toString().substring(0, 8) // Use first 8 chars of extId for uniqueness
+        );
+        
+        ZipEntry pdfEntry = new ZipEntry(fileName);
+        zos.putNextEntry(pdfEntry);
+        zos.write(pdfContent);
+        zos.closeEntry();
+    }
+
+    private byte[] generateCsvContent(List<DonationHistoryResponseDTO> donationDTOs) {
+        StringBuilder csv = new StringBuilder();
+        csv.append("Description,Quantity,Total Estimated Value,Donee Organization,EIN,Date,Time\n");
+
+        for (DonationHistoryResponseDTO donationDTO: donationDTOs) {
+            String orgName = donationDTO.getExemptOrgName();
+            String ein = donationDTO.getEin();
             // Format date as "Month DD, YYYY"
-            String date = donation.getDonationDate()
+            String date = donationDTO.getDonationDate()
                 .atZone(java.time.ZoneId.systemDefault())
                 .format(java.time.format.DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
 
             // Format time as "hh:mm a z" (e.g., "02:30 PM EDT")
-            String time = donation.getDonationDate()
+            String time = donationDTO.getDonationDate()
                 .atZone(java.time.ZoneId.systemDefault())
                 .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a z"));
 
-            List<DonationItemResponseDTO> items = extractDonationItems(donation);
+//            List<DonationItemResponseDTO> items = extractDonationItems(donation);
 
-            for (DonationItemResponseDTO item : items) {
+            for (DonationItemResponseDTO item : donationDTO.getDonationItems()) {
                 csv.append(String.format("\"%s, unit cost of $%.2f\",",
                     item.getItemName(),
                     item.getUnitCostAtDonation().doubleValue()

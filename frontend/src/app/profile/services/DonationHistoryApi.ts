@@ -70,7 +70,7 @@ export const downloadDonationHistory = async (dateRange?: DateRange) => {
 
         // Get filename from Content-Disposition header or use default
         const contentDisposition = response.headers.get('Content-Disposition');
-        const filename = contentDisposition?.split('filename=')[1]?.replace(/"/g, '') || 'donation_history.csv';
+        const filename = contentDisposition?.split('filename=')[1]?.replace(/"/g, '') || 'donation_history.zip';
 
         // Create blob from response and download
         const blob = await response.blob();
