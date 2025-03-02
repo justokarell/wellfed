@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import styles from '@/src/styles/Footer.module.css';
 import { useTheme } from '@/src/context/ThemeContext';
+import {FaInstagram} from 'react-icons/fa';
 
 interface FooterProps {
   transparent?: boolean;
@@ -31,8 +32,9 @@ const Footer: React.FC<FooterProps> = ({ transparent = false, isHomePage = false
           </div>
           
           <div className={styles.socialLinks}>
-            <a href="https://www.instagram.com/wellfed_app/" target="_blank" rel="noopener noreferrer">
-              <Image src="/images/instagram.png" alt="Instagram" width={20} height={20} />
+              <a href="https://www.instagram.com/wellfed_app/" target="_blank" rel="noopener noreferrer"
+                 className={styles.socialLink}>
+                  <FaInstagram className={styles.socialIcon}/>
             </a>
           </div>
         </div>
