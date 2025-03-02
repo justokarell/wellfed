@@ -7,6 +7,7 @@ import com.wellfed.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
 import com.wellfed.backend.dtosToFrontend.NonProfitProfileOverviewResponseDTO;
 import com.wellfed.backend.entities.ExemptOrgEntity;
 import com.wellfed.backend.enums.BusinessStatus;
+import com.wellfed.backend.enums.DonationVerificationStatus;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
 import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.projections.InventoryItemsResponseProjection;
@@ -355,7 +356,7 @@ public class ProfileService {
 
     private byte[] generateCsvContent(List<DonationHistoryResponseDTO> donationDTOs) {
         StringBuilder csv = new StringBuilder();
-        csv.append("Description,Quantity,Total Estimated Value,Donee Organization,EIN,Date,Time\n");
+        csv.append("Description,Quantity,Total Estimated Value,Donee Organization,EIN,Date,Time,Verification Status\n");
 
         for (DonationHistoryResponseDTO donationDTO: donationDTOs) {
             String orgName = donationDTO.getExemptOrgName();
@@ -370,7 +371,7 @@ public class ProfileService {
                 .atZone(java.time.ZoneId.systemDefault())
                 .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a z"));
 
-//            List<DonationItemResponseDTO> items = extractDonationItems(donation);
+            DonationVerificationStatus verificationStatus = donationDTO.getVerificationStatus();
 
             for (DonationItemResponseDTO item : donationDTO.getDonationItems()) {
                 csv.append(String.format("\"%s, unit cost of $%.2f\",",
@@ -383,7 +384,8 @@ public class ProfileService {
                 csv.append(String.format("\"%s\",", orgName));
                 csv.append(String.format("\"%s\",", ein));
                 csv.append(String.format("\"%s\",", date));
-                csv.append(String.format("\"%s\"\n", time));
+                csv.append(String.format("\"%s\"", time));
+                csv.append(String.format("\"%s\"\n", verificationStatus));
             }
         }
 

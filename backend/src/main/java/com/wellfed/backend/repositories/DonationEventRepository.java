@@ -60,6 +60,7 @@ public interface DonationEventRepository extends JpaRepository<DonationEventEnti
                de.signed_receipt_url as signedReceiptUrl,
                de.ext_id as extId,
                eo.ein as ein,
+               de.verification_status as verificationStatus,
                json_agg(
                          json_build_object(
                              'itemName', di.item_name,
