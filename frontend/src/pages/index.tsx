@@ -51,7 +51,7 @@ const Home: React.FC = () => {
         <div className={styles.taxBannerContent}>
           <FaLayerGroup className={styles.taxBannerIcon} />
           <p className={styles.taxBannerText}>
-            Write off up to <span className={styles.taxHighlight}>15%</span> of your taxable income through donations
+            Write off up to <span className={styles.taxHighlight}>15%</span> of your taxable income through food donations
           </p>
         </div>
       </div>
@@ -77,7 +77,7 @@ const Home: React.FC = () => {
               <ul>
                 <li>Find non-profits within walking distance of your business</li>
                 <li>Itemize your donations in seconds with our smart tools</li>
-                <li>Write off up to 15% of your taxable income through donations</li>
+                <li>Reduce your tax bill and be a key player in eliminating food waste</li>
               </ul>
             </div>
           </div>
