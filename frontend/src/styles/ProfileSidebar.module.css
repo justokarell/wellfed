@@ -28,12 +28,12 @@
 }
 
 .navItem:hover {
-    background: rgba(203, 213, 225, 0.1);
+    background: rgba(var(--text-primary-rgb), 0.05);
     color: var(--text-primary);
 }
 
 .navItem.active {
-    background: rgba(203, 213, 225, 0.1);
+    background: rgba(var(--text-primary-rgb), 0.1);
     color: var(--text-primary);
     font-weight: 500;
 }

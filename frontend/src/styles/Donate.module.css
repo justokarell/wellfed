@@ -1,26 +1,32 @@
 /* Theme variables wrapper classes */
 .lightTheme {
-    --page-background: #ffffff;
-    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
-    --sidebar-background: rgba(236, 72, 153, 0.05);
-    --card-background: rgba(252, 231, 243, 0.8);
-    --card-border: #e2e8f0;
-    --card-shadow: rgba(0, 0, 0, 0.1);
-    --heading-color: #0f172a;
-    --text-color: #475569;
-    --footer-background: #f8fafc;
+    --page-background: #f0f2f5;
+    --text-primary: #2c3e50;
+    --text-secondary: #4a5568;
+    --border-color: rgba(226, 232, 240, 0.8);
+    --card-background: rgba(255, 255, 255, 0.8);
+    --card-hover-background: rgba(255, 255, 255, 1);
+    --button-background: #1e8449;
+    --button-hover: #196f3d;
+    --button-text: #ffffff;
+    --modal-background: #ffffff;
+    --sidebar-background: rgba(255, 255, 255, 0.8);
+    --selected-card: rgba(226, 232, 240, 0.5);
 }
 
 .darkTheme {
-    --page-background: #0a0f1a;
-    --gradient-colors: rgba(14, 165, 233, 0.12), rgba(236, 72, 153, 0.12) 70%, rgba(14, 165, 233, 0.12);
-    --sidebar-background: rgba(15, 23, 42, 0.8);
-    --card-background: rgba(30, 41, 59, 0.5);
-    --card-border: rgba(255, 255, 255, 0.1);
-    --card-shadow: rgba(0, 0, 0, 0.3);
-    --heading-color: #ffffff;
-    --text-color: #cbd5e1;
-    --footer-background: #1e293b;
+    --page-background: #1e2736;
+    --text-primary: #ffffff;
+    --text-secondary: #e0e0e0;
+    --border-color: rgba(40, 55, 75, 0.5);
+    --card-background: rgba(30, 45, 65, 0.6);
+    --card-hover-background: rgba(30, 45, 65, 0.8);
+    --button-background: #2ecc71;
+    --button-hover: #1e8449;
+    --button-text: #ffffff;
+    --modal-background: #1e2736;
+    --sidebar-background: rgba(30, 45, 65, 0.6);
+    --selected-card: rgba(40, 55, 75, 0.5);
 }
 
 .pageContainer {
@@ -63,7 +69,8 @@
 
 .sidebar {
     width: 400px;
-    background-color: var(--sidebar-background);
+    background: var(--sidebar-background);
+    border: 1px solid var(--border-color);
     backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
@@ -80,11 +87,11 @@
 .sidebar h1 {
     font-size: 2rem;
     margin-bottom: 1rem;
-    color: var(--heading-color);
+    color: var(--text-primary);
 }
 
 .sidebar p {
-    color: var(--text-color);
+    color: var(--text-secondary);
     margin-bottom: 0.0rem;
 }
 
@@ -98,14 +105,18 @@
 
 .locationCard {
     padding: 1rem;
-    background-color: var(--card-background);
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
-    border: 1px solid var(--card-border);
 }
 
 .locationCard:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--card-shadow);
+    background: var(--card-hover-background);
+}
+
+.locationCard.selected {
+    background: var(--selected-card);
+    border-color: var(--button-background);
 }
 
 .locationCardHeader {
@@ -124,7 +135,7 @@
 
 .locationCard h3 {
     margin: 0 0 0.5rem 0;
-    color: var(--heading-color);
+    color: var(--text-primary);
     font-size: 1.35rem;
     line-height: 1.2;
     font-weight: 500;
@@ -132,7 +143,7 @@
 
 .locationCard p {
     margin: 0 0 0.5rem 0;
-    color: var(--text-color);
+    color: var(--text-secondary);
     font-size: 0.9rem;
 }
 
@@ -278,7 +289,7 @@
 .disclaimer {
     text-align: right;
     font-size: 0.75rem;
-    color: var(--text-color);
+    color: var(--text-primary);
     padding: 8px 16px;
     margin-bottom: 1rem;
     background-color: var(--sidebar-background);
@@ -457,8 +468,8 @@
 
 .filterBarContainer {
     padding: 1rem 2rem;
-    background-color: rgba(236, 72, 153, 0.03);
-    border-bottom: 1px solid var(--card-border);
+    background: var(--sidebar-background);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .filterBarNew {
@@ -486,7 +497,7 @@
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.875rem;
-    color: var(--text-color);
+    color: var(--text-primary);
 }
 
 .dropdownButton:hover {
@@ -524,7 +535,7 @@
     min-width: 200px;
     max-height: 300px;
     overflow-y: auto;
-    color: var(--text-color);
+    color: var(--text-primary);
 }
 
 .dropdownItem {
@@ -534,7 +545,7 @@
     padding: 0.5rem 1rem;
     cursor: pointer;
     transition: background-color 0.2s;
-    color: var(--text-color);
+    color: var(--text-primary);
 }
 
 .dropdownItem:hover {
@@ -549,15 +560,15 @@
     margin-left: auto;
     padding: 0.5rem 1rem;
     background-color: var(--card-background);
-    border: 1px solid var(--card-border);
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.875rem;
-    color: var(--text-color);
+    color: var(--text-primary);
 }
 
 .findMeButton:hover {
-    background-color: var(--sidebar-background);
+    background: var(--card-hover-background);
 }
 
 .findMeButton:disabled {
@@ -583,7 +594,7 @@
 }
 
 .ein {
-    color: var(--text-color);
+    color: var(--text-secondary);
     font-size: 0.9rem;
     margin: 0 0 0.5rem 0;
 }
@@ -599,8 +610,8 @@
     width: fit-content;
     margin: 0 auto 1rem;
     padding: 0.75rem 1.5rem;
-    background: var(--card-background);
-    color: var(--text-color);
+    background: var(--button-background);
+    color: var(--button-text);
     border: 1px solid var(--card-border);
     border-radius: 8px;
     font-weight: 500;
@@ -610,13 +621,19 @@
     transition: all 0.2s ease;
 }
 
-.postDonationButton:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--card-shadow);
+.postDonationButton:hover:not(.disabled) {
+    background: var(--button-hover);
+}
+
+.postDonationButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
 }
 
 .totalLocations {
     text-align: center;
+    color: var(--text-primary);
 }
 
 .locationCardFooter {
@@ -665,22 +682,23 @@
 }
 
 .modal {
-    background: var(--page-background);
+    background: var(--modal-background);
     border-radius: 12px;
     padding: 2rem;
     max-width: 500px;
     width: 90%;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-color);
 }
 
 .modal h3 {
     margin: 0 0 1rem 0;
-    color: var(--heading-color);
+    color: var(--text-primary);
     font-size: 1.5rem;
 }
 
 .modalContent {
-    color: var(--text-color);
+    color: var(--text-secondary);
     line-height: 1.6;
     margin-bottom: 1.5rem;
     white-space: pre-wrap;
@@ -688,17 +706,16 @@
 
 .modalClose {
     padding: 0.5rem 1rem;
-    background: var(--card-background);
+    background: var(--button-background);
     border: 1px solid var(--card-border);
     border-radius: 6px;
-    color: var(--text-color);
+    color: var(--button-text);
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .modalClose:hover {
-    background: var(--sidebar-background);
-    border-color: var(--text-color);
+    background: var(--button-hover);
 }
 
 .statusIndicator {
@@ -732,7 +749,7 @@
 }
 
 .statusText {
-    color: var(--text-color);
+    color: var(--text-secondary);
     font-weight: 500;
 }
 
@@ -740,12 +757,6 @@
     position: relative;
     width: fit-content;
     margin: 0 auto;
-}
-
-.postDonationButton.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    pointer-events: none;
 }
 
 .postDonationTooltip {
@@ -788,11 +799,72 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.875rem;
-    color: var(--text-color);
+    color: var(--text-primary);
     cursor: pointer;
 }
 
 .wellFedFilterLabel input[type="checkbox"] {
     margin: 0;
+    cursor: pointer;
+}
+
+/* Update filter bar text colors */
+.filterBarContainer {
+    padding: 1rem 2rem;
+    background: var(--sidebar-background);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.filterBar {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filterLabel {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.filterChip {
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid var(--border-color);
+    background: var(--card-background);
+    color: var(--text-primary);
+}
+
+.filterChip.active {
+    background: var(--button-background);
+    color: white;
+    border-color: var(--button-background);
+}
+
+.findMeButton {
+    margin-left: auto;
+    padding: 0.5rem 1rem;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+.findMeButton:hover {
+    background: var(--card-hover-background);
+}
+
+.wellFedFilterLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-primary);
     cursor: pointer;
 }

@@ -1,34 +1,42 @@
 /* Theme variables wrapper classes */
 .lightTheme {
-    --page-background: #ffffff;
-    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
-    --noise-opacity: 0.3;
-    --heading-color: #0f172a;
-    --text-color: #475569;
-    --card-background: rgba(15, 23, 42, 0.03);
-    --card-hover-background: rgba(15, 23, 42, 0.05);
-    --counter-color: #6c55ec;
-    --price-color: #0f172a;
-    --price-secondary: #475569;
-    --button-background: #6c55ec;
-    --button-hover-background: #5544d4;
+    --page-background: #f0f2f5;
+    --gradient-colors: transparent, transparent, transparent;
+    --noise-opacity: 0;
+    --heading-color: #2c3e50;
+    --text-color: #4a5568;
+    --card-background: rgba(255, 255, 255, 0.8);
+    --card-hover-background: rgba(255, 255, 255, 1);
+    --counter-color: #1e8449;
+    --price-color: #2c3e50;
+    --price-secondary: #4a5568;
+    --button-background: #1e8449;
+    --button-hover-background: #196f3d;
     --tooltip-background: #ffffff;
+    --card-border: rgba(226, 232, 240, 0.8);
+    --card-hover-border: rgba(226, 232, 240, 1);
+    --highlight-border: #1e8449;
+    --highlight-background: rgba(30, 132, 73, 0.1);
 }
 
 .darkTheme {
-    --page-background: #0a0f1a;
-    --gradient-colors: rgba(139, 92, 246, 0.12), rgba(34, 211, 238, 0.12) 70%, rgba(139, 92, 246, 0.12);
-    --noise-opacity: 0.4;
+    --page-background: #1e2736;
+    --gradient-colors: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5);
+    --noise-opacity: 0.1;
     --heading-color: #ffffff;
-    --text-color: #cbd5e1;
-    --card-background: rgba(255, 255, 255, 0.03);
-    --card-hover-background: rgba(255, 255, 255, 0.05);
-    --counter-color: #38bdf8;
+    --text-color: #e0e0e0;
+    --card-background: rgba(30, 45, 65, 0.6);
+    --card-hover-background: rgba(30, 45, 65, 0.8);
+    --counter-color: #2ecc71;
     --price-color: #ffffff;
-    --price-secondary: #cbd5e1;
-    --button-background: #0ea5e9;
-    --button-hover-background: #0284c7;
+    --price-secondary: #e0e0e0;
+    --button-background: #2ecc71;
+    --button-hover-background: #1e8449;
     --tooltip-background: #1e293b;
+    --card-border: rgba(40, 55, 75, 0.5);
+    --card-hover-border: rgba(40, 55, 75, 0.7);
+    --highlight-border: #2ecc71;
+    --highlight-background: rgba(46, 204, 113, 0.1);
 }
 
 .container {
@@ -36,6 +44,8 @@
     min-height: 100vh;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .container::before {
@@ -69,8 +79,10 @@
     position: relative;
     z-index: 2;
     max-width: 1200px;
+    width: 100%;
     margin: 0 auto;
     padding: 6rem 2rem 4rem;
+    flex: 1;
 }
 
 .mainTitle {
@@ -157,11 +169,11 @@
 }
 
 .highlight {
-    background: var(--card-hover-background);
+    background: var(--highlight-background);
     padding: 1.5rem;
     border-radius: 12px;
     margin: 1.5rem 0 2rem;
-    border-left: 4px solid var(--counter-color);
+    border-left: 4px solid var(--highlight-border);
     text-align: center;
 }
 
@@ -211,16 +223,18 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
     position: relative;
-    padding-top: 1rem;
+    padding: 2rem;
+    transition: all 0.2s ease;
+    border: 1px solid var(--card-border);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
-    border-color: rgba(59, 130, 246, 0.7);
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+    background: var(--card-hover-background);
+    border-color: var(--card-hover-border);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
 }
 
 .tag {
@@ -481,13 +495,13 @@
 
 /* Add a specific class for the referral card */
 .column:first-child .card {
-    border: 2px solid rgb(59, 130, 246); /* Brighter blue, no transparency */
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+    border: 2px solid var(--highlight-border);
+    box-shadow: 0 0 15px rgba(30, 132, 73, 0.2);
 }
 
 .column:first-child .card:hover {
-    border-color: rgb(59, 130, 246);
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+    border-color: var(--highlight-border);
+    box-shadow: 0 0 20px rgba(30, 132, 73, 0.3);
 }
 
 .subList {

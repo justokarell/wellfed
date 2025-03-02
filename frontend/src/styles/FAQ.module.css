@@ -1,21 +1,29 @@
 .lightTheme {
-    --page-background: #ffffff;
-    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
-    --noise-opacity: 0.3;
-    --heading-color: #0f172a;
-    --text-color: #475569;
-    --card-background: rgba(15, 23, 42, 0.03);
-    --card-hover-background: rgba(15, 23, 42, 0.05);
+    --page-background: #f0f2f5;
+    --gradient-colors: transparent, transparent, transparent;
+    --noise-opacity: 0;
+    --heading-color: #2c3e50;
+    --text-color: #4a5568;
+    --card-background: rgba(255, 255, 255, 0.8);
+    --card-hover-background: rgba(255, 255, 255, 1);
+    --card-border: rgba(226, 232, 240, 0.8);
+    --card-hover-border: rgba(226, 232, 240, 1);
+    --accent-color: #1e8449;
+    --checkmark-color: #1e8449;
 }
 
 .darkTheme {
-    --page-background: #0a0f1a;
-    --gradient-colors: rgba(139, 92, 246, 0.12), rgba(34, 211, 238, 0.12) 70%, rgba(139, 92, 246, 0.12);
-    --noise-opacity: 0.4;
+    --page-background: #1e2736;
+    --gradient-colors: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5);
+    --noise-opacity: 0.1;
     --heading-color: #ffffff;
-    --text-color: #cbd5e1;
-    --card-background: rgba(255, 255, 255, 0.03);
-    --card-hover-background: rgba(255, 255, 255, 0.05);
+    --text-color: #e0e0e0;
+    --card-background: rgba(30, 45, 65, 0.6);
+    --card-hover-background: rgba(30, 45, 65, 0.8);
+    --card-border: rgba(40, 55, 75, 0.5);
+    --card-hover-border: rgba(40, 55, 75, 0.7);
+    --accent-color: #2ecc71;
+    --checkmark-color: #2ecc71;
 }
 
 .container {
@@ -165,18 +173,19 @@
     padding: 1.5rem;
     background: var(--card-background);
     border-radius: 12px;
-    border: 1px solid rgba(var(--gradient-colors), 0.2);
+    border: 1px solid var(--card-border);
     transition: all 0.2s ease;
     cursor: pointer;
     height: auto;
     align-self: start;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .faqItem:hover {
     transform: translateY(-2px);
     background: var(--card-hover-background);
-    box-shadow: 0 4px 12px rgba(var(--gradient-colors), 0.15);
-    border-color: rgba(var(--gradient-colors), 0.3);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    border-color: var(--card-hover-border);
 }
 
 .question {
@@ -209,6 +218,7 @@
     padding-top: 0.1rem;
     width: 20px;
     text-align: center;
+    color: var(--checkmark-color);
 }
 
 .checkContent {
@@ -252,4 +262,13 @@
     .question {
         font-size: 1.1rem;
     }
+}
+
+/* Add styles for bullet lists */
+.bulletList li::marker {
+    color: var(--accent-color);
+}
+
+.numberedList li::marker {
+    color: var(--accent-color);
 } 

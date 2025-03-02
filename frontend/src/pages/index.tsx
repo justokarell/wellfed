@@ -18,8 +18,11 @@ import {
   FaLeaf,
   FaStore,
   FaUsers,
-  FaLayerGroup
+  FaLayerGroup,
+  FaComments,
+  FaMapMarker
 } from 'react-icons/fa';
+import { MdLocationOn } from 'react-icons/md';
 
 const Home: React.FC = () => {
   const { isDarkMode } = useTheme();
@@ -60,19 +63,24 @@ const Home: React.FC = () => {
       <div className={styles.hero}>
         <div className={styles.mainContent}>
           <div className={styles.textContent}>
-            <h1 className={styles.title}>Donate Food, Save Money.</h1>
-            <TypewriterText
-              phrases={[
-                "Connect with local nonprofits",
-                "Make a difference today",
-                "Fight hunger together",
-                "Help eliminate food waste"
-              ]}
-              typingSpeed={10}
-              deletingSpeed={30}
-              delayBeforeDelete={1500}
-              delayBeforeRestart={700}
-            />
+            <h1 className={styles.developerTitle}>
+              Donate Food, <br />
+              <span className={styles.developerHighlight}>Save Money</span>
+            </h1>
+            <div className={styles.whiteTypewriter}>
+              <TypewriterText
+                phrases={[
+                  "Connect with local nonprofits",
+                  "Make a difference today",
+                  "Fight hunger together",
+                  "Help eliminate food waste"
+                ]}
+                typingSpeed={10}
+                deletingSpeed={30}
+                delayBeforeDelete={1500}
+                delayBeforeRestart={700}
+              />
+            </div>
             <div className={styles.description}>
               <ul>
                 <li>Find nonprofits just steps away</li>
@@ -218,6 +226,131 @@ const Home: React.FC = () => {
               <p className={styles.featureDescription}>
                 Our interactive map makes it simple to find and connect with nearby partners for efficient donations.
               </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      {/* Developer-focused section inspired by Basis Theory */}
+      <section className={styles.developerSection}>
+        <div className={styles.developerContainer}>
+          <div className={styles.developerContent}>
+            <span className={styles.developerTag}>RESTAURANT-FIRST</span>
+            <h2 className={styles.developerTitle}>
+              Powerful Tools for <span className={styles.developerHighlight}>Donation Management</span>
+            </h2>
+            <p className={styles.developerDescription}>
+              Our comprehensive platform provides everything you need to manage, track, and report on food donations.
+            </p>
+            <div className={styles.featureList}>
+              <div className={styles.featureItem}>
+                <div className={styles.featureIcon}><FaMapMarkerAlt /></div>
+                <div className={styles.featureInfo}>
+                  <h3>Interactive Donation Map</h3>
+                  <p>Find and connect with partners based on location and availability</p>
+                </div>
+              </div>
+              <div className={styles.featureItem}>
+                <div className={styles.featureIcon}><FaReceipt /></div>
+                <div className={styles.featureInfo}>
+                  <h3>Tax Documentation</h3>
+                  <p>Generate and store all required documentation for tax reporting</p>
+                </div>
+              </div>
+              <div className={styles.featureItem}>
+                <div className={styles.featureIcon}><FaComments /></div>
+                <div className={styles.featureInfo}>
+                  <h3>
+                    Real-Time Chatting
+                    <span className={styles.comingSoonBadge}>Coming Soon!</span>
+                  </h3>
+                  <p>Direct communication between restaurants and nonprofits for seamless coordination</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className={styles.developerDemo}>
+            <div className={styles.dashboardCard}>
+              <div className={styles.dashboardLayout}>
+                <div className={styles.dashboardSidebar}>
+                  <div className={styles.sidebarHeader}>
+                    <h3 className={styles.sidebarTitle}>WellFed Dashboard</h3>
+                  </div>
+                  <div className={styles.sidebarMenu}>
+                    <div className={styles.sidebarMenuItem + ' ' + styles.active}>Dashboard</div>
+                    <div className={styles.sidebarMenuItem}>Donation Map</div>
+                    <div className={styles.sidebarMenuItem}>Tax Documents</div>
+                    <div className={styles.sidebarMenuItem}>Messages</div>
+                    <div className={styles.sidebarMenuItem}>Settings</div>
+                  </div>
+                </div>
+                <div className={styles.dashboardMain}>
+                  <div className={styles.dashboardHeader}>
+                    <div className={styles.dashboardNav}>
+                      <div className={styles.dashboardNavItem}>Donations</div>
+                      <div className={styles.dashboardNavItem}>Tax Reports</div>
+                      <div className={styles.dashboardNavItem}>Messages</div>
+                    </div>
+                  </div>
+                  <div className={styles.dashboardContent}>
+                    <div className={styles.donationSummaryCard}>
+                      <h3 className={styles.summaryTitle}>Donation Summary</h3>
+                      <div className={styles.summaryStats}>
+                        <div className={styles.statItem}>
+                          <div className={styles.statValue}>$12,450</div>
+                          <div className={styles.statLabel}>Tax Deductions</div>
+                        </div>
+                        <div className={styles.statItem}>
+                          <div className={styles.statValue}>48</div>
+                          <div className={styles.statLabel}>Donations</div>
+                        </div>
+                        <div className={styles.statItem}>
+                          <div className={styles.statValue}>12</div>
+                          <div className={styles.statLabel}>Partners</div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className={styles.partnersSection}>
+                      <h3 className={styles.partnersTitle}>Nearby Partners</h3>
+                      <div className={styles.partnersMap}>
+                        <div className={styles.mapDots}></div>
+                        <div className={styles.mapMarkers}>
+                          {/* Use React Icons for map markers */}
+                          {[
+                            { top: '20%', left: '15%' },
+                            { top: '30%', left: '35%' },
+                            { top: '25%', left: '65%' },
+                            { top: '15%', left: '85%' },
+                            { top: '45%', left: '25%' },
+                            { top: '55%', left: '45%' },
+                            { top: '50%', left: '75%' },
+                            { top: '70%', left: '15%' },
+                            { top: '65%', left: '55%' },
+                            { top: '75%', left: '85%' }
+                          ].map((position, i) => (
+                            <div key={i} style={{ position: 'absolute', top: position.top, left: position.left }}>
+                              <MdLocationOn 
+                                className={styles.mapMarker} 
+                                style={{ animationDelay: `${Math.random() * 2}s` }}
+                              />
+                              <div 
+                                className={styles.mapMarkerPulse} 
+                                style={{ 
+                                  top: '0', 
+                                  left: '50%',
+                                  animationDelay: `${Math.random() * 2}s` 
+                                }}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

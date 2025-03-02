@@ -74,14 +74,14 @@
   font-size: 0.9375rem;
   font-weight: 500;
   color: #fff;
-  background-color: #0EA5E9;
+  background-color: #2ecc71;
   padding: 0.5rem 1rem;
   border-radius: 6px;
   text-decoration: none;
 }
 
 .signupButton:hover {
-  background-color: #0284c7;
+  background-color: #1e8449;
 }
 
 .dropdownContainer {
@@ -104,8 +104,8 @@
   position: absolute;
   top: calc(100% + 0.5rem);
   left: -12px;
-  background: #0a0f1a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #1e2736;
+  border: 1px solid rgba(40, 55, 75, 0.5);
   border-radius: 8px;
   padding: 0.5rem;
   min-width: 200px;
@@ -215,7 +215,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background-color: #0ea5e9;
+  background-color: #2ecc71;
   transition: transform 0.3s ease, background-color 0.3s ease;
   display: flex;
   align-items: center;
@@ -226,7 +226,7 @@
 
 .toggleSlider.dark {
   transform: translateX(26px);
-  background-color: #0ea5e9;
+  background-color: #2ecc71;
 }
 
 .themeIcon {
@@ -296,10 +296,6 @@
 
 :global(.light-mode) .dropdownMenu {
   background: #ffffff;
-  background: radial-gradient(ellipse at center,
-      rgba(139, 92, 246, 0.12),
-      rgba(34, 211, 238, 0.12) 70%,
-      rgba(139, 92, 246, 0.12) 100%);
   border: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
@@ -322,7 +318,7 @@
 }
 
 :global(.light-mode) .toggleSlider {
-  background-color: #0ea5e9;
+  background-color: #2ecc71;
 }
 
 :global(.light-mode) .toggleSlider.dark {
@@ -346,47 +342,31 @@
 
 /* Light mode Footer styles */
 :global(.light-mode) .footer {
-  background: transparent;
-  /* Remove solid background */
-  border-top: 1px solid rgba(15, 23, 42, 0.1);
-  /* Subtle border for separation */
+  /* Remove this if it exists */
 }
 
 :global(.light-mode) .footerContent {
-  color: #475569;
-  /* Softer text color */
+  /* Remove this if it exists */
 }
 
 :global(.light-mode) .footerLogo {
-  color: #0f172a;
-  /* Dark text for logo */
+  /* Remove this if it exists */
 }
 
 :global(.light-mode) .footerLinks a {
-  color: #475569;
-  /* Softer text color for links */
+  /* Remove this if it exists */
 }
 
 :global(.light-mode) .footerLinks a:hover {
-  color: #0f172a;
-  /* Darker on hover */
-}
-
-:global(.light-mode) .footerSocialLinks img {
-  filter: invert(0.7);
-  /* Make social icons slightly darker */
-  opacity: 0.7;
-}
-
-:global(.light-mode) .footerSocialLinks img:hover {
-  opacity: 1;
+  /* Remove this if it exists */
 }
 
 :global(.light-mode) .footerBottom {
-  color: #64748b;
-  /* Lighter text for bottom section */
-  border-top: 1px solid rgba(15, 23, 42, 0.1);
-  /* Subtle border */
+  /* Remove this if it exists */
+}
+
+:global(.light-mode) .footerSocialLinks img {
+  /* Remove this if it exists */
 }
 
 /* Dark mode icon styles */
@@ -416,11 +396,11 @@
 
 /* Light mode styles */
 :global(.light-mode) .signupButton {
-  background-color: #6c55ec;
+  background-color: #1e8449;
 }
 
 :global(.light-mode) .signupButton:hover {
-  background-color: #5544d4;
+  background-color: #1e8449;
 }
 
 .profileLink {
@@ -496,4 +476,10 @@
   background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* For global dark mode class if needed */
+:global(.dark-mode) .dropdownMenu {
+  background: #1e2736;
+  border: 1px solid rgba(40, 55, 75, 0.5);
 }

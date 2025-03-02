@@ -1,54 +1,54 @@
 /* Theme variables wrapper classes */
 .lightTheme {
-    --page-background: #ffffff;
-    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
-    --noise-opacity: 0.3;
-    --heading-color: #0f172a;
-    --text-color: #475569;
-    --typewriter-color: #6c55ec;
-    --secondary-button-background: rgba(15, 23, 42, 0.1);
-    --secondary-button-color: #0f172a;
-    --secondary-button-hover: rgba(15, 23, 42, 0.15);
-    --primary-button-background: #6c55ec;
-    --primary-button-hover: #5544d4;
-    --find-donations-background: #f1f5f9;
-    --find-donations-gradient: rgba(139, 92, 246, 0.2), rgba(34, 211, 238, 0.2) 70%, rgba(139, 92, 246, 0.2);
-    --let-them-come-background: #ffffff;
-    --card-background: rgba(255, 255, 255, 0.7);
-    --card-border: rgba(209, 213, 219, 0.5);
-    --stats-background: #f8fafc;
-    --stats-border: #e2e8f0;
-    --feature-icon-bg: #f0f4ff;
-    --feature-icon-color: #6c55ec;
-    --feature-hover-bg: #f5f8ff;
-    --cta-gradient: linear-gradient(135deg, #6c55ec, #8b5cf6);
-    --cta-shadow: rgba(108, 85, 236, 0.3);
+    --page-background: #f0f2f5;
+    --gradient-colors: transparent, transparent, transparent;
+    --noise-opacity: 0;
+    --heading-color: #2c3e50;
+    --text-color: #4a5568;
+    --typewriter-color: #1e8449;
+    --secondary-button-background: rgba(39, 174, 96, 0.1);
+    --secondary-button-color: #2c3e50;
+    --secondary-button-hover: rgba(39, 174, 96, 0.15);
+    --primary-button-background: #1e8449;
+    --primary-button-hover: #219653;
+    --find-donations-background: #e8ecf0;
+    --find-donations-gradient: transparent, transparent, transparent;
+    --let-them-come-background: #f0f2f5;
+    --card-background: rgba(255, 255, 255, 0.9);
+    --card-border: rgba(226, 232, 240, 0.8);
+    --stats-background: #e8ecf0;
+    --stats-border: #dde4eb;
+    --feature-icon-bg: #e0f2e9;
+    --feature-icon-color: #27ae60;
+    --feature-hover-bg: #e0f2e9;
+    --cta-gradient: linear-gradient(135deg, #1e8449, #219653);
+    --cta-shadow: rgba(39, 174, 96, 0.3);
 }
 
 .darkTheme {
-    --page-background: #0a0f1a;
-    --gradient-colors: rgba(14, 165, 233, 0.12), rgba(236, 72, 153, 0.12) 70%, rgba(14, 165, 233, 0.12);
-    --noise-opacity: 0.4;
+    --page-background: #1e2736;
+    --gradient-colors: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5);
+    --noise-opacity: 0.1;
     --heading-color: #ffffff;
-    --text-color: #cbd5e1;
-    --typewriter-color: #38bdf8;
+    --text-color: #e0e0e0;
+    --typewriter-color: #ffffff;
     --secondary-button-background: rgba(255, 255, 255, 0.1);
     --secondary-button-color: #ffffff;
     --secondary-button-hover: rgba(255, 255, 255, 0.15);
-    --primary-button-background: #0ea5e9;
-    --primary-button-hover: #0284c7;
-    --find-donations-background: #0f172a;
-    --find-donations-gradient: rgba(14, 165, 233, 0.12), rgba(236, 72, 153, 0.12) 70%, rgba(14, 165, 233, 0.12);
-    --let-them-come-background: #0a0f1a;
-    --card-background: rgba(15, 23, 42, 0.6);
-    --card-border: rgba(30, 41, 59, 0.5);
-    --stats-background: #111827;
-    --stats-border: #1e293b;
-    --feature-icon-bg: #1e293b;
-    --feature-icon-color: #38bdf8;
-    --feature-hover-bg: #1e293b;
-    --cta-gradient: linear-gradient(135deg, #0ea5e9, #38bdf8);
-    --cta-shadow: rgba(14, 165, 233, 0.3);
+    --primary-button-background: #2ecc71;
+    --primary-button-hover: #1e8449;
+    --find-donations-background: #1a2330;
+    --find-donations-gradient: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5);
+    --let-them-come-background: #1e2736;
+    --card-background: rgba(30, 45, 65, 0.6);
+    --card-border: rgba(40, 55, 75, 0.5);
+    --stats-background: #1a2330;
+    --stats-border: #2a3545;
+    --feature-icon-bg: #1e3a2b;
+    --feature-icon-color: #2ecc71;
+    --feature-hover-bg: #1e3a2b;
+    --cta-gradient: linear-gradient(135deg, #2ecc71, #1e8449);
+    --cta-shadow: rgba(46, 204, 113, 0.3);
 }
 
 .container {
@@ -83,7 +83,7 @@
     transform: rotate(-12deg);
     pointer-events: none;
     z-index: 1;
-    animation: gradientShift 15s ease infinite alternate;
+    animation: none;
 }
 
 .hero::after {
@@ -122,17 +122,14 @@
 
 .title {
     font-family: 'Inter var', sans-serif;
-    font-size: 5.0rem;
+    font-size: 4.5rem;
     font-weight: 800;
     color: var(--heading-color);
-    margin-bottom: 1rem;
-    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
     line-height: 1.1;
-    background: linear-gradient(to right, var(--heading-color), var(--typewriter-color));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: fadeIn 0.8s ease-out;
+    letter-spacing: -0.02em;
     position: relative;
+    z-index: 2;
 }
 
 .title::after {
@@ -189,6 +186,10 @@
     position: absolute;
     left: 0;
     color: var(--typewriter-color);
+}
+
+.darkTheme .description li::before {
+    color: #2ecc71;
 }
 
 .centeredButtonContainer {
@@ -281,8 +282,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(circle at 20% 50%, rgba(108, 85, 236, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 80% 30%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
+    background: none;
     z-index: 1;
 }
 
@@ -577,6 +577,7 @@
     background: radial-gradient(circle at 20% 50%, rgba(108, 85, 236, 0.1) 0%, transparent 50%),
                 radial-gradient(circle at 80% 30%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
     z-index: 1;
+    opacity: var(--noise-opacity);
 }
 
 .ctaContainer {
@@ -802,6 +803,12 @@
     min-height: 70px; /* Increased min-height for more space */
 }
 
+/* Add dark mode specific style for the tax banner */
+.darkTheme .taxBanner {
+    background: #1a2330;
+    border-bottom: 1px solid #2a3545;
+}
+
 .taxBannerContent {
     display: flex;
     align-items: center;
@@ -813,7 +820,7 @@
 
 .taxBannerIcon {
     font-size: 2.5rem; /* Increased icon size */
-    color: var(--typewriter-color);
+    color: var(--feature-icon-color);
     display: flex;
     align-items: center;
 }
@@ -828,7 +835,7 @@
 }
 
 .taxHighlight {
-    color: var(--typewriter-color);
+    color: var(--feature-icon-color);
     font-weight: 700;
     font-size: 1.65rem; /* Increased highlight size */
     margin: 0 0.3rem; /* Added margin around the highlight for better spacing */
@@ -844,4 +851,581 @@
     .taxBannerText {
         font-size: 1.1rem;
     }
+}
+
+/* Developer-focused section */
+.developerSection {
+  padding: 6rem 2rem;
+  background: var(--page-background);
+  position: relative;
+  overflow: hidden;
+}
+
+.developerContainer {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.developerTag {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: rgba(46, 204, 113, 0.1);
+  border: 1px solid rgba(46, 204, 113, 0.3);
+  border-radius: 4px;
+  color: #2ecc71;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.developerContent {
+  flex: 1;
+  max-width: 550px;
+}
+
+.developerTitle {
+  font-family: 'Inter var', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: var(--heading-color);
+  margin-bottom: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.developerHighlight {
+  color: #2ecc71;
+  position: relative;
+  display: inline-block;
+}
+
+.developerHighlight::after {
+  content: none;
+}
+
+.developerDescription {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--text-color);
+  margin-bottom: 2rem;
+}
+
+.developerDemo {
+  flex: 1;
+  margin-left: 3rem;
+  position: relative;
+}
+
+.codeWindow {
+  background: #0f1621;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.codeHeader {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.codeDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.codeRed {
+  background-color: #ff5f56;
+}
+
+.codeYellow {
+  background-color: #ffbd2e;
+}
+
+.codeGreen {
+  background-color: #27c93f;
+}
+
+.codeContent {
+  padding: 1.5rem;
+  font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #e0e0e0;
+  overflow-x: auto;
+}
+
+.codeLine {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.codeComment {
+  color: #6a737d;
+}
+
+.codeKeyword {
+  color: #ff79c6;
+}
+
+.codeString {
+  color: #2ecc71;
+}
+
+.codeFunction {
+  color: #61afef;
+}
+
+.codeNumber {
+  color: #bd93f9;
+}
+
+.demoCard {
+  position: absolute;
+  top: 50%;
+  right: -50px;
+  transform: translateY(-50%);
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  width: 300px;
+  padding: 1.5rem;
+}
+
+.demoCardTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 1rem;
+}
+
+.demoCardField {
+  margin-bottom: 1rem;
+}
+
+.demoCardLabel {
+  display: block;
+  font-size: 0.875rem;
+  color: #4a5568;
+  margin-bottom: 0.5rem;
+}
+
+.demoCardInput {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.demoCardButton {
+  width: 100%;
+  padding: 0.75rem;
+  background: #2ecc71;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+
+@media (max-width: 1024px) {
+  .developerContainer {
+    flex-direction: column;
+  }
+  
+  .developerContent {
+    max-width: 100%;
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+  
+  .developerDemo {
+    margin-left: 0;
+    width: 100%;
+  }
+  
+  .demoCard {
+    position: relative;
+    top: 0;
+    right: 0;
+    transform: none;
+    margin-top: 2rem;
+    width: 100%;
+  }
+}
+
+/* White typewriter text for hero section */
+.whiteTypewriter {
+  font-family: 'Inter var', sans-serif;
+  font-size: 2rem;
+  line-height: 1.4;
+  color: var(--heading-color);
+  margin: 1.5rem 0;
+  min-height: 1.5em;
+  font-weight: 600;
+  opacity: 0.9;
+  position: relative;
+}
+
+/* Feature list in developer section */
+.featureList {
+  margin: 2rem 0;
+}
+
+.featureItem {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+.featureIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: rgba(46, 204, 113, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 1rem;
+  flex-shrink: 0;
+  color: #2ecc71;
+  font-size: 1.5rem;
+}
+
+.featureInfo h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--heading-color);
+  margin-bottom: 0.5rem;
+}
+
+.featureInfo p {
+  font-size: 1rem;
+  color: var(--text-color);
+  line-height: 1.5;
+}
+
+@media (max-width: 1024px) {
+  .featureItem {
+    justify-content: center;
+    text-align: left;
+  }
+  
+  .featureList {
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Updated dashboard layout to match image */
+.dashboardLayout {
+  display: flex;
+  height: 600px;
+}
+
+.dashboardSidebar {
+  width: 220px;
+  background: #1a2330;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebarHeader {
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  height: 70px; /* Fixed height to match header */
+  display: flex;
+  align-items: center;
+}
+
+.sidebarTitle {
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.sidebarMenu {
+  padding: 1.5rem 0;
+}
+
+.sidebarMenuItem {
+  padding: 0.75rem 1.5rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebarMenuItem:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+}
+
+.sidebarMenuItem.active {
+  background: rgba(46, 204, 113, 0.1);
+  color: #2ecc71;
+  border-left: 3px solid #2ecc71;
+}
+
+.dashboardMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboardHeader {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 70px; /* Fixed height to match sidebar header */
+}
+
+.dashboardContent {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: visible; /* Remove scrollable behavior */
+}
+
+/* Update existing dashboard styles */
+.dashboardCard {
+  background: #1a2330;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  margin-bottom: 2rem;
+}
+
+.donationSummaryCard {
+  background: rgba(30, 45, 65, 0.5);
+  border-radius: 8px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.summaryTitle {
+  font-size: 1.5rem;
+  color: white;
+  margin-bottom: 2rem;
+}
+
+.summaryStats {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+  margin: 0 -1rem;
+}
+
+.statItem {
+  flex: 1;
+  padding: 0 1rem;
+}
+
+.statValue {
+  font-size: 3rem;
+  font-weight: 700;
+  color: #2ecc71;
+  margin-bottom: 0.75rem;
+  line-height: 1;
+}
+
+.statLabel {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.partnersSection {
+  margin-top: 1.5rem;
+}
+
+.partnersTitle {
+  font-size: 1.25rem;
+  color: white;
+  margin-bottom: 1rem;
+}
+
+.partnersMap {
+  height: 200px;
+  background: rgba(30, 45, 65, 0.3);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.mapDots {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(rgba(46, 204, 113, 0.3) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.5;
+}
+
+.mapMarkers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+/* Updated map markers using React Icons */
+.mapMarker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  color: #4caf50;
+  font-size: 32px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+  z-index: 3;
+}
+
+.mapMarkerPulse {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background-color: rgba(76, 175, 80, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse 2s infinite;
+  z-index: 2;
+}
+
+@keyframes pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2);
+    opacity: 0;
+  }
+}
+
+.dashboardNav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.dashboardNavItem {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1rem;
+}
+
+/* Coming soon badge */
+.comingSoonBadge {
+  display: inline-block;
+  background-color: rgba(255, 193, 7, 0.2);
+  color: #ffc107;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  margin-left: 0.75rem;
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Light mode specific styles for better contrast */
+.lightTheme .comingSoonBadge {
+  background-color: rgba(234, 88, 12, 0.1);
+  color: #ea580c;
+  border: 1px solid rgba(234, 88, 12, 0.3);
+}
+
+/* Light mode specific styles */
+.lightTheme .developerHighlight {
+    color: #1e8449;
+}
+
+/* Dashboard light mode styles */
+.lightTheme .dashboardSidebar {
+  background: #f8f9fa;
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.lightTheme .sidebarHeader {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.lightTheme .sidebarTitle {
+  color: #2c3e50;
+}
+
+.lightTheme .sidebarMenuItem {
+  color: #4a5568;
+}
+
+.lightTheme .sidebarMenuItem:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #2c3e50;
+}
+
+.lightTheme .sidebarMenuItem.active {
+  background: rgba(39, 174, 96, 0.1);
+    color: #1e8449;
+    border-left: 3px solid #1e8449;
+}
+
+.lightTheme .dashboardHeader {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+}
+
+.lightTheme .dashboardCard {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+.lightTheme .donationSummaryCard {
+  background: #f8f9fa;
+}
+
+.lightTheme .summaryTitle {
+  color: #2c3e50;
+}
+
+.lightTheme .statValue {
+    color: #1e8449;
+}
+
+.lightTheme .statLabel {
+  color: #4a5568;
+}
+
+.lightTheme .partnersTitle {
+  color: #2c3e50;
+}
+
+.lightTheme .partnersMap {
+  background: #f0f2f5;
+}
+
+/* Make Restaurant First badge darker green in light mode */
+.lightTheme .restaurantFirstBadge {
+  background-color: rgba(39, 174, 96, 0.15);
+  color: #219653;
+  border: 1px solid rgba(39, 174, 96, 0.3);
 }

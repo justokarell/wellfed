@@ -1,15 +1,18 @@
 .footer {
-  padding: 3rem 2rem;
+  background: #1a2330;
+  padding: 3rem 0 2rem;
+  color: #cbd5e1;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   position: relative;
   z-index: 2;
-  background: transparent;
 }
 
 .footerTransparent {
-  padding: 3rem 2rem;
+  background: transparent;
+  padding: 3rem 0 2rem;
+  color: #cbd5e1;
   position: relative;
   z-index: 2;
-  background: transparent;
 }
 
 .footerContent {
@@ -83,7 +86,7 @@
 }
 
 .socialLink:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(46, 204, 113, 0.2);
     transform: translateY(-2px);
 }
 
@@ -92,26 +95,23 @@
     color: rgba(255, 255, 255, 0.8);
 }
 
-/* Light mode styles */
-:global(.light-mode) .footer,
-:global(.light-mode) .footerTransparent {
-  background: transparent;
+/* Light mode styles - similar to navbar approach */
+:global(.light-mode) .footer {
+  background-color: #f0f2f5 !important;
+  color: #475569 !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.1) !important;
 }
 
 /* Homepage footer styles */
 :global(.light-mode) .footer[data-page="home"] {
-  background: linear-gradient(to bottom right,
-    rgba(59, 130, 246, 0.2),
-    rgba(236, 72, 153, 0.2) 70%,
-    rgba(59, 130, 246, 0.2) 100%);
+  background-color: #f0f2f5 !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.1) !important;
 }
 
 /* Dark mode homepage footer styles */
 .footer[data-page="home"] {
-  background: linear-gradient(to bottom right,
-    rgba(14, 165, 233, 0.12),
-    rgba(236, 72, 153, 0.12) 70%,
-    rgba(14, 165, 233, 0.12) 100%);
+  background: #1e2736;
+  border-top: 1px solid #2a3545;
 }
 
 :global(.light-mode) .logo {
@@ -140,6 +140,11 @@
 
 :global(.light-mode) .socialLink:hover {
     background-color: rgba(15, 23, 42, 0.2);
+}
+
+/* Add green hover effect for footer links in dark mode */
+.footerLinks a:hover {
+  color: #2ecc71;
 }
 
 @media (max-width: 768px) {

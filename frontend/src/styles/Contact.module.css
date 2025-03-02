@@ -1,22 +1,33 @@
 .lightTheme {
-    --page-background: #ffffff;
-    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
-    --noise-opacity: 0.3;
-    --heading-color: #0f172a;
-    --text-color: #475569;
-    --card-background: rgba(15, 23, 42, 0.03);
-    --card-hover-background: rgba(15, 23, 42, 0.05);
+    --page-background: #f0f2f5;
+    --gradient-colors: transparent, transparent, transparent;
+    --noise-opacity: 0;
+    --heading-color: #2c3e50;
+    --text-color: #4a5568;
+    --card-background: rgba(255, 255, 255, 0.8);
+    --card-hover-background: rgba(255, 255, 255, 1);
+    --input-background: rgba(255, 255, 255, 0.9);
+    --card-border: rgba(226, 232, 240, 0.8);
+    --card-hover-border: rgba(226, 232, 240, 1);
+    --button-background: #1e8449;
+    --button-hover-background: #196f3d;
+    --button-text: #ffffff;
 }
 
 .darkTheme {
-    --page-background: #0a0f1a;
-    --gradient-colors: rgba(139, 92, 246, 0.12), rgba(34, 211, 238, 0.12) 70%, rgba(139, 92, 246, 0.12);
-    --noise-opacity: 0.4;
+    --page-background: #1e2736;
+    --gradient-colors: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5);
+    --noise-opacity: 0.1;
     --heading-color: #ffffff;
-    --text-color: #cbd5e1;
-    --card-background: rgba(255, 255, 255, 0.03);
-    --card-hover-background: rgba(255, 255, 255, 0.05);
-    --input-background: rgba(255, 255, 255, 0.06);
+    --text-color: #e0e0e0;
+    --card-background: rgba(30, 45, 65, 0.6);
+    --card-hover-background: rgba(30, 45, 65, 0.8);
+    --input-background: rgba(20, 30, 45, 0.8);
+    --card-border: rgba(40, 55, 75, 0.5);
+    --card-hover-border: rgba(40, 55, 75, 0.7);
+    --button-background: #2ecc71;
+    --button-hover-background: #1e8449;
+    --button-text: #ffffff;
 }
 
 .container {
@@ -24,6 +35,8 @@
     min-height: 100vh;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .container::before {
@@ -108,8 +121,15 @@
     background: var(--card-background);
     padding: 2.5rem;
     border-radius: 16px;
-    border: 1px solid rgba(var(--gradient-colors), 0.2);
-    box-shadow: 0 4px 20px rgba(var(--gradient-colors), 0.1);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.form:hover {
+    background: var(--card-hover-background);
+    border-color: var(--card-hover-border);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
 }
 
 .formGroup {
@@ -145,13 +165,14 @@
 .formGroup textarea {
     width: 100%;
     padding: 1.25rem;
-    border: 1px solid rgba(var(--gradient-colors), 0.3);
+    border: 1px solid var(--card-border);
     border-radius: 12px;
-    background: var(--input-background, var(--page-background));
+    background: var(--input-background);
     color: var(--text-color);
     font-size: 1.1rem;
     resize: vertical;
     min-height: 180px;
+    transition: all 0.2s ease;
 }
 
 .formGroup textarea::placeholder {
@@ -161,14 +182,14 @@
 
 .formGroup textarea:focus {
     outline: none;
-    border-color: rgba(var(--gradient-colors), 0.5);
-    box-shadow: 0 0 0 3px rgba(var(--gradient-colors), 0.1);
+    border-color: var(--button-background);
+    box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
 }
 
 .submitButton {
-    background: var(--card-hover-background);
-    color: var(--heading-color);
-    border: 1px solid rgba(var(--gradient-colors), 0.3);
+    background: var(--button-background);
+    color: var(--button-text);
+    border: none;
     padding: 1rem 2rem;
     border-radius: 12px;
     font-size: 1.1rem;
@@ -176,16 +197,13 @@
     cursor: pointer;
     width: 100%;
     margin-top: 1rem;
+    transition: all 0.2s ease;
 }
 
 .submitButton:hover {
-    background: rgba(var(--gradient-colors), 0.15);
+    background: var(--button-hover-background);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(var(--gradient-colors), 0.15);
-}
-
-.darkTheme .submitButton:hover {
-    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 @media (max-width: 768px) {

@@ -1,18 +1,20 @@
 /* Theme variables wrapper classes */
 .lightTheme {
-    --page-background: #ffffff;
-    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
-    --noise-opacity: 0.3;
-    --heading-color: #0f172a;
-    --text-color: #475569;
+    --page-background: #f0f2f5;
+    --gradient-colors: transparent, transparent, transparent;
+    --noise-opacity: 0;
+    --heading-color: #2c3e50;
+    --text-color: #4a5568;
+    --accent-color: #1e8449;
 }
 
 .darkTheme {
-    --page-background: #0a0f1a;
-    --gradient-colors: rgba(14, 165, 233, 0.12), rgba(236, 72, 153, 0.12) 70%, rgba(14, 165, 233, 0.12);
-    --noise-opacity: 0.4;
+    --page-background: #1e2736;
+    --gradient-colors: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5);
+    --noise-opacity: 0.1;
     --heading-color: #ffffff;
-    --text-color: #cbd5e1;
+    --text-color: #e0e0e0;
+    --accent-color: #2ecc71;
 }
 
 .container {
@@ -116,7 +118,7 @@
 }
 
 .missionList li::marker {
-    color: var(--heading-color);
+    color: var(--accent-color);
 }
 
 .subtitle {
@@ -159,6 +161,12 @@
 
 .sectionText:last-child {
     margin-bottom: 0;
+}
+
+/* Add styles for strong elements */
+.paragraph strong {
+    color: var(--accent-color);
+    font-weight: 600;
 }
 
 @media (max-width: 768px) {

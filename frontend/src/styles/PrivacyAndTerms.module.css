@@ -1,19 +1,27 @@
 .lightTheme {
-    --page-background: #ffffff;
-    --gradient-colors: rgba(59, 130, 246, 0.1), rgba(29, 78, 216, 0.15) 70%, rgba(59, 130, 246, 0.1);
-    --noise-opacity: 0.3;
-    --heading-color: #0f172a;
-    --text-color: #475569;
-    --link-color: #2563eb;
+    --page-background: #f0f2f5;
+    --gradient-colors: transparent, transparent, transparent;
+    --noise-opacity: 0;
+    --heading-color: #2c3e50;
+    --text-color: #4a5568;
+    --link-color: #1e8449;
+    --link-hover-color: #196f3d;
+    --toc-background: rgba(255, 255, 255, 0.8);
+    --toc-border: rgba(226, 232, 240, 0.8);
+    --contact-info-background: rgba(255, 255, 255, 0.8);
 }
 
 .darkTheme {
-    --page-background: #0a0f1a;
-    --gradient-colors: rgba(14, 165, 233, 0.07), rgba(30, 58, 138, 0.1) 70%, rgba(14, 165, 233, 0.07);
-    --noise-opacity: 0.4;
+    --page-background: #1e2736;
+    --gradient-colors: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5);
+    --noise-opacity: 0.1;
     --heading-color: #ffffff;
-    --text-color: #cbd5e1;
-    --link-color: #0ea5e9;
+    --text-color: #e0e0e0;
+    --link-color: #2ecc71;
+    --link-hover-color: #1e8449;
+    --toc-background: rgba(30, 45, 65, 0.6);
+    --toc-border: rgba(40, 55, 75, 0.5);
+    --contact-info-background: rgba(30, 45, 65, 0.6);
 }
 
 .container {
@@ -106,19 +114,27 @@
 .contact {
     color: var(--link-color);
     text-decoration: none;
-    transition: opacity 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .contact:hover {
-    text-decoration: none;
-    opacity: 0.8;
+    color: var(--link-hover-color);
+    text-decoration: underline;
 }
 
 .tableOfContents {
     margin: 3rem 0;
     padding: 2rem;
     border-radius: 12px;
-    background: rgba(var(--gradient-colors), 0.1);
+    background: var(--toc-background);
+    border: 1px solid var(--toc-border);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.tableOfContents:hover {
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
 }
 
 .tocTitle {
@@ -150,12 +166,12 @@
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
-    transition: opacity 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .tocLink:hover {
-    color: var(--link-color);
-    opacity: 0.8;
+    color: var(--link-hover-color);
+    text-decoration: underline;
 }
 
 .tocNumber {
@@ -218,8 +234,16 @@
 .contactInfo {
     margin: 2rem 0;
     padding: 2rem;
-    background: rgba(var(--gradient-colors), 0.1);
+    background: var(--contact-info-background);
     border-radius: 12px;
+    border: 1px solid var(--toc-border);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.contactInfo:hover {
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
 }
 
 .contactInfo p {

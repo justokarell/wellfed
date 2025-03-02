@@ -1,28 +1,32 @@
 /* Theme variables wrapper classes */
 .lightTheme {
-    --page-background: #ffffff;
-    --gradient-colors: rgba(59, 130, 246, 0.2), rgba(236, 72, 153, 0.2) 70%, rgba(59, 130, 246, 0.2);
-    --noise-opacity: 0.3;
-    --step-background: rgba(15, 23, 42, 0.03);
-    --step-hover-background: rgba(15, 23, 42, 0.05);
-    --heading-color: #0f172a;
-    --text-color: #475569;
-    --step-number-color: #6c55ec;
-    --link-color: #6c55ec;
-    --link-hover-color: #5544d4;
+    --page-background: #f0f2f5;
+    --gradient-colors: transparent, transparent, transparent;
+    --noise-opacity: 0;
+    --step-background: rgba(255, 255, 255, 0.8);
+    --step-hover-background: rgba(255, 255, 255, 1);
+    --heading-color: #2c3e50;
+    --text-color: #4a5568;
+    --step-number-color: #1e8449;
+    --link-color: #1e8449;
+    --link-hover-color: #219653;
+    --step-border: rgba(226, 232, 240, 0.8);
+    --step-hover-border: rgba(226, 232, 240, 1);
 }
 
 .darkTheme {
-    --page-background: #0a0f1a;
-    --gradient-colors: rgba(14, 165, 233, 0.12), rgba(236, 72, 153, 0.12) 70%, rgba(14, 165, 233, 0.12);
-    --noise-opacity: 0.4;
-    --step-background: rgba(255, 255, 255, 0.03);
-    --step-hover-background: rgba(255, 255, 255, 0.05);
+    --page-background: #1e2736;
+    --gradient-colors: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5);
+    --noise-opacity: 0.1;
+    --step-background: rgba(30, 45, 65, 0.6);
+    --step-hover-background: rgba(30, 45, 65, 0.8);
     --heading-color: #ffffff;
-    --text-color: #cbd5e1;
-    --step-number-color: #0ea5e9;
-    --link-color: #38bdf8;
-    --link-hover-color: #0ea5e9;
+    --text-color: #e0e0e0;
+    --step-number-color: #2ecc71;
+    --link-color: #2ecc71;
+    --link-hover-color: #1e8449;
+    --step-border: rgba(40, 55, 75, 0.5);
+    --step-hover-border: rgba(40, 55, 75, 0.7);
 }
 
 .container {
@@ -103,10 +107,16 @@
     padding: 2rem;
     background: var(--step-background);
     border-radius: 12px;
+    border: 1px solid var(--step-border);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
 }
 
 .step:hover {
     background: var(--step-hover-background);
+    border-color: var(--step-hover-border);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
 }
 
 .stepContent {
@@ -178,6 +188,8 @@
     max-width: 1200px;
     position: relative;
     z-index: 2;
+    border: 1px solid var(--step-border);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .attribution {

@@ -13,10 +13,19 @@ interface FooterProps {
 const Footer: React.FC<FooterProps> = ({ transparent = false, isHomePage = false }) => {
   const { isDarkMode } = useTheme();
   
+  // Create inline styles to override any CSS module styles
+  const footerStyle = {
+    backgroundColor: isDarkMode ? (isHomePage ? '#1e2736' : '#1a2330') : '#f0f2f5',
+    borderTop: isDarkMode 
+      ? (isHomePage ? '1px solid #2a3545' : '1px solid rgba(255, 255, 255, 0.1)') 
+      : '1px solid rgba(15, 23, 42, 0.1)'
+  };
+  
   return (
     <footer 
       className={`${transparent ? styles.footerTransparent : styles.footer} ${!isDarkMode ? 'light-mode' : ''}`}
       data-page={isHomePage ? 'home' : ''}
+      style={transparent ? {} : footerStyle} // Only apply style if not transparent
     >
       <div className={styles.footerContent}>
         <div className={styles.footerLeft}>
