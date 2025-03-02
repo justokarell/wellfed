@@ -6,6 +6,7 @@ import { useTheme } from '@/src/context/ThemeContext';
 import { useAuth } from '@/src/context/AuthContext';
 import { BusinessStatus } from '@/src/types/BusinessStatus';
 import { useRouter } from 'next/router';
+import { FaSun, FaMoon } from 'react-icons/fa';
 
 interface NavBarProps {
   isHomePage?: boolean;
@@ -116,33 +117,15 @@ const NavBar: React.FC<NavBarProps> = ({ isHomePage = false }) => {
             </>
           )}
           <div className={styles.separator}></div>
-          <div className={styles.themeButtons}>
-            <button
-              onClick={() => toggleTheme(false)}
-              className={`${styles.themeToggle} ${!isDarkMode ? styles.active : ''}`}
-              title="Light Mode"
-            >
-              <Image
-                src="/images/Light Mode Icon.svg"
-                alt="Light Mode"
-                width={24}
-                height={24}
-                className={styles.themeIcon}
-              />
-            </button>
-            <button
-              onClick={() => toggleTheme(true)}
-              className={`${styles.themeToggle} ${isDarkMode ? styles.active : ''}`}
-              title="Dark Mode"
-            >
-              <Image
-                src="/images/Dark Mode Icon.svg"
-                alt="Dark Mode"
-                width={24}
-                height={24}
-                className={`${styles.themeIcon} ${styles.darkModeIcon}`}
-              />
-            </button>
+          <div 
+            className={styles.themeToggleContainer} 
+            onClick={() => toggleTheme(!isDarkMode)}
+            title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          >
+            <FaSun className={styles.sunIcon} />
+            <FaMoon className={styles.moonIcon} />
+            <div className={`${styles.toggleSlider} ${isDarkMode ? styles.dark : ''}`}>
+            </div>
           </div>
         </div>
       </div>

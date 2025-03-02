@@ -190,57 +190,84 @@
 
 .themeButtons {
   display: flex;
-  gap: 0.5rem;
   align-items: center;
 }
 
-.themeToggle {
-  background: none;
-  border: none;
-  padding: 0.5rem;
+.themeToggleContainer {
+  position: relative;
+  width: 52px;
+  height: 26px;
+  border-radius: 13px;
+  background-color: #1e293b;
   cursor: pointer;
+  transition: background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  padding: 0 3px;
+}
+
+:global(.light-mode) .themeToggleContainer {
+  background-color: #e2e8f0;
+}
+
+.toggleSlider {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #0ea5e9;
+  transition: transform 0.3s ease, background-color 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  opacity: 0.5;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  left: 3px;
 }
 
-.themeToggle:hover {
-  opacity: 0.5;
-  background: none;
-}
-
-.themeToggle.active {
-  opacity: 1;
-  background: none;
+.toggleSlider.dark {
+  transform: translateX(26px);
+  background-color: #0ea5e9;
 }
 
 .themeIcon {
-  filter: invert(1);
+  width: 14px;
+  height: 14px;
+  color: white;
 }
 
-.darkModeIcon {
-  filter: invert(0);
+.sunIcon, .moonIcon {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 6px;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
 }
 
-@media (max-width: 480px) {
-  .authButtons {
-    gap: 0.5rem;
-  }
+.sunIcon {
+  left: 6px;
+  color: #facc15;
+}
 
-  .separator {
-    margin: 0 0.5rem;
-  }
+.moonIcon {
+  right: 6px;
+  color: #94a3b8;
+}
 
-  .themeToggle {
-    padding: 0.4rem;
-  }
+:global(.light-mode) .sunIcon {
+  opacity: 1;
+}
 
-  .themeIcon {
-    width: 20px;
-    height: 20px;
-  }
+:global(.light-mode) .moonIcon {
+  opacity: 0.5;
+}
+
+.darkTheme .sunIcon {
+  opacity: 0.5;
+}
+
+.darkTheme .moonIcon {
+  opacity: 1;
 }
 
 /* Light mode styles */
@@ -290,12 +317,16 @@
   background-color: rgba(15, 23, 42, 0.2);
 }
 
-:global(.light-mode) .themeToggle:hover {
-  background: none;
+:global(.light-mode) .themeToggleContainer {
+  background-color: #e2e8f0;
 }
 
-:global(.light-mode) .themeToggle.active {
-  background: none;
+:global(.light-mode) .toggleSlider {
+  background-color: #0ea5e9;
+}
+
+:global(.light-mode) .toggleSlider.dark {
+  transform: translateX(26px);
 }
 
 :global(.light-mode) .themeIcon {
@@ -359,12 +390,12 @@
 }
 
 /* Dark mode icon styles */
-.themeToggle.active .darkModeIcon {
+.themeToggleContainer.active .darkModeIcon {
   filter: none;
 }
 
 /* Target all paths in the dark mode icon when active */
-.themeToggle.active .darkModeIcon .b {
+.themeToggleContainer.active .darkModeIcon .b {
   stroke: #facc15 !important;
   /* Bright yellow outline */
   stroke-width: 2px !important;
@@ -379,7 +410,7 @@
 }
 
 /* Remove any background when hovering */
-.themeToggle.active:hover {
+.themeToggleContainer.active:hover {
   background: none;
 }
 
