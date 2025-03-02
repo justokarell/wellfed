@@ -13,9 +13,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/donate")
 @CrossOrigin(
-    origins = "${frontend.url}",
-    allowedHeaders = {"Accept-Encoding", "Content-Type"},
-    exposedHeaders = {"Content-Encoding"}
+        origins = "${frontend.url}",
+        allowedHeaders = {"Accept-Encoding", "Content-Type"},
+        exposedHeaders = {"Content-Encoding"}
 )
 public class DonationController {
 

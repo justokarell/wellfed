@@ -113,7 +113,7 @@ public class EmailService {
             // Set email headers (from, to, subject) and content
             email.setFrom(new InternetAddress(senderEmail));
             email.addRecipient(jakarta.mail.Message.RecipientType.TO, new InternetAddress(to));
-            
+
             // Add CC recipients if present
             if (cc != null && !cc.isEmpty()) {
                 for (String ccEmail : cc) {
@@ -187,17 +187,17 @@ public class EmailService {
         String message = contactMessageDTO.getMessage();
         String subject = "Feedback";
         String htmlContent = String.format("""
-            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
-                <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
-                    <strong style="color: #111;">From:</strong> %s
-                </div>
-                <div style="line-height: 1.6;">
-                    %s
-                </div>
-            </div>
-            """,
-            user.getDisplayName(),
-            message
+                        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+                            <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+                                <strong style="color: #111;">From:</strong> %s
+                            </div>
+                            <div style="line-height: 1.6;">
+                                %s
+                            </div>
+                        </div>
+                        """,
+                user.getDisplayName(),
+                message
         );
 
         wellfedEmailTemplateSender("justo@wellfed.io", null, subject, htmlContent);

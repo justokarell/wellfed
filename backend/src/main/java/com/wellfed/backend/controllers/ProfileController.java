@@ -20,9 +20,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/profile")
 @CrossOrigin(
-    origins = "${frontend.url}",
-    allowedHeaders = {"Accept-Encoding", "Content-Type"},
-    exposedHeaders = {"Content-Encoding"}
+        origins = "${frontend.url}",
+        allowedHeaders = {"Accept-Encoding", "Content-Type"},
+        exposedHeaders = {"Content-Encoding"}
 )
 
 public class ProfileController {
@@ -67,11 +67,11 @@ public class ProfileController {
             @RequestParam(required = false, defaultValue = "UTC") String timezone) {
         String firebaseUid = authentication.getPrincipal().toString();
         byte[] zipData = profileService.getAllDonationHistoryExportedEntryPoint(firebaseUid, startDate, endDate, timezone);
-        
+
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
         headers.setContentDisposition(ContentDisposition.attachment().filename("donation_history.zip").build());
-        
+
         return new ResponseEntity<>(zipData, headers, HttpStatus.OK);
     }
 

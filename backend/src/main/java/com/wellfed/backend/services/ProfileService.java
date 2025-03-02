@@ -24,6 +24,7 @@ import com.wellfed.backend.dtosToFrontend.DonationItemResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,11 +35,14 @@ import java.util.Set;
 import java.util.HashSet;
 import java.util.HashMap;
 import java.util.Objects;
+
 import com.wellfed.backend.projections.DonationStatsProjection;
+
 import java.nio.charset.StandardCharsets;
 import java.io.ByteArrayOutputStream;
 import java.util.zip.ZipOutputStream;
 import java.util.zip.ZipEntry;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.apache.commons.lang3.StringUtils;
@@ -74,7 +78,7 @@ public class ProfileService {
 
     private List<InventoryItemsResponseProjection> getInventoryItems(String firebaseUid) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         return inventoryItemRepository.findByUserId(user.getId());
     }
@@ -103,16 +107,16 @@ public class ProfileService {
             }
 
             UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                    .orElseThrow(() -> new UserNotFoundException("User not found"));
 
             // Single query to get current items with their extIds
             Map<String, InventoryItemEntity> currentItems = inventoryItemRepository
-                .findAllByUserId(user.getId())
-                .stream()
-                .collect(Collectors.toMap(
-                    InventoryItemEntity::getExtId,
-                    item -> item
-                ));
+                    .findAllByUserId(user.getId())
+                    .stream()
+                    .collect(Collectors.toMap(
+                            InventoryItemEntity::getExtId,
+                            item -> item
+                    ));
 
             // Prepare batch operations
             List<InventoryItemEntity> itemsToSave = new ArrayList<>();
@@ -133,7 +137,7 @@ public class ProfileService {
 
                     BigDecimal newCost = new BigDecimal(item.getCost());
                     boolean needsUpdate = !existingItem.getName().equals(item.getName()) ||
-                                         !existingItem.getCost().equals(newCost);
+                            !existingItem.getCost().equals(newCost);
 
                     if (needsUpdate) {
                         existingItem.setName(item.getName());
@@ -146,9 +150,9 @@ public class ProfileService {
 
             // Delete items not in the update request
             Set<String> itemsToDelete = currentItems.keySet()
-                .stream()
-                .filter(extId -> !processedExtIds.contains(extId))
-                .collect(Collectors.toSet());
+                    .stream()
+                    .filter(extId -> !processedExtIds.contains(extId))
+                    .collect(Collectors.toSet());
 
             if (!itemsToDelete.isEmpty()) {
                 inventoryItemRepository.deleteAllByExtIdIn(itemsToDelete);
@@ -169,14 +173,14 @@ public class ProfileService {
 
     private Map<String, Object> getDonationHistory(String firebaseUid, int page, int size) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         List<DonationHistoryResponseProjection> donations =
-            donationEventRepository.findByUserIdWithItemsPaginated(user.getId(), size, page * size);
+                donationEventRepository.findByUserIdWithItemsPaginated(user.getId(), size, page * size);
 
         List<DonationHistoryResponseDTO> donationDTOs = donations.stream()
-            .map(this::convertToDTO)
-            .toList();
+                .map(this::convertToDTO)
+                .toList();
 
         DonationStatsProjection stats = donationEventRepository.getDonationStats(user.getId());
 
@@ -207,10 +211,10 @@ public class ProfileService {
     private List<DonationItemResponseDTO> extractDonationItems(DonationHistoryResponseProjection donation) {
         try {
             return donation.getDonationItems().stream()
-                .map(this::parseJsonItems)
-                .filter(Objects::nonNull)
-                .flatMap(List::stream)
-                .toList();
+                    .map(this::parseJsonItems)
+                    .filter(Objects::nonNull)
+                    .flatMap(List::stream)
+                    .toList();
         } catch (Exception e) {
             throw new CustomIllegalArgumentException("Error extracting donation items from donation history");
         }
@@ -220,14 +224,14 @@ public class ProfileService {
         try {
             String itemJson = item.toString();
             List<DonationItemResponseDTO> parsedItems = objectMapper.readValue(
-                itemJson,
+                    itemJson,
                     new TypeReference<>() {
                     }
             );
 
             return parsedItems.stream()
-                .map(this::createDonationItemDTO)
-                .toList();
+                    .map(this::createDonationItemDTO)
+                    .toList();
         } catch (Exception e) {
             throw new CustomIllegalArgumentException("Error parsing JSON Donation Items");
         }
@@ -247,10 +251,10 @@ public class ProfileService {
 
     private byte[] getAllDonationHistoryExported(String firebaseUid, String startDate, String endDate, String timezone) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         List<DonationHistoryResponseProjection> donationHistoryResponseProjections =
-            donationEventRepository.findAllByUserIdAndDateRange(user.getId(), startDate, endDate, timezone);
+                donationEventRepository.findAllByUserIdAndDateRange(user.getId(), startDate, endDate, timezone);
 
         List<DonationHistoryResponseDTO> donationDTOs = donationHistoryResponseProjections.stream()
                 .map(this::convertToDTO)
@@ -283,8 +287,8 @@ public class ProfileService {
 
         // Filter donations that have signed receipt URLs
         List<DonationHistoryResponseDTO> donationsDtosWithReceipts = donationDtos.stream()
-            .filter(donation -> StringUtils.isNotBlank(donation.getSignedReceiptUrl()))
-            .toList();
+                .filter(donation -> StringUtils.isNotBlank(donation.getSignedReceiptUrl()))
+                .toList();
 
         // If no receipts found, return early
         if (donationsDtosWithReceipts.isEmpty()) {
@@ -304,23 +308,23 @@ public class ProfileService {
                 }
             } catch (Exception e) {
                 // Log error but continue processing other receipts
-                log.error("Failed to download receipt for donation {}: {}", 
-                    donation.getExtId(), e.getMessage());
+                log.error("Failed to download receipt for donation {}: {}",
+                        donation.getExtId(), e.getMessage());
             }
         }
     }
 
     private void addPdfToZip(
-        DonationHistoryResponseDTO donation,
-        byte[] pdfContent, 
-        ZipOutputStream zos, 
-        Set<String> createdDirs
+            DonationHistoryResponseDTO donation,
+            byte[] pdfContent,
+            ZipOutputStream zos,
+            Set<String> createdDirs
     ) throws Exception {
         // Format the date for folder structure (YYYY-MM)
         String monthDir = donation.getDonationDate()
-            .atZone(java.time.ZoneId.systemDefault())
-            .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM"));
-        
+                .atZone(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM"));
+
         // Create month directory if it doesn't exist
         String monthPath = String.format("signed_receipts/%s/", monthDir);
         if (!createdDirs.contains(monthPath)) {
@@ -328,26 +332,26 @@ public class ProfileService {
             zos.closeEntry();
             createdDirs.add(monthPath);
         }
-        
+
         // Format date for filename (YYYY-MM-DD_HH-MM-SS)
         String dateTime = donation.getDonationDate()
-            .atZone(java.time.ZoneId.systemDefault())
-            .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
-        
+                .atZone(java.time.ZoneId.systemDefault())
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+
         // Sanitize organization name for filename (remove special chars)
         String safeOrgName = donation.getExemptOrgName()
-            .replaceAll("[^a-zA-Z0-9]", "_")
-            .replaceAll("_+", "_");
-        
+                .replaceAll("[^a-zA-Z0-9]", "_")
+                .replaceAll("_+", "_");
+
         // Create filename: OrgName_Date_Time_ExtId.pdf
         // Including the extId at the end ensures uniqueness
-        String fileName = String.format("%s/%s_%s_%s.pdf", 
-            monthPath.substring(0, monthPath.length() - 1), // Remove trailing slash
-            safeOrgName,
-            dateTime,
-            UUID.randomUUID().toString().substring(0, 8) // Use first 8 chars of extId for uniqueness
+        String fileName = String.format("%s/%s_%s_%s.pdf",
+                monthPath.substring(0, monthPath.length() - 1), // Remove trailing slash
+                safeOrgName,
+                dateTime,
+                UUID.randomUUID().toString().substring(0, 8) // Use first 8 chars of extId for uniqueness
         );
-        
+
         ZipEntry pdfEntry = new ZipEntry(fileName);
         zos.putNextEntry(pdfEntry);
         zos.write(pdfContent);
@@ -358,29 +362,29 @@ public class ProfileService {
         StringBuilder csv = new StringBuilder();
         csv.append("Description,Quantity,Total Estimated Value,Donee Organization,EIN,Date,Time,Verification Status\n");
 
-        for (DonationHistoryResponseDTO donationDTO: donationDTOs) {
+        for (DonationHistoryResponseDTO donationDTO : donationDTOs) {
             String orgName = donationDTO.getExemptOrgName();
             String ein = donationDTO.getEin();
             // Format date as "Month DD, YYYY"
             String date = donationDTO.getDonationDate()
-                .atZone(java.time.ZoneId.systemDefault())
-                .format(java.time.format.DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .format(java.time.format.DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
 
             // Format time as "hh:mm a z" (e.g., "02:30 PM EDT")
             String time = donationDTO.getDonationDate()
-                .atZone(java.time.ZoneId.systemDefault())
-                .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a z"));
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a z"));
 
             DonationVerificationStatus verificationStatus = donationDTO.getVerificationStatus();
 
             for (DonationItemResponseDTO item : donationDTO.getDonationItems()) {
                 csv.append(String.format("\"%s, unit cost of $%.2f\",",
-                    item.getItemName(),
-                    item.getUnitCostAtDonation().doubleValue()
+                        item.getItemName(),
+                        item.getUnitCostAtDonation().doubleValue()
                 ));
                 csv.append(String.format("%d,", item.getQuantity()));
                 csv.append(String.format("$%.2f,",
-                    item.getUnitCostAtDonation().multiply(BigDecimal.valueOf(item.getQuantity()))));
+                        item.getUnitCostAtDonation().multiply(BigDecimal.valueOf(item.getQuantity()))));
                 csv.append(String.format("\"%s\",", orgName));
                 csv.append(String.format("\"%s\",", ein));
                 csv.append(String.format("\"%s\",", date));
@@ -399,14 +403,14 @@ public class ProfileService {
 
     private void updateNonprofitOverviewPageDetails(String firebaseUid, NonProfitProfileOverviewUpdateDTO nonProfitProfileOverviewUpdateDTO) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
-        
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
         if (user.getBusinessStatus() != BusinessStatus.NON_PROFIT_VERIFIED) {
             throw new CustomIllegalArgumentException("Only verified non-profits can update their CC list");
         }
 
         ExemptOrgEntity exemptOrgEntity = exemptOrgRepository.findByEin(user.getEin())
-                .orElseThrow( () -> new CustomIllegalArgumentException("Exempt org not found with User's EIN"));
+                .orElseThrow(() -> new CustomIllegalArgumentException("Exempt org not found with User's EIN"));
 
         Set<String> ccEmails = nonProfitProfileOverviewUpdateDTO.getCcList();
         String donationInstructions = nonProfitProfileOverviewUpdateDTO.getDonationInstructions();
@@ -423,7 +427,7 @@ public class ProfileService {
                 }
             }
         }
-        
+
         user.setNonProfitCcEmails(ccEmails);
         userRepository.save(user);
 
@@ -439,14 +443,14 @@ public class ProfileService {
 
     private NonProfitProfileOverviewResponseDTO getNonprofitOverviewPageDetails(String firebaseUid) {
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
-        
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
         if (user.getBusinessStatus() != BusinessStatus.NON_PROFIT_VERIFIED) {
             throw new CustomIllegalArgumentException("Only verified non-profits can access CC list");
         }
 
         ExemptOrgEntity exemptOrgEntity = exemptOrgRepository.findByEin(user.getEin())
-                .orElseThrow( () -> new CustomIllegalArgumentException("Exempt org not found with User's EIN"));
+                .orElseThrow(() -> new CustomIllegalArgumentException("Exempt org not found with User's EIN"));
 
         NonProfitProfileOverviewResponseDTO nonProfitProfileOverviewResponseDTO = new NonProfitProfileOverviewResponseDTO();
 

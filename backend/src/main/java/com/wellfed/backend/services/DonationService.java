@@ -17,6 +17,7 @@ import com.wellfed.backend.exceptions.UserNotFoundException;
 import com.wellfed.backend.exceptions.ExemptOrgNotFoundException;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
 import com.wellfed.backend.enums.DonationVerificationStatus;
+
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -61,12 +62,12 @@ public class DonationService {
         List<ExemptOrgAutocompleteLookupProjection> projections = exemptOrgRepository.findByEinStartsWith(ein);
 
         return projections.stream()
-            .map(projection -> new ExemptOrgAutocompleteLookupDTO(
-                projection.getEin(),
-                projection.getName(),
-                projection.getAddress()
-            ))
-            .collect(Collectors.toList());
+                .map(projection -> new ExemptOrgAutocompleteLookupDTO(
+                        projection.getEin(),
+                        projection.getName(),
+                        projection.getAddress()
+                ))
+                .collect(Collectors.toList());
     }
 
     private List<ExemptOrgAutocompleteLookupDTO> stateAndNameLookup(String state, String name) {
@@ -79,16 +80,16 @@ public class DonationService {
         // the results of CONCAT at query planning time
         name += "%";
 
-        List<ExemptOrgAutocompleteLookupProjection> projections = 
-            exemptOrgRepository.findByStateAndNameStartsWith(state, name);
+        List<ExemptOrgAutocompleteLookupProjection> projections =
+                exemptOrgRepository.findByStateAndNameStartsWith(state, name);
 
         return projections.stream()
-            .map(projection -> new ExemptOrgAutocompleteLookupDTO(
-                projection.getEin(),
-                projection.getName(),
-                projection.getAddress()
-            ))
-            .collect(Collectors.toList());
+                .map(projection -> new ExemptOrgAutocompleteLookupDTO(
+                        projection.getEin(),
+                        projection.getName(),
+                        projection.getAddress()
+                ))
+                .collect(Collectors.toList());
     }
 
     private void createDonation(DonationRequestDTO donationRequest, String firebaseUid) {

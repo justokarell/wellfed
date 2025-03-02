@@ -15,44 +15,43 @@ import org.thymeleaf.context.Context;
 import com.wellfed.backend.dtosToFrontend.DonationHistoryResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.Map;
+
 import com.wellfed.backend.dtosToFrontend.ReceiptDTO;
 import com.wellfed.backend.dtosToFrontend.PaginatedReceiptsDTO;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.time.temporal.ChronoUnit;
 import java.time.ZonedDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+
 import org.apache.commons.lang3.StringUtils;
+
 import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
+
 import java.nio.charset.StandardCharsets;
+
 @Slf4j
 @Service
 public class DonationReceiptService {
 
-//    private String unsignedReceiptsPrefix;
-//    private String signedReceiptsPrefix;
-
+    private final TemplateEngine templateEngine;
+    private final DonationEventRepository donationEventRepository;
+    private final UserRepository userRepository;
+    private final EmailService emailService;
     @Autowired
     private AWSService awsService;
-
     @Autowired
     private PdfGenerationService pdfGenerationService;
-
-    private final TemplateEngine templateEngine;
-
-    private final DonationEventRepository donationEventRepository;
-
-    private final UserRepository userRepository;
-
-    private final EmailService emailService;
-
     @Value("${public.backend.url}")
     private String publicBackendUrl;
 
@@ -70,14 +69,12 @@ public class DonationReceiptService {
             DonationEventRepository donationEventRepository,
             UserRepository userRepository,
             EmailService emailService
-//            PdfGenerationService pdfGenerationService
-    ){
+    ) {
         this.unsignedReceiptsPrefix = unsignedReceiptsPrefix;
         this.signedReceiptsPrefix = signedReceiptsPrefix;
         this.donationEventRepository = donationEventRepository;
         this.userRepository = userRepository;
         this.emailService = emailService;
-//        this.pdfGenerationService = pdfGenerationService;
 
         // Configure Thymeleaf template engine
         ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
@@ -101,9 +98,9 @@ public class DonationReceiptService {
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         // Get timezone from request, default to America/New_York if not provided
-        ZoneId timezone = request.getTimezone() != null ? 
-            ZoneId.of(request.getTimezone()) : 
-            ZoneId.of("America/New_York");
+        ZoneId timezone = request.getTimezone() != null ?
+                ZoneId.of(request.getTimezone()) :
+                ZoneId.of("America/New_York");
 
         List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
                 request.getDonations().stream()
@@ -131,12 +128,12 @@ public class DonationReceiptService {
 
                 // Generate PDF directly
                 byte[] pdfContent = pdfGenerationService.generateSignedPdf(
-                    donation, 
-                    String.format("Self-verified by %s on %s at %s", 
-                        user.getDisplayName(),
-                        zonedTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")),
-                        zonedTime.format(DateTimeFormatter.ofPattern("hh:mm a z"))
-                    )
+                        donation,
+                        String.format("Self-verified by %s on %s at %s",
+                                user.getDisplayName(),
+                                zonedTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")),
+                                zonedTime.format(DateTimeFormatter.ofPattern("hh:mm a z"))
+                        )
                 );
 
                 // Upload to S3
@@ -173,22 +170,22 @@ public class DonationReceiptService {
 
     private void generateAndSendBulkReceipts(String firebaseUid, DonationReceiptRequestDTO request) {
         List<UserEntity> users = userRepository.findDonorAndRecipient(firebaseUid, request.getRecipientEin());
-        
+
         // See if user exists
         users.stream()
-            .filter(u -> u.getFirebaseUid().equals(firebaseUid))
-            .findFirst()
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
-        
+                .filter(u -> u.getFirebaseUid().equals(firebaseUid))
+                .findFirst()
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
         UserEntity recipientUser = users.stream()
-            .filter(u -> !u.getFirebaseUid().equals(firebaseUid))
-            .findFirst()
-            .orElse(null);
+                .filter(u -> !u.getFirebaseUid().equals(firebaseUid))
+                .findFirst()
+                .orElse(null);
 
         List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
-            request.getDonations().stream()
-                .map(DonationHistoryResponseDTO::getExtId)
-                .collect(Collectors.toList())
+                request.getDonations().stream()
+                        .map(DonationHistoryResponseDTO::getExtId)
+                        .collect(Collectors.toList())
         );
 
         // Track successful uploads to handle rollback if needed
@@ -206,7 +203,7 @@ public class DonationReceiptService {
             for (DonationEventEntity donation : donations) {
                 String s3Key = processAndUploadReceipt(donation);
                 uploadedKeys.add(s3Key);
-                
+
                 // Set recipient info based on what was provided
                 if (recipientUser != null) {
                     donation.setRecipientUser(recipientUser);
@@ -222,7 +219,7 @@ public class DonationReceiptService {
 
                 updatedDonations.add(donation);
             }
-            
+
             // All uploads successful, now save to database
             donationEventRepository.saveAll(updatedDonations);
 
@@ -271,23 +268,23 @@ public class DonationReceiptService {
         return templateEngine.process("receipt-form", context);
     }
 
-    private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail, 
-            String donorEmail, String donationInstructions, Set<String> ccEmails) {
+    private void sendVerificationEmail(List<DonationEventEntity> donations, String recipientEmail,
+                                       String donorEmail, String donationInstructions, Set<String> ccEmails) {
         // Create a map of donation token to presigned URL
         Map<String, String> donationUrls = donations.stream()
-            .collect(Collectors.toMap(
-                DonationEventEntity::getReceiptToken,  // use token as key
-                donation -> {
-                    String s3Key = String.format("%s/%s.html", unsignedReceiptsPrefix, donation.getReceiptToken());
-                    return awsService.generatePresignedUrl(s3Key, 7, ChronoUnit.DAYS);
-                }
-            ));
+                .collect(Collectors.toMap(
+                        DonationEventEntity::getReceiptToken,  // use token as key
+                        donation -> {
+                            String s3Key = String.format("%s/%s.html", unsignedReceiptsPrefix, donation.getReceiptToken());
+                            return awsService.generatePresignedUrl(s3Key, 7, ChronoUnit.DAYS);
+                        }
+                ));
 
         Context context = new Context();
         context.setVariable("donations", donations);
         context.setVariable("donorEmail", donorEmail);
         context.setVariable("donationUrls", donationUrls);
-        
+
         // Add donation instructions if present
         if (StringUtils.isNotBlank(donationInstructions)) {
             context.setVariable("hasInstructions", true);
@@ -296,14 +293,14 @@ public class DonationReceiptService {
 
         // Generate email content
         String emailContent = templateEngine.process("verification-email", context);
-        
+
         String donorOrgName = donations.getFirst().getUser().getDisplayName();
-        
+
         emailService.wellfedEmailTemplateSender(
-            recipientEmail,
-            ccEmails,
-            String.format("Donation Receipt Verification Required: %s", donorOrgName),
-            emailContent
+                recipientEmail,
+                ccEmails,
+                String.format("Donation Receipt Verification Required: %s", donorOrgName),
+                emailContent
         );
     }
 
@@ -318,7 +315,7 @@ public class DonationReceiptService {
         }
 
         DonationEventEntity donation = donationEventRepository.findByReceiptToken(token)
-            .orElseThrow(() -> new CustomIllegalArgumentException("Invalid receipt token"));
+                .orElseThrow(() -> new CustomIllegalArgumentException("Invalid receipt token"));
 
         // Validate token hasn't expired (e.g., 7 days)
         if (donation.getReceiptFormGeneratedAt().plus(7, ChronoUnit.DAYS).isBefore(Instant.now())) {
@@ -368,23 +365,23 @@ public class DonationReceiptService {
 
     private PaginatedReceiptsDTO getPendingReceipts(String firebaseUid, int page, int size) {
         List<ReceiptDTO> pendingReceipts = donationEventRepository
-            .findPendingReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
-            .stream()
-            .map(projection -> {
-                ReceiptDTO dto = new ReceiptDTO();
-                dto.setExtId(projection.getExtId());
-                dto.setDonationDate(projection.getDonationDate());
-                dto.setDonorName(projection.getDonorName());
-                dto.setTotalValue(projection.getTotalValue());
-                dto.setReceiptToken(projection.getReceiptToken());
+                .findPendingReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
+                .stream()
+                .map(projection -> {
+                    ReceiptDTO dto = new ReceiptDTO();
+                    dto.setExtId(projection.getExtId());
+                    dto.setDonationDate(projection.getDonationDate());
+                    dto.setDonorName(projection.getDonorName());
+                    dto.setTotalValue(projection.getTotalValue());
+                    dto.setReceiptToken(projection.getReceiptToken());
 
-                // Generate presigned URL
-                String presignedUrl =  awsService.generatePresignedUrl(projection.getReceiptUrl(), 8, ChronoUnit.HOURS);
-                dto.setReceiptUrl(presignedUrl);
-                
-                return dto;
-            })
-            .collect(Collectors.toList());
+                    // Generate presigned URL
+                    String presignedUrl = awsService.generatePresignedUrl(projection.getReceiptUrl(), 8, ChronoUnit.HOURS);
+                    dto.setReceiptUrl(presignedUrl);
+
+                    return dto;
+                })
+                .collect(Collectors.toList());
 
         long totalReceipts = donationEventRepository.countPendingReceiptsByRecipientFirebaseUid(firebaseUid);
         int totalPages = (int) Math.ceil((double) totalReceipts / size);
@@ -404,23 +401,23 @@ public class DonationReceiptService {
 
     private PaginatedReceiptsDTO getCompletedReceipts(String firebaseUid, int page, int size) {
         List<ReceiptDTO> completedReceipts = donationEventRepository
-            .findCompletedReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
-            .stream()
-            .map(projection -> {
-                ReceiptDTO dto = new ReceiptDTO();
-                dto.setExtId(projection.getExtId());
-                dto.setDonationDate(projection.getDonationDate());
-                dto.setDonorName(projection.getDonorName());
-                dto.setTotalValue(projection.getTotalValue());
-                dto.setReceiptToken(projection.getReceiptToken());
+                .findCompletedReceiptsByRecipientFirebaseUidPaginated(firebaseUid, size, page * size)
+                .stream()
+                .map(projection -> {
+                    ReceiptDTO dto = new ReceiptDTO();
+                    dto.setExtId(projection.getExtId());
+                    dto.setDonationDate(projection.getDonationDate());
+                    dto.setDonorName(projection.getDonorName());
+                    dto.setTotalValue(projection.getTotalValue());
+                    dto.setReceiptToken(projection.getReceiptToken());
 
-                // Generate presigned URL for the PDF
-                String presignedUrl = awsService.generatePresignedUrl(projection.getReceiptUrl(), 24, ChronoUnit.HOURS);
-                dto.setReceiptUrl(presignedUrl);
-                
-                return dto;
-            })
-            .collect(Collectors.toList());
+                    // Generate presigned URL for the PDF
+                    String presignedUrl = awsService.generatePresignedUrl(projection.getReceiptUrl(), 24, ChronoUnit.HOURS);
+                    dto.setReceiptUrl(presignedUrl);
+
+                    return dto;
+                })
+                .collect(Collectors.toList());
 
         // Add a count query for completed receipts
         long totalReceipts = donationEventRepository.countCompletedReceiptsByRecipientFirebaseUid(firebaseUid);

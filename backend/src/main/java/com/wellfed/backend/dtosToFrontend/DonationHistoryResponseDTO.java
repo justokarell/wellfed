@@ -2,6 +2,7 @@ package com.wellfed.backend.dtosToFrontend;
 
 import com.wellfed.backend.enums.DonationVerificationStatus;
 import lombok.Data;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;

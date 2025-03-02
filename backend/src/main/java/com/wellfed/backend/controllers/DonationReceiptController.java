@@ -35,10 +35,10 @@ public class DonationReceiptController {
     public ResponseEntity<?> confirmReceipt(@RequestBody DonationReceiptExternalVerificationDTO request) {
         try {
             donationReceiptService.handleReceiptSubmissionEntryPoint(
-                request.getToken(), 
-                request.getSignature(),
-                request.isTermsAccepted(),
-                request.getTimezone()
+                    request.getToken(),
+                    request.getSignature(),
+                    request.isTermsAccepted(),
+                    request.getTimezone()
             );
             return ResponseEntity.ok().build();
         } catch (CustomIllegalArgumentException e) {
@@ -57,9 +57,9 @@ public class DonationReceiptController {
 
     @GetMapping("/pending")
     public ResponseEntity<PaginatedReceiptsDTO> getPendingReceipts(
-        Authentication authentication,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "10") int size
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
         String firebaseUid = authentication.getPrincipal().toString();
         return ResponseEntity.ok(donationReceiptService.getPendingReceiptsEntryPoint(firebaseUid, page, size));
@@ -67,9 +67,9 @@ public class DonationReceiptController {
 
     @GetMapping("/completed")
     public ResponseEntity<PaginatedReceiptsDTO> getCompletedReceipts(
-        Authentication authentication,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "10") int size
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
         String firebaseUid = authentication.getPrincipal().toString();
         return ResponseEntity.ok(donationReceiptService.getCompletedReceiptsEntryPoint(firebaseUid, page, size));

@@ -29,11 +29,11 @@ public class AWSService {
             @Value("${aws.s3.bucket.name}") String bucketName,
             @Value("${aws.s3.region}") String region) {
         this.bucketName = bucketName;
-        
+
         this.s3Client = S3Client.builder()
                 .region(Region.of(region))
                 .build();
-                
+
         this.s3Presigner = S3Presigner.builder()
                 .region(Region.of(region))
                 .build();
@@ -41,8 +41,9 @@ public class AWSService {
 
     /**
      * Upload content to S3 bucket
-     * @param content The content to upload
-     * @param s3Key The S3 key (path) where the content will be stored
+     *
+     * @param content     The content to upload
+     * @param s3Key       The S3 key (path) where the content will be stored
      * @param contentType The content type (e.g., "text/html", "application/pdf")
      */
     public void uploadToS3(byte[] content, String s3Key, String contentType) {
@@ -62,6 +63,7 @@ public class AWSService {
 
     /**
      * Download content from S3 bucket
+     *
      * @param s3Key The S3 key (path) to download
      * @return The content as a byte array
      */
@@ -82,6 +84,7 @@ public class AWSService {
 
     /**
      * Delete an object from S3 bucket
+     *
      * @param s3Key The S3 key (path) to delete
      */
     public void deleteFromS3(String s3Key) {
@@ -99,9 +102,10 @@ public class AWSService {
 
     /**
      * Generate a presigned URL for temporary access to an S3 object
-     * @param s3Key The S3 key (path) to generate URL for
+     *
+     * @param s3Key  The S3 key (path) to generate URL for
      * @param amount The amount of time the URL will be valid
-     * @param unit The time unit for the duration
+     * @param unit   The time unit for the duration
      * @return The presigned URL as a string
      */
     public String generatePresignedUrl(String s3Key, long amount, ChronoUnit unit) {
