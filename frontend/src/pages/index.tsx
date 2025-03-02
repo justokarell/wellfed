@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import NavBar from '../common/components/layout/NavBar';
 import Footer from '../common/components/layout/Footer';
 import styles from '../styles/Home.module.css';
@@ -17,13 +17,23 @@ import {
   FaReceipt,
   FaLeaf,
   FaStore,
-  FaUsers
+  FaUsers,
+  FaLayerGroup
 } from 'react-icons/fa';
 
 const Home: React.FC = () => {
   const { isDarkMode } = useTheme();
   const router = useRouter();
   const { currentUser } = useAuth();
+  const [navbarHeight, setNavbarHeight] = useState(0);
+
+  useEffect(() => {
+    // Get the navbar height after component mounts
+    const navbar = document.querySelector('nav');
+    if (navbar) {
+      setNavbarHeight(navbar.offsetHeight);
+    }
+  }, []);
 
   const handleSignUp = () => {
     router.push('/signup');
@@ -32,6 +42,19 @@ const Home: React.FC = () => {
   return (
     <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
+      
+      {/* Tax Benefit Banner with dynamic top margin */}
+      <div 
+        className={styles.taxBanner} 
+        style={{ marginTop: navbarHeight > 0 ? navbarHeight : 0 }}
+      >
+        <div className={styles.taxBannerContent}>
+          <FaLayerGroup className={styles.taxBannerIcon} />
+          <p className={styles.taxBannerText}>
+            Write off up to <span className={styles.taxHighlight}>15%</span> of your taxable income through donations
+          </p>
+        </div>
+      </div>
       
       {/* Hero Section */}
       <div className={styles.hero}>
@@ -99,7 +122,7 @@ const Home: React.FC = () => {
               </div>
               <h3 className={styles.stepCardTitle}>Post Donations</h3>
               <p className={styles.stepCardDescription}>
-                Businesses can easily list available food items with our smart inventory tools.
+                Businesses can quickly list available food items with our smart inventory tools.
               </p>
             </div>
             
@@ -109,7 +132,7 @@ const Home: React.FC = () => {
               </div>
               <h3 className={styles.stepCardTitle}>Connect</h3>
               <p className={styles.stepCardDescription}>
-                Non-profits find and claim donations from nearby businesses on our interactive map.
+                Businesses and Non-profits can easily find each other to claim donations on our interactive map.
               </p>
             </div>
             
@@ -122,31 +145,6 @@ const Home: React.FC = () => {
                 Get donation receipts and track your tax benefits or community impact over time.
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-      
-      {/* Stats Section */}
-      <section className={styles.statsSection}>
-        <div className={styles.statsContainer}>
-          <div className={styles.statCard}>
-            <div className={styles.statNumber}>1.2M+</div>
-            <div className={styles.statLabel}>Meals Donated</div>
-          </div>
-          
-          <div className={styles.statCard}>
-            <div className={styles.statNumber}>500+</div>
-            <div className={styles.statLabel}>Businesses</div>
-          </div>
-          
-          <div className={styles.statCard}>
-            <div className={styles.statNumber}>350+</div>
-            <div className={styles.statLabel}>Non-Profits</div>
-          </div>
-          
-          <div className={styles.statCard}>
-            <div className={styles.statNumber}>$2.4M</div>
-            <div className={styles.statLabel}>Tax Benefits</div>
           </div>
         </div>
       </section>
