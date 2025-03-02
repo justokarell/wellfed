@@ -56,7 +56,7 @@ const Home: React.FC = () => {
         </div>
       </div>
       
-      {/* Hero Section */}
+      {/* Hero Section - now using the CSS margin-top */}
       <div className={styles.hero}>
         <div className={styles.mainContent}>
           <div className={styles.textContent}>
