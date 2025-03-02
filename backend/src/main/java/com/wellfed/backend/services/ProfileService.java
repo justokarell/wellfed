@@ -384,7 +384,7 @@ public class ProfileService {
                 csv.append(String.format("\"%s\",", orgName));
                 csv.append(String.format("\"%s\",", ein));
                 csv.append(String.format("\"%s\",", date));
-                csv.append(String.format("\"%s\"", time));
+                csv.append(String.format("\"%s\",", time));
                 csv.append(String.format("\"%s\"\n", verificationStatus));
             }
         }
