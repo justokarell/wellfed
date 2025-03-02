@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useRouter } from 'next/router';
 import InteractiveBackground from '../common/components/animations/InteractiveBackground';
 import { useAuth } from '../context/AuthContext';
+import { FaUserPlus, FaClipboardList, FaMapMarkerAlt, FaChartLine } from 'react-icons/fa';
 
 const Home: React.FC = () => {
   const { isDarkMode } = useTheme();
@@ -49,43 +50,6 @@ const Home: React.FC = () => {
           </div>
         </div>
         
-        {/* Process Steps - Below main content */}
-        <div className={styles.stepsSection}>
-          <div className={styles.stepsContainerGrid}>
-            <div className={styles.stepBox}>
-              <div className={styles.stepNumber}>1</div>
-              <h3 className={styles.stepTitle}>Sign Up</h3>
-              <p className={styles.stepDescription}>
-                Create an account as a business or non-profit organization in just a few minutes.
-              </p>
-            </div>
-            
-            <div className={styles.stepBox}>
-              <div className={styles.stepNumber}>2</div>
-              <h3 className={styles.stepTitle}>Post Donations</h3>
-              <p className={styles.stepDescription}>
-                Businesses can easily list available food items with our smart inventory tools.
-              </p>
-            </div>
-            
-            <div className={styles.stepBox}>
-              <div className={styles.stepNumber}>3</div>
-              <h3 className={styles.stepTitle}>Connect</h3>
-              <p className={styles.stepDescription}>
-                Non-profits find and claim donations from nearby businesses on our interactive map.
-              </p>
-            </div>
-            
-            <div className={styles.stepBox}>
-              <div className={styles.stepNumber}>4</div>
-              <h3 className={styles.stepTitle}>Track Impact</h3>
-              <p className={styles.stepDescription}>
-                Get donation receipts and track your tax benefits or community impact over time.
-              </p>
-            </div>
-          </div>
-        </div>
-        
         {!currentUser && (
           <div className={styles.centeredButtonContainer}>
             <div className={styles.buttonGroup}>
@@ -94,6 +58,55 @@ const Home: React.FC = () => {
           </div>
         )}
       </div>
+      
+      {/* New How It Works Section */}
+      <section className={styles.howItWorksSection}>
+        <div className={styles.howItWorksContainer}>
+          <h2 className={styles.howItWorksTitle}>How It Works</h2>
+          
+          <div className={styles.stepsRow}>
+            <div className={styles.stepCard}>
+              <div className={styles.stepCircle}>
+                <FaUserPlus className={styles.stepIcon} />
+              </div>
+              <h3 className={styles.stepCardTitle}>Sign Up</h3>
+              <p className={styles.stepCardDescription}>
+                Create an account as a business or non-profit organization in just a few minutes.
+              </p>
+            </div>
+            
+            <div className={styles.stepCard}>
+              <div className={styles.stepCircle}>
+                <FaClipboardList className={styles.stepIcon} />
+              </div>
+              <h3 className={styles.stepCardTitle}>Post Donations</h3>
+              <p className={styles.stepCardDescription}>
+                Businesses can easily list available food items with our smart inventory tools.
+              </p>
+            </div>
+            
+            <div className={styles.stepCard}>
+              <div className={styles.stepCircle}>
+                <FaMapMarkerAlt className={styles.stepIcon} />
+              </div>
+              <h3 className={styles.stepCardTitle}>Connect</h3>
+              <p className={styles.stepCardDescription}>
+                Non-profits find and claim donations from nearby businesses on our interactive map.
+              </p>
+            </div>
+            
+            <div className={styles.stepCard}>
+              <div className={styles.stepCircle}>
+                <FaChartLine className={styles.stepIcon} />
+              </div>
+              <h3 className={styles.stepCardTitle}>Track Impact</h3>
+              <p className={styles.stepCardDescription}>
+                Get donation receipts and track your tax benefits or community impact over time.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
       
       <Footer isHomePage={true} />
     </div>
