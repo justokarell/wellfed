@@ -7,7 +7,18 @@ import { useTheme } from '../context/ThemeContext';
 import { useRouter } from 'next/router';
 import InteractiveBackground from '../common/components/animations/InteractiveBackground';
 import { useAuth } from '../context/AuthContext';
-import { FaUserPlus, FaClipboardList, FaMapMarkerAlt, FaChartLine } from 'react-icons/fa';
+import { 
+  FaUserPlus, 
+  FaClipboardList, 
+  FaMapMarkerAlt, 
+  FaChartLine,
+  FaUtensils,
+  FaHandHoldingHeart,
+  FaReceipt,
+  FaLeaf,
+  FaStore,
+  FaUsers
+} from 'react-icons/fa';
 
 const Home: React.FC = () => {
   const { isDarkMode } = useTheme();
@@ -21,6 +32,8 @@ const Home: React.FC = () => {
   return (
     <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
       <NavBar />
+      
+      {/* Hero Section */}
       <div className={styles.hero}>
         <div className={styles.mainContent}>
           <div className={styles.textContent}>
@@ -59,10 +72,15 @@ const Home: React.FC = () => {
         )}
       </div>
       
-      {/* New How It Works Section */}
+      {/* How It Works Section */}
       <section className={styles.howItWorksSection}>
         <div className={styles.howItWorksContainer}>
-          <h2 className={styles.howItWorksTitle}>How It Works</h2>
+          <h2 className={styles.howItWorksTitle}>
+            How It Works
+          </h2>
+          <p className={styles.howItWorksSubtitle}>
+            Our platform connects food businesses with local non-profits to reduce waste and fight hunger in your community.
+          </p>
           
           <div className={styles.stepsRow}>
             <div className={styles.stepCard}>
@@ -105,6 +123,118 @@ const Home: React.FC = () => {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+      
+      {/* Stats Section */}
+      <section className={styles.statsSection}>
+        <div className={styles.statsContainer}>
+          <div className={styles.statCard}>
+            <div className={styles.statNumber}>1.2M+</div>
+            <div className={styles.statLabel}>Meals Donated</div>
+          </div>
+          
+          <div className={styles.statCard}>
+            <div className={styles.statNumber}>500+</div>
+            <div className={styles.statLabel}>Businesses</div>
+          </div>
+          
+          <div className={styles.statCard}>
+            <div className={styles.statNumber}>350+</div>
+            <div className={styles.statLabel}>Non-Profits</div>
+          </div>
+          
+          <div className={styles.statCard}>
+            <div className={styles.statNumber}>$2.4M</div>
+            <div className={styles.statLabel}>Tax Benefits</div>
+          </div>
+        </div>
+      </section>
+      
+      {/* Features Section */}
+      <section className={styles.featuresSection}>
+        <div className={styles.featuresContainer}>
+          <h2 className={styles.featuresTitle}>
+            Why Choose Our Platform
+          </h2>
+          <p className={styles.featuresSubtitle}>
+            We make food donation simple, efficient, and rewarding for both businesses and non-profits.
+          </p>
+          
+          <div className={styles.featuresGrid}>
+            <div className={styles.featureCard}>
+              <div className={styles.featureIconContainer}>
+                <FaUtensils className={styles.featureIcon} />
+              </div>
+              <h3 className={styles.featureTitle}>Smart Inventory</h3>
+              <p className={styles.featureDescription}>
+                Easily track and manage your food inventory with our intuitive tools designed for busy businesses.
+              </p>
+            </div>
+            
+            <div className={styles.featureCard}>
+              <div className={styles.featureIconContainer}>
+                <FaHandHoldingHeart className={styles.featureIcon} />
+              </div>
+              <h3 className={styles.featureTitle}>Community Impact</h3>
+              <p className={styles.featureDescription}>
+                Make a real difference in your local community by connecting directly with those who need it most.
+              </p>
+            </div>
+            
+            <div className={styles.featureCard}>
+              <div className={styles.featureIconContainer}>
+                <FaReceipt className={styles.featureIcon} />
+              </div>
+              <h3 className={styles.featureTitle}>Tax Benefits</h3>
+              <p className={styles.featureDescription}>
+                Automatically generate donation receipts and track your tax deductions throughout the year.
+              </p>
+            </div>
+            
+            <div className={styles.featureCard}>
+              <div className={styles.featureIconContainer}>
+                <FaLeaf className={styles.featureIcon} />
+              </div>
+              <h3 className={styles.featureTitle}>Reduce Waste</h3>
+              <p className={styles.featureDescription}>
+                Help the environment by reducing food waste and your carbon footprint through efficient donations.
+              </p>
+            </div>
+            
+            <div className={styles.featureCard}>
+              <div className={styles.featureIconContainer}>
+                <FaStore className={styles.featureIcon} />
+              </div>
+              <h3 className={styles.featureTitle}>Business Reputation</h3>
+              <p className={styles.featureDescription}>
+                Enhance your brand image and customer loyalty by demonstrating your commitment to social responsibility.
+              </p>
+            </div>
+            
+            <div className={styles.featureCard}>
+              <div className={styles.featureIconContainer}>
+                <FaUsers className={styles.featureIcon} />
+              </div>
+              <h3 className={styles.featureTitle}>Easy Connections</h3>
+              <p className={styles.featureDescription}>
+                Our interactive map makes it simple to find and connect with nearby partners for efficient donations.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      {/* CTA Section */}
+      <section className={styles.ctaSection}>
+        <div className={styles.ctaContainer}>
+          <h2 className={styles.ctaTitle}>Ready to Make a Difference?</h2>
+          <p className={styles.ctaDescription}>
+            Join our growing community of businesses and non-profits working together to reduce food waste and fight hunger in your local area.
+          </p>
+          <button onClick={handleSignUp} className={styles.ctaButton}>
+            Get Started Today
+          </button>
         </div>
       </section>
       
