@@ -41,7 +41,7 @@ const Home: React.FC = () => {
 
   return (
     <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
-      <NavBar />
+      <NavBar isHomePage={true} />
       
       {/* Tax Benefit Banner with dynamic top margin */}
       <div 

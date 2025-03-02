@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from '@/src/styles/NavBar.module.css';
@@ -7,8 +7,13 @@ import { useAuth } from '@/src/context/AuthContext';
 import { BusinessStatus } from '@/src/types/BusinessStatus';
 import { useRouter } from 'next/router';
 
-const NavBar: React.FC = () => {
+interface NavBarProps {
+  isHomePage?: boolean;
+}
+
+const NavBar: React.FC<NavBarProps> = ({ isHomePage = false }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { isDarkMode, toggleTheme } = useTheme();
   const { currentUser, logout, businessStatus } = useAuth();
   const router = useRouter();
@@ -17,6 +22,21 @@ const NavBar: React.FC = () => {
     (businessStatus !== BusinessStatus.NON_PROFIT_VERIFIED && 
      businessStatus !== BusinessStatus.NON_PROFIT_UNVERIFIED);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -24,8 +44,12 @@ const NavBar: React.FC = () => {
     }
   };
 
+  const navbarClasses = `${styles.navbar} ${!isDarkMode ? 'light-mode' : ''} ${
+    isHomePage ? styles.homeNavbar : ''
+  } ${isScrolled ? styles.scrolled : ''}`;
+
   return (
-    <nav className={`${styles.navbar} ${!isDarkMode ? 'light-mode' : ''}`}>
+    <nav className={navbarClasses}>
       <div className={styles.container}>
         <Link href="/" className={styles.logoContainer}>
           <span className={styles.logo}>WellFed</span>
