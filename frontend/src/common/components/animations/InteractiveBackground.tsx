@@ -227,19 +227,19 @@ const InteractiveBackground: React.FC = () => {
                 <circle 
                   cx="30" 
                   cy="30" 
-                  r="25" 
-                  fill="#2ecc71"
+                  r="25"
+                  fill="#94a3b8"
                 />
                 {/* Fork and knife */}
                 <path
                   d="M19,15 L19,45 M15,15 L15,30 M23,15 L23,30"
-                  stroke="var(--page-background)"
+                  stroke={isDarkMode ? "var(--page-background)" : "#000000"}
                   strokeWidth="3.5"
                   strokeLinecap="round"
                 />
                 <path
                   d="M41,15 L41,45 M34,15 C34,15 41,15 41,30"
-                  stroke="var(--page-background)"
+                  stroke={isDarkMode ? "var(--page-background)" : "#000000"}
                   strokeWidth="4"
                   strokeLinecap="round"
                 />
