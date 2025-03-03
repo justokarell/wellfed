@@ -763,6 +763,65 @@
     .ctaTitle {
         font-size: 2.5rem;
     }
+
+    .taxBannerContent {
+        flex-direction: row;
+        text-align: center;
+        padding: 0.5rem 0;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .taxBannerText {
+        font-size: 1.1rem;
+        display: inline;
+    }
+
+    .taxBanner {
+        padding: 0.5rem 1rem;
+        min-height: auto;
+    }
+
+    .taxBannerIcon {
+        font-size: 1.5rem;
+        margin-bottom: 0;
+    }
+
+    .taxHighlight {
+        font-size: 1.2rem;
+    }
+
+    .hero {
+        margin-top: 1rem;
+    }
+
+    .imageContainer {
+        margin-top: 1rem;
+        min-height: 400px;
+    }
+
+    .imageContainer > div {
+        transform: scale(1);
+    }
+
+    .description {
+        margin-bottom: 0.5rem;
+    }
+
+    /* Target the fourth marker which is positioned at top-right (15%, 85%) */
+    .mapMarkers > div:nth-child(4) {
+        top: 25% !important; /* Move it down from 15% to 25% */
+    }
+
+    /* Add spacing adjustments */
+    .developerSection {
+        padding-bottom: 2rem; /* Reduce bottom padding */
+    }
+
+    .ctaSection {
+        padding-top: 2rem; /* Reduce top padding */
+    }
 }
 
 @media (max-width: 640px) {
@@ -844,13 +903,73 @@
 
 @media (max-width: 768px) {
     .taxBannerContent {
-        flex-direction: column;
+        flex-direction: row;
         text-align: center;
         padding: 0.5rem 0;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
     }
     
     .taxBannerText {
         font-size: 1.1rem;
+        display: inline;
+    }
+
+    .taxBanner {
+        padding: 0.5rem 1rem;
+        min-height: auto;
+    }
+
+    .taxBannerIcon {
+        font-size: 1.5rem;
+        margin-bottom: 0;
+    }
+
+    .taxHighlight {
+        font-size: 1.2rem;
+    }
+
+    .hero {
+        margin-top: 1rem;
+    }
+}
+
+/* For very small screens */
+@media (max-width: 480px) {
+    .taxBanner {
+        padding: 0.4rem 0.75rem;
+    }
+
+    .taxBannerText {
+        font-size: 0.95rem;
+        line-height: 1.3;
+    }
+
+    .taxHighlight {
+        font-size: 1.1rem;
+    }
+
+    .hero {
+        margin-top: 0.75rem;
+    }
+
+    .imageContainer {
+        margin-top: 0.5rem;
+        min-height: 350px;
+    }
+
+    .mapMarkers > div:nth-child(4) {
+        top: 30% !important; /* Move it even further down on very small screens */
+    }
+
+    /* Further reduce spacing on very small screens */
+    .developerSection {
+        padding-bottom: 1rem; /* Even less bottom padding */
+    }
+
+    .ctaSection {
+        padding-top: 1rem; /* Even less top padding */
     }
 }
 
@@ -1429,4 +1548,105 @@
   background-color: rgba(39, 174, 96, 0.15);
   color: #219653;
   border: 1px solid rgba(39, 174, 96, 0.3);
+}
+
+/* Mobile optimizations for the dashboard demo */
+@media (max-width: 768px) {
+    /* Developer section adjustments */
+    .developerSection {
+        padding: 4rem 1rem;
+    }
+
+    .developerContainer {
+        flex-direction: column;
+    }
+
+    .developerContent {
+        max-width: 100%;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    /* Dashboard card adjustments */
+    .dashboardCard {
+        width: 100%;
+        overflow: visible;
+        transform: scale(0.9);
+        transform-origin: top center;
+        margin: 0 auto;
+    }
+
+    /* Adjust dashboard layout for mobile */
+    .dashboardLayout {
+        flex-direction: column;
+        height: auto;
+        min-height: 700px;
+    }
+
+    .dashboardSidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebarMenu {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 0.5rem;
+    }
+
+    .sidebarMenuItem {
+        padding: 0.5rem 1rem;
+        flex: 1 0 auto;
+        text-align: center;
+        min-width: 120px;
+    }
+
+    /* Adjust content area */
+    .dashboardContent {
+        padding: 1rem;
+    }
+
+    .summaryStats {
+        flex-direction: column;
+    }
+
+    .statItem {
+        margin-bottom: 1.5rem;
+    }
+
+    /* Adjust map size */
+    .partnersMap {
+        height: 150px;
+    }
+}
+
+/* Further adjustments for very small screens */
+@media (max-width: 480px) {
+    .dashboardCard {
+        transform: scale(0.85);
+    }
+
+    .sidebarMenuItem {
+        min-width: 100px;
+        padding: 0.4rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .summaryTitle, .partnersTitle {
+        font-size: 1.25rem;
+    }
+
+    .statValue {
+        font-size: 2.5rem;
+    }
+
+    .statLabel {
+        font-size: 0.9rem;
+    }
+}
+
+/* Light theme adjustments for mobile dashboard */
+.lightTheme .dashboardSidebar {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
