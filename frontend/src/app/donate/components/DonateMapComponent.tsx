@@ -5,6 +5,7 @@ import type { DonationLocation, BoundingBox } from '@/src/types/api/types';
 import { useTheme } from '@/src/context/ThemeContext';
 import styles from '@/src/styles/Donate.module.css';
 import { getDonationLocationsInBounds } from '@/src/app/donate/services/DonateMapApi';
+import { FaSync } from 'react-icons/fa';
 
 // Set your Mapbox token
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
@@ -30,6 +31,7 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
   const currentPopup = useRef<mapboxgl.Popup | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const userMarkerRef = useRef<mapboxgl.Marker | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
 
   // Create a temporary div to extract computed styles
   const getTypeColor = useMemo(() => {
@@ -464,6 +466,20 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
     };
   }, [props.selectedLocation]);
 
+  // Add useEffect to detect mobile
+  useEffect(() => {
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    checkIfMobile();
+    window.addEventListener('resize', checkIfMobile);
+    
+    return () => {
+      window.removeEventListener('resize', checkIfMobile);
+    };
+  }, []);
+
   return (
     <div className={styles.mapWrapper}>
       <button
@@ -471,7 +487,11 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
         onClick={handleRefresh}
         disabled={isUpdating}
       >
-        {isUpdating ? 'Updating...' : 'Refresh Locations'}
+        {isMobile ? (
+          <FaSync />
+        ) : (
+          isUpdating ? 'Updating...' : 'Refresh Locations'
+        )}
       </button>
       <div ref={mapContainer} className={styles.map} />
     </div>

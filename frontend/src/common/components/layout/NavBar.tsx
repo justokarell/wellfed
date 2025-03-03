@@ -6,7 +6,7 @@ import { useTheme } from '@/src/context/ThemeContext';
 import { useAuth } from '@/src/context/AuthContext';
 import { BusinessStatus } from '@/src/types/BusinessStatus';
 import { useRouter } from 'next/router';
-import { FaSun, FaMoon } from 'react-icons/fa';
+import { FaSun, FaMoon, FaBars, FaTimes } from 'react-icons/fa';
 
 interface NavBarProps {
   isHomePage?: boolean;
@@ -18,6 +18,7 @@ const NavBar: React.FC<NavBarProps> = ({ isHomePage = false }) => {
   const { isDarkMode, toggleTheme } = useTheme();
   const { currentUser, logout, businessStatus } = useAuth();
   const router = useRouter();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const canPostDonations =
     (businessStatus !== BusinessStatus.NON_PROFIT_VERIFIED && 
@@ -43,6 +44,10 @@ const NavBar: React.FC<NavBarProps> = ({ isHomePage = false }) => {
       await logout();
     } catch (error) {
     }
+  };
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
   const navbarClasses = `${styles.navbar} ${!isDarkMode ? 'light-mode' : ''} ${
@@ -128,6 +133,57 @@ const NavBar: React.FC<NavBarProps> = ({ isHomePage = false }) => {
             </div>
           </div>
         </div>
+
+        <button 
+          className={styles.mobileMenuButton}
+          onClick={toggleMobileMenu}
+          aria-label="Toggle mobile menu"
+        >
+          {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
+        </button>
+      </div>
+
+      <div className={`${styles.mobileMenu} ${isMobileMenuOpen ? styles.mobileMenuOpen : ''}`}>
+        <Link href="/donation-map" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
+          Donation Map
+        </Link>
+        {canPostDonations && (
+          <Link href="/post-donation" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
+            Post Donation
+          </Link>
+        )}
+        <Link href="/about-us" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
+          About Us
+        </Link>
+        <Link href="/faq" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
+          FAQ
+        </Link>
+        <Link href="/how-it-works" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
+          How It Works
+        </Link>
+        <Link href="/pricing" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
+          Pricing
+        </Link>
+        
+        {currentUser ? (
+          <>
+            <Link href="/profile" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
+              My Profile
+            </Link>
+            <div className={styles.mobileMenuItem} onClick={() => { handleLogout(); toggleMobileMenu(); }}>
+              Log Out
+            </div>
+          </>
+        ) : (
+          <div className={styles.authButtons}>
+            <Link href="/login" className={styles.loginButton} onClick={toggleMobileMenu}>
+              Log In
+            </Link>
+            <Link href="/signup" className={styles.signupButton} onClick={toggleMobileMenu}>
+              Sign Up
+            </Link>
+          </div>
+        )}
       </div>
     </nav>
   );

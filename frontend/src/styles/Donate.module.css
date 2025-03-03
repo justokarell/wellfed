@@ -12,6 +12,7 @@
     --modal-background: #ffffff;
     --sidebar-background: rgba(255, 255, 255, 0.8);
     --selected-card: rgba(226, 232, 240, 0.5);
+    --sidebar-background-rgb: 255, 255, 255;
 }
 
 .darkTheme {
@@ -27,6 +28,7 @@
     --modal-background: #1e2736;
     --sidebar-background: rgba(30, 45, 65, 0.6);
     --selected-card: rgba(40, 55, 75, 0.5);
+    --sidebar-background-rgb: 30, 45, 65;
 }
 
 .pageContainer {
@@ -268,21 +270,426 @@
 @media (max-width: 768px) {
     .container {
         flex-direction: column;
-        height: calc(100vh - 150px);
-        /* Adjust for navbar, disclaimer, and footer */
+        height: calc(100vh - 100px);
+        position: relative;
+        overflow: hidden;
     }
 
     .sidebar {
         width: 100%;
-        height: 40%;
+        height: auto;
+        max-height: 40%;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+        padding-top: 0.5rem;
     }
 
-    .mapSection {
-        height: 60%;
+    .sidebarCollapsed {
+        transform: translateY(calc(100% - 60px));
+    }
+
+    .sidebarHeader {
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-color);
+        cursor: pointer;
+    }
+
+    .collapseIndicator {
+        display: none;
+    }
+
+    .sidebarHeaderContent svg {
+        display: none;
+    }
+
+    .locationList {
+        padding: 0.5rem 1rem 1rem;
+        max-height: calc(100% - 60px);
     }
 
     .mapContainer {
+        height: 100%;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+    }
+
+    .filterBarContainer {
+        padding: 0.5rem 1rem;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        background: rgba(var(--sidebar-background-rgb), 0.9);
+        backdrop-filter: blur(8px);
+    }
+
+    .locationCard {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .locationCardHeader h3 {
+        font-size: 1.1rem;
+    }
+
+    .disclaimer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 4;
+        font-size: 0.6rem;
+        padding: 4px 8px;
+        text-align: center;
+        background: rgba(var(--sidebar-background-rgb), 0.8);
+    }
+
+    .locationCard.selected {
+        background: var(--selected-card);
+        border-left: 4px solid var(--button-background);
+    }
+
+    .sidebarToggle {
+        position: absolute;
+        bottom: calc(40% + 16px);
+        right: 16px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--button-background);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 15;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        border: none;
+        cursor: pointer;
+    }
+
+    .modal {
+        width: 95%;
+        padding: 1.5rem;
+    }
+
+    /* Hide the footer completely on mobile */
+    .pageContainer :global(footer) {
+        display: none;
+    }
+    
+    /* Adjust container height now that footer is gone */
+    .container {
+        height: calc(100vh - 100px);
+    }
+    
+    /* Extend map container to bottom */
+    .mapContainer {
+        bottom: 0;
+    }
+    
+    /* Move copyright info to the sidebar */
+    .sidebarHeader::after {
+        content: none;
+    }
+    
+    /* Modify sidebar behavior when an item is selected */
+    .sidebarWithSelection {
+        max-height: auto;
+        transform: translateY(0);
+        height: auto;
+        padding-bottom: 1rem;
+    }
+    
+    /* Hide the location list when an item is selected */
+    .sidebarWithSelection .locationList {
+        display: none;
+    }
+    
+    /* Show only the selected card */
+    .sidebarWithSelection .selectedCardContainer {
+        display: block;
+        padding: 0.5rem 1rem;
+    }
+    
+    /* Hide by default on mobile */
+    .selectedCardContainer {
+        display: none;
+    }
+    
+    /* Style the back button */
+    .backToListButton {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        padding: 0.5rem 0;
+        cursor: pointer;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Redesign floating post donation button */
+    .floatingPostDonation {
+        position: fixed;
+        bottom: auto;
+        top: 10px;
+        right: 16px;
+        left: auto;
+        z-index: 25;
+        background: var(--button-background);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 56px;
+        height: 56px;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    
+    /* Show "Post" text instead of icon */
+    .floatingPostDonation::after {
+        content: "Post";
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    /* Hide both the icon and the full text */
+    .floatingPostDonation svg,
+    .floatingPostDonation span {
+        display: none;
+    }
+    
+    /* Hide the post donation button in the sidebar header */
+    .sidebarHeader .postDonationWrapper {
+        display: none;
+    }
+
+    /* Make the selected card more prominent in the sidebar */
+    .selectedCardContainer .locationCard {
+        border-left: 4px solid var(--button-background);
+        background: var(--card-background);
+        margin-bottom: 0;
+        border-color: var(--button-background);
+    }
+
+    /* Reposition the Post button to align with Total Locations */
+    .sidebarHeaderContent {
+        justify-content: flex-end;
+        padding: 0 1rem;
+    }
+
+    /* Position and style the refresh button for mobile */
+    .refreshButton {
+        position: fixed;
+        top: 10px;
+        right: 80px;
+        z-index: 25;
+        background: var(--button-background);
+        color: rgb(0, 0, 0);
+        border: none;
+        border-radius: 50%;
+        width: 56px;
+        height: 56px;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        overflow: hidden;
+    }
+    
+    /* Show only an icon for the refresh button on mobile */
+    .refreshButton::before {
+        content: "↻";
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    /* Hide the text content */
+    .refreshButton span {
+        display: none;
+    }
+
+    /* Hide the desktop filter bar on mobile */
+    .filterBarNew {
+        display: none;
+    }
+    
+    /* Show the mobile filter bar */
+    .mobileFilterBar {
+        display: block !important;
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+    
+    /* Mobile filter toggle button */
+    .mobileFilterButton {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        background: var(--button-background);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+    }
+    
+    /* Mobile filter dropdown - hidden by default */
+    .mobileFilterDropdown {
+        display: none !important; /* Hide by default */
+        position: absolute;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 280px;
+        max-width: 90vw;
+        max-height: 80vh;
+        overflow-y: auto;
+        z-index: 1000;
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(8px);
+    }
+    
+    /* Show dropdown when open class is applied */
+    .mobileFilterDropdown.open {
+        display: block !important;
+    }
+    
+    /* Mobile filter section styling */
+    .mobileFilterSection {
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .mobileFilterSection:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    .mobileFilterSection h4 {
+        margin: 0 0 0.75rem 0;
+        font-size: 1rem;
+        color: var(--text-primary);
+    }
+    
+    /* Mobile filter item styling */
+    .mobileFilterItem {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+    
+    /* Mobile filter actions */
+    .mobileFilterActions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .mobileFilterActions button {
         flex: 1;
+        padding: 0.75rem;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-align: center;
+    }
+    
+    .findMeButton, .closeButton {
+        background: var(--button-background);
+        color: white;
+        border: none;
+    }
+    
+    .clearFiltersButton {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+}
+
+/* For very small screens, make footer even more compact */
+@media (max-width: 480px) {
+    .pageContainer :global(footer) {
+        padding: 0.25rem 0;
+        font-size: 0.7rem;
+    }
+    
+    .pageContainer :global(footer img),
+    .pageContainer :global(footer svg) {
+        max-height: 20px;
+    }
+    
+    /* Further adjust container height */
+    .container {
+        height: calc(100vh - 100px);
+    }
+    
+    /* Adjust map container bottom */
+    .mapContainer {
+        bottom: 30px;
+    }
+    
+    .floatingPostDonation {
+        width: 48px;
+        height: 48px;
+        bottom: calc(40% + 70px);
+    }
+    
+    .floatingPostDonation svg {
+        font-size: 1.3rem;
+    }
+
+    .refreshButton {
+        width: 48px;
+        height: 48px;
+        right: 72px;
+    }
+
+    /* Adjust the mobile filter button size */
+    .mobileFilterButton {
+        width: 40px;
+        height: 40px;
     }
 }
 
@@ -867,4 +1274,11 @@
     font-size: 0.875rem;
     color: var(--text-primary);
     cursor: pointer;
+}
+
+/* Desktop-only styles */
+@media (min-width: 769px) {
+    .mobileFilterBar {
+        display: none;
+    }
 }
