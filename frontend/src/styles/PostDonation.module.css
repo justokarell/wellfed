@@ -198,6 +198,133 @@
         gap: 1rem;
         text-align: center;
     }
+    
+    /* Make table responsive */
+    .table, .table thead, .table tbody, .table th, .table td, .table tr {
+        display: block;
+    }
+    
+    .table thead tr {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+    }
+    
+    .table tr {
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 0.5rem;
+        background: var(--input-background);
+    }
+    
+    .table td {
+        position: relative;
+        padding: 0.75rem 0.5rem 0.75rem 50%;
+        text-align: left;
+    }
+    
+    .table td:before {
+        position: absolute;
+        left: 0.5rem;
+        width: 45%;
+        padding-right: 10px;
+        white-space: nowrap;
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+    
+    /* Add labels for each cell */
+    .table td:nth-of-type(1):before { content: "Item Name"; }
+    .table td:nth-of-type(2):before { content: "Quantity"; }
+    .table td:nth-of-type(3):before { content: "Cost/Item"; }
+    
+    /* Adjust add row button position */
+    .addRowButton {
+        bottom: -20px;
+        right: 50%;
+        transform: translateX(50%);
+    }
+    
+    /* Adjust section padding */
+    .section {
+        padding: 1rem;
+    }
+    
+    /* Make the submit button more prominent */
+    .sectionTitleWithButton {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .sectionTitleWithButton .submitButton {
+        margin-top: 1rem;
+        width: 100%;
+        height: auto;
+        padding: 0.75rem;
+        line-height: normal;
+    }
+    
+    /* Adjust content padding */
+    .content {
+        padding: 6rem 1rem 2rem;
+    }
+    
+    /* Center section titles on mobile */
+    .sectionTitle {
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+        justify-content: center;
+        width: auto;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .selectedOrgTitle {
+        text-align: center;
+    }
+    
+    .searchSection h3 {
+        text-align: center;
+    }
+}
+
+/* Further optimizations for very small screens */
+@media (max-width: 480px) {
+    .table td {
+        padding-left: 0;
+        padding-top: 2rem;
+    }
+    
+    .table td:before {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        width: 100%;
+    }
+    
+    /* Stack the section title and number */
+    .sectionTitle {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .sectionNumber {
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Adjust tooltip position - using a class we can add to our Tooltip component */
+    .tooltipContainer {
+        position: static;
+    }
+    
+    .tooltipText {
+        width: 200px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
 }
 
 .loading {
@@ -320,16 +447,16 @@
 .section {
     background: var(--section-background);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 1.5rem;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
 .section:hover {
     background: var(--section-hover-background);
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    transform: translateY(-3px);
 }
 
 .sectionTitle {
@@ -340,6 +467,9 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--button-background);
+    width: fit-content;
 }
 
 .sectionNumber {
@@ -415,10 +545,10 @@
     padding: 0.75rem;
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    background: var(--input-background);
-    color: var(--text-primary);
+    background: var(--input-disabled-background);
     font-size: 1rem;
     cursor: not-allowed;
+    opacity: 0.8;
 }
 
 .sectionTitleWithButton {
@@ -513,4 +643,57 @@
 .lightTheme .table th {
     background: #ffffff;
     border-bottom: 1px solid var(--border-color);
+}
+
+/* Add brighter outline for dark mode inputs */
+.darkTheme .table input,
+.darkTheme .stateInput,
+.darkTheme .locationInput,
+.darkTheme .searchSection input,
+.darkTheme .readOnlyField input,
+.darkTheme .autocompleteInput,
+.darkTheme :global(.EinLookupAutocomplete_input__xxxxx) {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.darkTheme .table input:focus,
+.darkTheme .stateInput:focus,
+.darkTheme .locationInput:focus,
+.darkTheme .searchSection input:focus,
+.darkTheme .autocompleteInput:focus,
+.darkTheme :global(.EinLookupAutocomplete_input__xxxxx:focus) {
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+    outline: none;
+}
+
+/* Add hover effect for better interactivity */
+.darkTheme .table input:hover:not(:focus),
+.darkTheme .stateInput:hover:not(:focus),
+.darkTheme .locationInput:hover:not(:focus),
+.darkTheme .searchSection input:hover:not(:focus),
+.darkTheme .autocompleteInput:hover:not(:focus),
+.darkTheme :global(.EinLookupAutocomplete_input__xxxxx:hover:not(:focus)) {
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Add specific styling for dark mode */
+.darkTheme .section {
+    background: rgba(30, 45, 65, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* Add subtle highlight on hover */
+.section:hover {
+    background: var(--section-hover-background);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    transform: translateY(-3px);
+}
+
+.darkTheme .section:hover {
+    background: rgba(30, 45, 65, 0.8);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
