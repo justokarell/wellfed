@@ -791,6 +791,7 @@
 /* Tax Banner Styles - Increase text size and spacing */
 .taxBanner {
     background: linear-gradient(90deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+    background: #2c518e;
     color: white;
     padding: 1.25rem 2rem; /* Increased padding for more vertical space */
     display: flex;
@@ -805,7 +806,7 @@
 
 /* Add dark mode specific style for the tax banner */
 .darkTheme .taxBanner {
-    background: #1a2330;
+    background: #2c518e;
     border-bottom: 1px solid #2a3545;
 }
 
