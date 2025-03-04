@@ -7,6 +7,7 @@
 .lightTheme {
     --page-background: #f0f2f5;
     --card-background: #ffffff;
+    --card-hover-background: #ffffff;
     --text-primary: #2c3e50;
     --text-primary-rgb: 44, 62, 80;
     --text-secondary: #4a5568;
@@ -17,11 +18,15 @@
     --noise-opacity: 0;
     --donate-button-bg: #1e8449;
     --donate-button-hover: #196f3d;
+    --card-shadow: rgba(0, 0, 0, 0.1);
+    --card-shadow-hover: rgba(0, 0, 0, 0.18);
+    --card-transform: translateY(-4px);
 }
 
 .darkTheme {
     --page-background: #1e2736;
-    --card-background: #1e2736;
+    --card-background: #283447;
+    --card-hover-background: #2d3a4f;
     --text-primary: #ffffff;
     --text-primary-rgb: 255, 255, 255;
     --text-secondary: #e0e0e0;
@@ -32,6 +37,9 @@
     --noise-opacity: 0.1;
     --donate-button-bg: #2ecc71;
     --donate-button-hover: #1e8449;
+    --card-shadow: rgba(0, 0, 0, 0.25);
+    --card-shadow-hover: rgba(0, 0, 0, 0.4);
+    --card-transform: translateY(-4px);
 }
 
 .container::before {
@@ -161,6 +169,15 @@
     padding: 1.5rem;
     text-align: center;
     min-width: 0;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px var(--card-shadow);
+}
+
+.statCard:hover {
+    transform: var(--card-transform);
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
 }
 
 .statNumber {
@@ -224,6 +241,15 @@
     background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px var(--card-shadow);
+}
+
+.activityCard:hover {
+    transform: var(--card-transform);
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
 }
 
 .activityTitle {
@@ -652,10 +678,14 @@
     font-weight: 500;
     cursor: pointer;
     text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .donateButton:hover {
     background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 .loading {
@@ -713,23 +743,41 @@
 .tableContainer {
     position: relative;
     background: var(--card-background);
-    border: 1px solid var(--border-color);
     border-radius: 8px;
-    overflow-x: auto;
-    width: 100%;
-    max-width: 100%;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px var(--card-shadow);
+}
+
+.tableContainer:hover {
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
 }
 
 .donationsTableContainer {
     margin-top: 1rem;
     width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: 650px;
+    max-width: 1200px;
+    height: 650px;
+    min-height: 650px;
     overflow-y: auto;
     overflow-x: auto;
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
+    position: relative;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px var(--card-shadow);
+    transition: all 0.3s ease;
+}
+
+.donationsTableContainer:hover {
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
 }
 
 /* Style scrollbars for donation history table */
@@ -1062,8 +1110,10 @@
 }
 
 .expandedContent {
-    padding: 1rem;
+    padding: 1.5rem;
+    background: var(--card-background);
     border-top: 1px solid var(--border-color);
+    box-shadow: inset 0 6px 12px var(--card-shadow);
     position: relative;
     z-index: 1;
     width: 100%;
@@ -1172,11 +1222,14 @@
     cursor: pointer;
     font-size: 0.875rem;
     white-space: nowrap;
-    transition: background-color 0.2s;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .exportButton:hover:not(:disabled) {
     background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 .exportButton:disabled {
@@ -1405,6 +1458,15 @@
     background: var(--card-background);
     border-radius: 4px;
     margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 16px var(--card-shadow);
+    transition: all 0.3s ease;
+}
+
+.verificationInfo:hover {
+    box-shadow: 0 10px 24px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
 }
 
 .verificationStatus {
@@ -1426,11 +1488,14 @@
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.875rem;
-    transition: background-color 0.2s;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .verifyButton:hover {
     background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 .expandedRow>td {
@@ -1490,14 +1555,15 @@
     border: none;
     border-radius: 4px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .bulkValidateButton:hover {
     background: var(--donate-button-hover);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--card-shadow);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 .checkboxCell {
@@ -1633,14 +1699,22 @@
 .statusLegend {
     display: grid;
     grid-template-columns: repeat(3, minmax(200px, auto));
-    gap: 1.5rem 4rem;  /* Increased horizontal gap to 4rem */
-    padding: 1.5rem 3rem;  /* Increased horizontal padding to 3rem */
+    gap: 1.5rem 4rem;
+    padding: 1.5rem 3rem;
     background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 6px;
     margin-bottom: 1rem;
     width: 100%;
     justify-content: center;
+    box-shadow: 0 8px 20px var(--card-shadow);
+    transition: all 0.3s ease;
+}
+
+.statusLegend:hover {
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
 }
 
 .legendItem {
@@ -1701,11 +1775,14 @@
     cursor: pointer;
     font-size: 0.875rem;
     white-space: nowrap;
-    transition: background-color 0.2s;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .exportButton:hover:not(:disabled) {
     background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 .exportButton:disabled {
@@ -1747,6 +1824,15 @@
     border: 1px solid var(--border-color);
     border-radius: 6px;
     overflow: hidden;
+    box-shadow: 0 8px 20px var(--card-shadow);
+    transition: all 0.3s ease;
+    background: var(--card-background);
+}
+
+.collapsibleLegend:hover {
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
 }
 
 .legendHeader {
@@ -1757,6 +1843,10 @@
     background: var(--card-background);
     cursor: pointer;
     border-bottom: 1px solid var(--border-color);
+}
+
+.legendHeader:hover {
+    background: var(--card-hover-background);
 }
 
 .legendTitle {
@@ -1843,4 +1933,28 @@
         font-weight: 500;
         font-size: 1rem;
     }
+}
+
+/* Update the legend header background */
+.legendHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: var(--card-background);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.legendHeader:hover {
+    background: var(--card-hover-background);
+}
+
+/* Update table rows to have alternating colors in dark mode */
+.darkTheme .inventoryTable tbody tr:nth-child(odd) {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.darkTheme .inventoryTable tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.07);
 }

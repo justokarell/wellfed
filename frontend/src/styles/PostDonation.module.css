@@ -38,6 +38,7 @@
     --page-background: #f0f2f5;
     --gradient-colors: transparent, transparent, transparent;
     --text-primary: #2c3e50;
+    --text-primary-rgb: 44, 62, 80;
     --text-secondary: #4a5568;
     --border-color: rgba(226, 232, 240, 0.8);
     --input-background: #ffffff;
@@ -48,23 +49,29 @@
     --input-disabled-background: #f8fafc;
     --section-background: rgba(255, 255, 255, 0.8);
     --section-hover-background: rgba(255, 255, 255, 1);
+    --card-shadow: rgba(0, 0, 0, 0.1);
+    --card-shadow-hover: rgba(0, 0, 0, 0.18);
+    --card-transform: translateY(-4px);
 }
 
 .darkTheme {
     --page-background: #1e2736;
-    /* --gradient-colors: rgba(30, 45, 65, 0.5), rgba(20, 30, 50, 0.5) 70%, rgba(30, 45, 65, 0.5); */
     --gradient-colors: transparent, transparent, transparent;
     --text-primary: #ffffff;
+    --text-primary-rgb: 255, 255, 255;
     --text-secondary: #e0e0e0;
     --border-color: rgba(40, 55, 75, 0.5);
-    --input-background: #1e2736;
+    --input-background: #283447;
     --table-header-background: rgba(20, 30, 45, 0.8);
     --button-background: #2ecc71;
     --button-hover: #1e8449;
     --noise-opacity: 0.1;
     --input-disabled-background: rgba(30, 45, 65, 0.4);
-    --section-background: #1e2736;
-    --section-hover-background: #1e2736;
+    --section-background: #283447;
+    --section-hover-background: #2d3a4f;
+    --card-shadow: rgba(0, 0, 0, 0.25);
+    --card-shadow-hover: rgba(0, 0, 0, 0.4);
+    --card-transform: translateY(-4px);
 }
 
 .content {
@@ -94,12 +101,14 @@
     border-radius: 8px;
     border: 1px solid var(--border-color);
     padding: 1rem;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px var(--card-shadow);
 }
 
 .tableContainer:hover {
     background: var(--section-hover-background);
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
 }
 
 .table {
@@ -149,13 +158,12 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
 }
 
 .addRowButton:hover {
-    background: var(--button-hover);
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 .errorRow {
@@ -180,15 +188,15 @@
     font-weight: 500;
     cursor: pointer;
     font-size: 0.875rem;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     height: 32px;
     line-height: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .submitButton:hover {
-    background: var(--button-hover);
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 /* Update media query for mobile responsiveness */
@@ -446,17 +454,19 @@
 
 .section {
     background: var(--section-background);
-    border: 1px solid var(--border-color);
     border-radius: 12px;
-    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+    margin-bottom: 2rem;
     transition: all 0.3s ease;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 20px var(--card-shadow);
 }
 
 .section:hover {
     background: var(--section-hover-background);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
     transform: translateY(-3px);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
 }
 
 .sectionTitle {
@@ -636,8 +646,9 @@
 
 /* Update table header background to match the rest of the page */
 .darkTheme .table th {
-    background: #1e2736;
+    background: var(--section-background);
     border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
 }
 
 .lightTheme .table th {
@@ -653,8 +664,10 @@
 .darkTheme .readOnlyField input,
 .darkTheme .autocompleteInput,
 .darkTheme :global(.EinLookupAutocomplete_input__xxxxx) {
+    background: var(--input-background);
     border: 1px solid rgba(255, 255, 255, 0.3);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
 }
 
 .darkTheme .table input:focus,
@@ -665,7 +678,6 @@
 .darkTheme :global(.EinLookupAutocomplete_input__xxxxx:focus) {
     border-color: rgba(255, 255, 255, 0.6);
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
-    outline: none;
 }
 
 /* Add hover effect for better interactivity */
@@ -680,20 +692,29 @@
 
 /* Add specific styling for dark mode */
 .darkTheme .section {
-    background: rgba(30, 45, 65, 0.7);
+    background: var(--section-background);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 8px 30px var(--card-shadow);
 }
 
 /* Add subtle highlight on hover */
 .section:hover {
     background: var(--section-hover-background);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 12px 30px var(--card-shadow-hover);
     transform: translateY(-3px);
 }
 
 .darkTheme .section:hover {
-    background: rgba(30, 45, 65, 0.8);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    background: var(--section-hover-background);
+    box-shadow: 0 12px 30px var(--card-shadow-hover);
     border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Update table rows in dark mode */
+.darkTheme .table tbody tr:nth-child(odd) {
+    background-color: transparent;
+}
+
+.darkTheme .table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.07);
 }
