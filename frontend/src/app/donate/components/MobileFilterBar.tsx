@@ -70,7 +70,6 @@ const MobileFilterBar = ({
             </button>
             
             <div className={`${styles.mobileFilterDropdown} ${isOpen ? styles.open : ''}`}>
-                <h3>Filter Options</h3>
                 
                 <div className={styles.mobileFilterSection}>
                     <h4>Organization Type</h4>
