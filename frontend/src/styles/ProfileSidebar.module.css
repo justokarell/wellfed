@@ -51,17 +51,37 @@
         height: auto;
         border-right: none;
         border-bottom: 1px solid var(--border-color);
-        padding: 1rem 0;
+        padding: 0.5rem 0;
     }
 
     .nav {
         flex-direction: row;
         overflow-x: auto;
-        padding: 0 1rem;
+        padding: 0 0.5rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; /* Firefox */
+        display: flex;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        min-height: 48px;
+    }
+
+    .nav::-webkit-scrollbar {
+        display: none; /* Chrome, Safari, Edge */
     }
 
     .navItem {
-        padding: 0.5rem 1rem;
+        padding: 0.5rem 0.75rem;
         white-space: nowrap;
+        flex-shrink: 0;
+        min-width: auto;
+        width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .navItem {
+        padding: 0.5rem 0.5rem;
+        font-size: 0.8125rem;
     }
 }

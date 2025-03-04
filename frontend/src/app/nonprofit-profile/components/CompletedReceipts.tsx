@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { PaginatedPendingReceipts } from '../services/fetchPendingReceiptsApi';
 import styles from '@/src/styles/NonProfitProfile.module.css';
 import Pagination from 'react-bootstrap/Pagination';
@@ -18,6 +18,24 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
     error,
     onPageChange
 }) => {
+    const [isMobile, setIsMobile] = useState(false);
+
+    // Check if we're on mobile
+    useEffect(() => {
+        const checkIfMobile = () => {
+            setIsMobile(window.innerWidth <= 768);
+        };
+        
+        // Initial check
+        checkIfMobile();
+        
+        // Add event listener for window resize
+        window.addEventListener('resize', checkIfMobile);
+        
+        // Cleanup
+        return () => window.removeEventListener('resize', checkIfMobile);
+    }, []);
+
     if (isLoading) return <div className={styles.noDataMessage}>Loading completed receipts...</div>;
     if (error) return <div className="text-danger">{error}</div>;
     if (!paginatedData || paginatedData.receipts.length === 0) {
@@ -32,7 +50,8 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
                 </div>
             </div>
 
-            <div className={styles.donationsTableContainer}>
+            {/* Desktop table view */}
+            <div className={styles.donationsTableContainer} style={{ display: isMobile ? 'none' : 'block' }}>
                 <table className={styles.inventoryTable}>
                     <thead>
                         <tr>
@@ -91,6 +110,46 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
                             />
                             <Pagination.Last
                                 onClick={() => onPageChange(paginatedData.totalPages - 1)}
+                                disabled={currentPage === paginatedData.totalPages - 1}
+                            />
+                        </Pagination>
+                    </div>
+                )}
+            </div>
+
+            {/* Mobile card view */}
+            <div className={styles.receiptCardContainer} style={{ display: isMobile ? 'flex' : 'none' }}>
+                {paginatedData.receipts.map((receipt) => (
+                    <div key={`mobile-${receipt.extId}`} className={styles.receiptCard}>
+                        <div className={styles.receiptCardHeader}>
+                            <div className={styles.receiptCardDonor}>{receipt.donorName}</div>
+                            <div className={styles.receiptCardDate}>
+                                {new Date(receipt.donationDate).toLocaleDateString()}
+                            </div>
+                        </div>
+                        <div className={styles.receiptCardAmount}>${receipt.totalValue.toFixed(2)}</div>
+                        <a
+                            href={receipt.receiptUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.receiptCardAction}
+                        >
+                            View PDF
+                        </a>
+                    </div>
+                ))}
+                
+                {/* Pagination for mobile */}
+                {paginatedData.totalPages > 1 && (
+                    <div className={styles.pagination}>
+                        <Pagination>
+                            <Pagination.Prev
+                                onClick={() => onPageChange(currentPage - 1)}
+                                disabled={currentPage === 0}
+                            />
+                            <Pagination.Item active>{currentPage + 1}</Pagination.Item>
+                            <Pagination.Next
+                                onClick={() => onPageChange(currentPage + 1)}
                                 disabled={currentPage === paginatedData.totalPages - 1}
                             />
                         </Pagination>

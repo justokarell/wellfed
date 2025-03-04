@@ -20,33 +20,81 @@ interface DonationsTabProps {
 }
 
 const StatusLegend = () => (
-    <div className={styles.statusLegend}>
-        <div className={styles.legendItem}>
-            <FaUserCheck className={styles.verifiedIcon} />
-            <span>Verified by Nonprofit</span>
-        </div>
-        <div className={styles.legendItem}>
-            <RiMailCheckFill className={styles.emailVerifiedIcon} />
-            <span>Verified by Email</span>
-        </div>
-        <div className={styles.legendItem}>
-            <MdEditDocument className={styles.selfVerifiedIcon} />
-            <span>Self-Verified</span>
-        </div>
-        <div className={styles.legendItem}>
-            <MdOutgoingMail className={styles.pendingEmailIcon} />
-            <span>Pending Email</span>
-        </div>
-        <div className={styles.legendItem}>
-            <RiUserShared2Line className={styles.pendingNonprofitIcon} />
-            <span>Pending Nonprofit</span>
-        </div>
-        <div className={styles.legendItem}>
-            <FaTimesCircle className={styles.unverifiedIcon} />
-            <span>Unverified</span>
+    <div className={styles.desktopLegend}>
+        <div className={styles.statusLegend}>
+            <div className={styles.legendItem}>
+                <FaUserCheck className={styles.verifiedIcon} />
+                <span>Verified by Nonprofit</span>
+            </div>
+            <div className={styles.legendItem}>
+                <RiMailCheckFill className={styles.emailVerifiedIcon} />
+                <span>Verified by Email</span>
+            </div>
+            <div className={styles.legendItem}>
+                <MdEditDocument className={styles.selfVerifiedIcon} />
+                <span>Self-Verified</span>
+            </div>
+            <div className={styles.legendItem}>
+                <MdOutgoingMail className={styles.pendingEmailIcon} />
+                <span>Pending Email</span>
+            </div>
+            <div className={styles.legendItem}>
+                <RiUserShared2Line className={styles.pendingNonprofitIcon} />
+                <span>Pending Nonprofit</span>
+            </div>
+            <div className={styles.legendItem}>
+                <FaTimesCircle className={styles.unverifiedIcon} />
+                <span>Unverified</span>
+            </div>
         </div>
     </div>
 );
+
+const CollapsibleStatusLegend = () => {
+    const [isExpanded, setIsExpanded] = useState(false);
+    
+    return (
+        <div className={styles.mobileLegend}>
+            <div className={styles.collapsibleLegend}>
+                <div 
+                    className={styles.legendHeader} 
+                    onClick={() => setIsExpanded(!isExpanded)}
+                >
+                    <span className={styles.legendTitle}>Status Legend</span>
+                    <FaChevronDown className={`${styles.legendToggle} ${isExpanded ? styles.expanded : ''}`} />
+                </div>
+                <div className={`${styles.legendContent} ${isExpanded ? styles.expanded : ''}`}>
+                    <div className={styles.statusLegend}>
+                        <div className={styles.legendItem}>
+                            <FaUserCheck className={styles.verifiedIcon} />
+                            <span>Verified by Nonprofit</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            <RiMailCheckFill className={styles.emailVerifiedIcon} />
+                            <span>Verified by Email</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            <MdEditDocument className={styles.selfVerifiedIcon} />
+                            <span>Self-Verified</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            <MdOutgoingMail className={styles.pendingEmailIcon} />
+                            <span>Pending Email</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            <RiUserShared2Line className={styles.pendingNonprofitIcon} />
+                            <span>Pending Nonprofit</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            <FaTimesCircle className={styles.unverifiedIcon} />
+                            <span>Unverified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 const DonationsTab: React.FC<DonationsTabProps> = ({
     donations = [],
@@ -339,6 +387,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                 </div>
             </div>
             <StatusLegend />
+            <CollapsibleStatusLegend />
             <div ref={tableContainerRef} className={styles.donationsTableContainer}>
                 <div className={styles.tableHeader}>
                     <div className={styles.spinnerContainer}>
@@ -400,7 +449,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                                 </svg>
                                             </button>
                                         </td>
-                                        <td>{formatDate(donation.donationDate)}</td>
+                                        <td className={styles.dateCell}>{formatDate(donation.donationDate)}</td>
                                         <td>{donation.exemptOrgName}</td>
                                         <td>{formatCurrency(donation.totalValue)}</td>
                                         <td className={styles.verificationCell}>

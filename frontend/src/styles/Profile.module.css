@@ -178,6 +178,16 @@
 
 .favoritesSection {
     margin-bottom: 3rem;
+    overflow-x: auto;
+}
+
+.favoritesSection .tableContainer {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.favoritesSection .inventoryTable {
+    min-width: 500px;
 }
 
 .sectionHeader {
@@ -280,10 +290,7 @@
     .profileHeader {
         flex-direction: column;
         text-align: center;
-    }
-
-    .statsGrid {
-        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
     }
 
     .profileInfo {
@@ -295,6 +302,251 @@
     .profileActions {
         justify-content: center;
         width: 100%;
+        margin-top: 1rem;
+    }
+
+    .statsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .tabActions {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .exportSection {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.5rem;
+    }
+
+    .dateRangeInputs {
+        width: 100%;
+    }
+
+    .dateInput {
+        flex: 1;
+    }
+
+    .exportButton {
+        width: 100%;
+    }
+
+    /* Make status legend more mobile-friendly */
+    .statusLegend {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    .legendItem {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.05);
+    }
+
+    .legendItem:last-child {
+        border-bottom: none;
+    }
+
+    .legendItem svg {
+        font-size: 1.125rem;
+        min-width: 1.125rem;
+    }
+
+    /* Adjust pagination for mobile */
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    /* Ensure the donation table is scrollable horizontally */
+    .donationsTableContainer {
+        min-width: 0;
+        overflow-x: auto;
+    }
+    
+    /* Set a minimum width for the table to ensure all columns are visible */
+    .donationsTableContainer .inventoryTable {
+        min-width: 600px;
+    }
+    
+    /* Adjust expanded content for mobile */
+    .expandedContent {
+        padding: 0.75rem;
+    }
+    
+    .donationMetadata {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+    }
+    
+    .nestedTable {
+        min-width: 450px;
+        table-layout: fixed;
+    }
+    
+    /* Adjust column widths for better distribution */
+    .nestedTable th:nth-child(1), /* Item Name */
+    .nestedTable td:nth-child(1) {
+        width: 40%;
+        padding-right: 0.5rem;
+    }
+    
+    .nestedTable th:nth-child(2), /* Quantity */
+    .nestedTable td:nth-child(2) {
+        width: 15%;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+        text-align: center;
+    }
+    
+    .nestedTable th:nth-child(3), /* Unit Cost */
+    .nestedTable td:nth-child(3) {
+        width: 20%;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+        text-align: right;
+    }
+    
+    .nestedTable th:nth-child(4), /* Total */
+    .nestedTable td:nth-child(4) {
+        width: 25%;
+        padding-left: 0.25rem;
+        text-align: right;
+    }
+    
+    /* Remove any extra spacing */
+    .nestedTable {
+        border-spacing: 0;
+        border-collapse: collapse;
+    }
+    
+    /* Ensure consistent cell padding */
+    .nestedTable th,
+    .nestedTable td {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+
+    /* Fix for the overview page table */
+    .favoritesSection {
+        margin: 0 -1rem;
+        padding: 0 1rem;
+        width: calc(100% + 2rem);
+    }
+    
+    .favoritesSection .tableContainer {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+    }
+    
+    /* Adjust the section title for mobile */
+    .sectionTitle {
+        padding: 0 1rem;
+    }
+    
+    /* Make the Last Donated column narrower on mobile */
+    .favoritesSection .inventoryTable th:last-child,
+    .favoritesSection .inventoryTable td:last-child {
+        width: 100px;
+    }
+
+    /* Fix for the inventory page table */
+    .inventoryContainer {
+        margin: 0 -1rem;
+        padding: 0 1rem;
+        width: calc(100% + 2rem);
+    }
+    
+    .inventoryContainer .tableContainer {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+    }
+    
+    /* Adjust action buttons for mobile */
+    .actionButtons {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .editButton, .addButton, .cancelButton, .submitButton {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    /* Hide desktop legend, show mobile legend */
+    .desktopLegend {
+        display: none;
+    }
+    
+    .mobileLegend {
+        display: block;
+    }
+
+    /* Adjust column widths for better mobile display */
+    .donationsTableContainer .inventoryTable th:nth-child(1), /* Checkbox */
+    .donationsTableContainer .inventoryTable td:nth-child(1) {
+        width: 30px;
+        padding-left: 0.5rem;
+        padding-right: 0.25rem;
+    }
+    
+    .donationsTableContainer .inventoryTable th:nth-child(2), /* Expand icon */
+    .donationsTableContainer .inventoryTable td:nth-child(2) {
+        width: 30px;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+    }
+    
+    /* Make date column narrower */
+    .donationsTableContainer .inventoryTable th:nth-child(3),
+    .donationsTableContainer .inventoryTable td:nth-child(3) {
+        width: 100px;
+    }
+    
+    /* Make value column narrower */
+    .donationsTableContainer .inventoryTable th:nth-child(5),
+    .donationsTableContainer .inventoryTable td:nth-child(5) {
+        width: 80px;
+    }
+    
+    /* Make status column narrower */
+    .donationsTableContainer .inventoryTable th:nth-child(6),
+    .donationsTableContainer .inventoryTable td:nth-child(6) {
+        width: 40px;
+        padding-left: 0.25rem;
+        padding-right: 0.5rem;
+    }
+    
+    /* Hide text in status column, just show icon */
+    .donationsTableContainer .inventoryTable th:nth-child(6) span,
+    .donationsTableContainer .inventoryTable td:nth-child(6) span {
+        display: none;
+    }
+    
+    /* Make the expanded content more compact */
+    .expandedContent {
+        padding: 0.75rem 0.5rem;
+    }
+    
+    /* Adjust the nested table for better mobile display */
+    .nestedTable th,
+    .nestedTable td {
+        padding: 0.5rem 0.25rem;
+        font-size: 0.8125rem;
+    }
+    
+    /* Make the date format more compact */
+    .donationsTableContainer .dateCell {
+        font-size: 0.8125rem;
     }
 }
 
@@ -305,6 +557,75 @@
 
     .content {
         padding: 6rem 1rem 1rem;
+    }
+
+    .statusLegend {
+        grid-template-columns: 1fr;
+    }
+
+    .inventoryHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .actionButtons {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    /* Make table cells more compact on very small screens */
+    .inventoryTable th,
+    .inventoryTable td {
+        padding: 0.5rem;
+        font-size: 0.8125rem;
+    }
+
+    /* Further adjustments for very small screens */
+    .favoritesSection .inventoryTable {
+        min-width: 400px;
+    }
+
+    /* Further adjustments for very small screens */
+    .inventoryContainer .inventoryTable {
+        min-width: 400px;
+    }
+    
+    /* Stack action buttons on very small screens */
+    .actionButtons {
+        flex-wrap: wrap;
+    }
+
+    /* Further optimize the table for very small screens */
+    .donationsTableContainer .inventoryTable {
+        min-width: 480px; /* Slightly smaller minimum width */
+    }
+    
+    /* Make all cells more compact */
+    .donationsTableContainer .inventoryTable th,
+    .donationsTableContainer .inventoryTable td {
+        padding: 0.5rem 0.25rem;
+        font-size: 0.75rem;
+    }
+    
+    /* Truncate organization names with ellipsis */
+    .donationsTableContainer .inventoryTable td:nth-child(4) {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Further optimize for very small screens */
+    .nestedTable {
+        min-width: 400px;
+    }
+    
+    /* Make all cells more compact */
+    .nestedTable th,
+    .nestedTable td {
+        padding: 0.375rem 0.25rem;
+        font-size: 0.75rem;
     }
 }
 
@@ -347,6 +668,7 @@
 
 .inventoryContainer {
     padding: 1rem;
+    overflow-x: auto;
 }
 
 .inventoryGrid {
@@ -394,14 +716,16 @@
     border: 1px solid var(--border-color);
     border-radius: 8px;
     overflow-x: auto;
-    min-width: 900px;
+    width: 100%;
+    max-width: 100%;
 }
 
 .donationsTableContainer {
     margin-top: 1rem;
     width: 100%;
-    max-width: 1000px;
-    height: 650px;
+    max-width: 100%;
+    height: auto;
+    max-height: 650px;
     overflow-y: auto;
     overflow-x: auto;
     scrollbar-gutter: stable;
@@ -423,12 +747,22 @@
     border-radius: 4px;
 }
 
+/* Responsive styles for tables */
 .inventoryTable {
     width: 100%;
+    min-width: 600px; /* Minimum width to ensure readability */
     border-collapse: collapse;
     background: var(--card-background);
     margin-top: 0;
     table-layout: fixed;
+}
+
+/* Adjust column widths for better mobile display */
+.inventoryTable th,
+.inventoryTable td {
+    padding: 0.75rem;
+    word-break: break-word;
+    white-space: normal;
 }
 
 .inventoryTable thead tr:first-child th:first-child {
@@ -500,7 +834,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
 }
 
 .actionButtons {
@@ -1405,4 +1739,108 @@
 
 :global([data-bs-theme='dark']) .pendingNonprofitIcon {
     color: #fbbf24;
+}
+
+/* Collapsible legend for mobile */
+.collapsibleLegend {
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.legendHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: var(--card-background);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.legendTitle {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+}
+
+.legendToggle {
+    transition: transform 0.2s ease;
+    color: var(--text-primary);
+}
+
+.legendToggle.expanded {
+    transform: rotate(180deg);
+}
+
+.legendContent {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.legendContent.expanded {
+    max-height: 500px; /* Increase this value to ensure all items are visible */
+}
+
+/* Keep desktop legend visible, hide mobile legend */
+.mobileLegend {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    /* Hide desktop legend, show mobile legend */
+    .desktopLegend {
+        display: none;
+    }
+    
+    .mobileLegend {
+        display: block;
+    }
+}
+
+/* Make the status legend more compact on mobile */
+@media (max-width: 768px) {
+    .statusLegend {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+    
+    .legendItem {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.05);
+    }
+    
+    .legendItem:last-child {
+        border-bottom: none;
+    }
+    
+    .legendItem svg {
+        font-size: 1.125rem;
+        min-width: 1.125rem;
+    }
+    
+    /* Ensure the legend content has enough space */
+    .legendContent.expanded {
+        max-height: 500px;
+        padding-bottom: 0.5rem;
+    }
+    
+    /* Style the legend header better */
+    .legendHeader {
+        padding: 0.875rem 1rem;
+        background: rgba(var(--text-primary-rgb), 0.02);
+    }
+    
+    .legendTitle {
+        font-weight: 500;
+        font-size: 1rem;
+    }
 }

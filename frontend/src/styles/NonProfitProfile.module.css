@@ -243,7 +243,25 @@
 
     .sidebar {
         width: 100%;
-        padding: 1rem;
+        padding: 0.5rem;
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        min-height: 48px;
+    }
+
+    .sidebar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .tab {
+        white-space: nowrap;
+        flex-shrink: 0;
+        width: auto;
+        min-width: auto;
+        padding: 0.5rem 0.75rem;
     }
 
     .mainContent {
@@ -253,10 +271,216 @@
     .profileHeader {
         flex-direction: column;
         text-align: center;
+        gap: 1rem;
     }
 
     .profileInfo {
         text-align: center;
+    }
+
+    .nameAndBadge {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .settingsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .ccGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcomeHeaderTop {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .headerControls {
+        width: 100%;
+    }
+
+    .donationsTableContainer {
+        min-width: 0;
+        overflow-x: auto;
+    }
+
+    .donationsTableContainer table {
+        min-width: 600px;
+    }
+
+    .currentlyAcceptingDonations {
+        width: 100%;
+        max-width: 100%;
+        padding: 1.25rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .currentlyAcceptingDonationsContainer {
+        display: flex;
+        justify-content: space-between;
+        align-items: left;
+        width: 120%;
+        min-width: 150%;
+        box-sizing: border-box;
+        margin-left: -3.2rem;
+    }
+    
+    .welcomeHeading {
+        font-size: 1.75rem;
+        line-height: 1.2;
+        margin-bottom: 0.5rem;
+    }
+    
+    .welcomeSubheading {
+        font-size: 1.125rem;
+        line-height: 1.4;
+    }
+    
+    .welcomeText {
+        padding: 1.25rem;
+    }
+
+    .currentlyAcceptingDonationsToggle {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .currentlyAcceptingDonationsContainer::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 8px;
+        border: 1px solid rgba(var(--text-primary-rgb), 0.08);
+        pointer-events: none;
+    }
+
+    .settingsBox {
+        padding: 1.25rem;
+        width: 80%;
+        box-sizing: border-box;
+        overflow-x: hidden;
+        margin-left: -1.5rem;
+    }
+    
+    .settingsBox input {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .settingsBox p {
+        width: 100%;
+        max-width: 100%;
+        word-wrap: break-word;
+    }
+
+    /* Add a class for card-based layout on mobile */
+    .mobileReceiptCard {
+        display: none; /* Hidden by default, shown via JS */
+    }
+    
+    /* Hide the regular table on mobile */
+    .donationsTableContainer .inventoryTable {
+        display: none;
+    }
+    
+    /* Style for mobile receipt cards */
+    .receiptCardContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 0.5rem 0;
+    }
+    
+    .receiptCard {
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .receiptCardHeader {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .receiptCardDonor {
+        font-size: 1rem;
+        color: var(--text-primary);
+    }
+    
+    .receiptCardDate {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+    
+    .receiptCardAmount {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+    
+    .receiptCardAction {
+        display: block;
+        width: 100%;
+        padding: 0.625rem;
+        text-align: center;
+        background: var(--donate-button-bg);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.875rem;
+        text-decoration: none;
+    }
+    
+    .receiptCardAction:hover {
+        background: var(--donate-button-hover);
+        text-decoration: none;
+        color: white;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcomeHeading {
+        font-size: 1.5rem;
+    }
+
+    .welcomeSubheading {
+        font-size: 1rem;
+    }
+
+    .welcomeHeader,
+    .verificationMessage {
+        padding: 1.25rem;
+    }
+
+    .settingsBox {
+        padding: 1rem;
+    }
+
+    .settingsBox input {
+        font-size: 0.875rem;
+    }
+
+    .updateButtonContainer {
+        height: auto;
+        padding: 1rem;
+    }
+
+    .currentlyAcceptingDonationsLabel {
+        font-size: 0.9375rem;
     }
 }
 
@@ -745,20 +969,6 @@
     justify-content: space-between;
 }
 
-.welcomeHeading {
-    font-size: 2rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
-    margin: 0;
-}
-
-.welcomeSubheading {
-    color: var(--text-secondary);
-    font-size: 1.125rem;
-    line-height: 1.5;
-}
-
 .verificationMessage {
     padding: 2rem 2.5rem;
     display: flex;
@@ -904,58 +1114,4 @@
     height: 70px;
     padding: 0 2.5rem;
     border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.06);
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .welcomeHeader {
-        flex-direction: column;
-    }
-
-    .welcomeHeaderContent {
-        margin-right: 0;
-        margin-bottom: 1.5rem;
-    }
-
-    .welcomeHeaderControls {
-        width: 100%;
-        align-items: stretch;
-    }
-
-    .ccGrid {
-        grid-template-columns: 1fr;
-    }
-
-    .verificationMessage {
-        padding: 1.5rem;
-    }
-
-    .welcomeHeaderTop {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 1rem;
-    }
-
-    .headerControls {
-        width: 100%;
-    }
-
-    .updateButtonContainer {
-        height: 60px;
-        padding: 0 1.5rem;
-    }
-
-    .welcomeHeader {
-        padding: 1.5rem;
-    }
-
-    .welcomeHeaderTop {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 1rem;
-    }
-
-    .headerControls {
-        width: 100%;
-    }
 }
