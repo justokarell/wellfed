@@ -536,6 +536,7 @@
     z-index: 2;
     box-shadow: 0 1px 0 0 var(--border-color);
     background-clip: padding-box;
+    text-align: center;
 }
 
 .inventoryTable td {
@@ -544,6 +545,8 @@
     color: var(--text-primary);
     font-size: 0.875rem;
     white-space: nowrap;
+    text-align: center;
+    vertical-align: middle;
 }
 
 .donationRow:hover {
@@ -591,18 +594,61 @@
 }
 
 .donateButton {
-    padding: 0.5rem 1.5rem;
-    border-radius: 6px;
-    background-color: var(--donate-button-bg);
+    display: block;
+    width: 100%;
+    padding: 0.5rem;
+    text-align: center;
+    background: var(--donate-button-bg);
     color: white;
-    font-weight: 500;
-    cursor: pointer;
+    border: none;
+    border-radius: 4px;
     text-decoration: none;
-    display: inline-block;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    white-space: normal;
+    line-height: 1.2;
 }
 
 .donateButton:hover {
-    background-color: var(--donate-button-hover);
+    background: var(--donate-button-hover);
+    color: white;
+    text-decoration: none;
+}
+
+/* Adjust column widths for more even spacing */
+.inventoryTable {
+    table-layout: fixed;
+    width: 100%;
+}
+
+/* First column (Donor) should take more space */
+.inventoryTable th:first-child,
+.inventoryTable td:first-child {
+    text-align: left;
+    width: 40%;
+    padding-left: 1.5rem;
+}
+
+/* Date column */
+.inventoryTable th:nth-child(2),
+.inventoryTable td:nth-child(2) {
+    width: 20%;
+    text-align: center;
+}
+
+/* Amount column */
+.inventoryTable th:nth-child(3),
+.inventoryTable td:nth-child(3) {
+    width: 15%;
+    text-align: center;
+}
+
+/* Action column */
+.inventoryTable th:last-child,
+.inventoryTable td:last-child {
+    width: 25%;
+    padding: 0.5rem 1.5rem;
+    text-align: center;
 }
 
 .pagination {
@@ -1197,4 +1243,10 @@
     .exportButton {
         width: 100%;
     }
+}
+
+/* Keep the donor name column stays left-aligned for better readability */
+.inventoryTable th:first-child,
+.inventoryTable td:first-child {
+    text-align: left;
 }
