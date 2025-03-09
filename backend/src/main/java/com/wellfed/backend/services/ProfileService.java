@@ -250,28 +250,42 @@ public class ProfileService {
     }
 
     private byte[] getAllDonationHistoryExported(String firebaseUid, String startDate, String endDate, String timezone) {
+        List<DonationHistoryResponseProjection> donationHistoryResponseProjections;
+
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        List<DonationHistoryResponseProjection> donationHistoryResponseProjections =
-                donationEventRepository.findAllByUserIdAndDateRange(user.getId(), startDate, endDate, timezone);
+        // Default to false - for FOR_PROFIT users who donate (user_id lookup)
+        boolean isRecipient = false;
+
+        // Check user's business status to determine how to query donations
+        if (user.getBusinessStatus() == BusinessStatus.NON_PROFIT_UNVERIFIED) {
+            throw new CustomRuntimeException("Non-Profit user is unverified. Please verify before exporting data");
+        } else if (user.getBusinessStatus() == BusinessStatus.NON_PROFIT_VERIFIED) {
+            isRecipient = true;
+        }
+
+        // Query donations based on user type (donor or recipient) and date range
+        // The repository method uses a conditional WHERE clause to check either user_id or recipient_user_id
+        // depending on the value of isRecipient
+        donationHistoryResponseProjections = donationEventRepository.findAllDonationReceiptsByDateRange(
+                user.getId(), isRecipient, startDate, endDate, timezone);
 
         List<DonationHistoryResponseDTO> donationDTOs = donationHistoryResponseProjections.stream()
                 .map(this::convertToDTO)
                 .toList();
 
-        // Create ZIP output stream
+        // Create ZIP output stream to package the export data
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+            // Add CSV file containing all donation history
             ZipEntry csvEntry = new ZipEntry("donation_history.csv");
             zos.putNextEntry(csvEntry);
-
-            // Add CSVs to zip
             byte[] csvData = generateCsvContent(donationDTOs);
             zos.write(csvData);
             zos.closeEntry();
 
-            // Add PDFs to zip
+            // Add PDF receipts to the zip file (if available)
             generateZippedPdfContent(donationDTOs, zos);
         } catch (Exception e) {
             throw new CustomRuntimeException("Failed to create zip file: " + e.getMessage());

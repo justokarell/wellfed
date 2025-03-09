@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PaginatedPendingReceipts } from '../services/fetchPendingReceiptsApi';
 import styles from '@/src/styles/NonProfitProfile.module.css';
 import Pagination from 'react-bootstrap/Pagination';
+import {downloadDonationHistory} from '@/src/app/profile/services/DonationHistoryApi';
 
 interface CompletedReceiptsProps {
     paginatedData: PaginatedPendingReceipts | null;
@@ -19,6 +20,10 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
     onPageChange
 }) => {
     const [isMobile, setIsMobile] = useState(false);
+    const [startDate, setStartDate] = useState<string>('');
+    const [endDate, setEndDate] = useState<string>('');
+    const [dateError, setDateError] = useState<string>('');
+    const [exporting, setExporting] = useState(false);
 
     // Check if we're on mobile
     useEffect(() => {
@@ -36,6 +41,65 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
         return () => window.removeEventListener('resize', checkIfMobile);
     }, []);
 
+    const validateDates = (start: string, end: string): boolean => {
+        setDateError('');
+
+        if (start && end) {
+            const startDate = new Date(start);
+            const endDate = new Date(end);
+            const today = new Date();
+            today.setHours(23, 59, 59, 999);  // End of today
+
+            if (startDate > endDate) {
+                setDateError('Start date cannot be after end date');
+                return false;
+            }
+
+            if (startDate > today || endDate > today) {
+                setDateError('Dates cannot be in the future');
+                return false;
+            }
+        }
+        return true;
+    };
+
+    const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newStartDate = e.target.value;
+        setStartDate(newStartDate);
+        if (endDate) {
+            validateDates(newStartDate, endDate);
+        }
+    };
+
+    const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newEndDate = e.target.value;
+        setEndDate(newEndDate);
+        if (startDate) {
+            validateDates(startDate, newEndDate);
+        }
+    };
+
+    const handleExport = async () => {
+        if (startDate || endDate) {
+            if (!validateDates(startDate, endDate)) {
+                return;
+            }
+        }
+
+        try {
+            setExporting(true);
+            const dateRange = {
+                ...(startDate && {startDate}),
+                ...(endDate && {endDate})
+            };
+            await downloadDonationHistory(dateRange);
+        } catch (err) {
+            console.error('Export failed:', err);
+        } finally {
+            setExporting(false);
+        }
+    };
+
     if (isLoading) return <div className={styles.noDataMessage}>Loading completed receipts...</div>;
     if (error) return <div className="text-danger">{error}</div>;
     if (!paginatedData || paginatedData.receipts.length === 0) {
@@ -48,7 +112,36 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
                 <div className={styles.titleSection}>
                     <h2 className={styles.sectionTitle}>Completed Receipts</h2>
                 </div>
+                <div className={styles.exportSection}>
+                    <div className={styles.dateRangeInputs}>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={handleStartDateChange}
+                            className={`${styles.dateInput} ${dateError ? styles.dateInputError : ''}`}
+                            placeholder="Start Date"
+                            max={new Date().toISOString().split('T')[0]}
+                        />
+                        <input
+                            type="date"
+                            value={endDate}
+                            onChange={handleEndDateChange}
+                            className={`${styles.dateInput} ${dateError ? styles.dateInputError : ''}`}
+                            placeholder="End Date"
+                            max={new Date().toISOString().split('T')[0]}
+                        />
+                    </div>
+                    <button
+                        className={styles.exportButton}
+                        onClick={handleExport}
+                        disabled={exporting || !!dateError}
+                    >
+                        {exporting ? 'Exporting...' : 'Export All'}
+                    </button>
+                </div>
             </div>
+
+            {dateError && <div className={styles.dateErrorMessage}>{dateError}</div>}
 
             {/* Desktop table view */}
             <div className={styles.donationsTableContainer} style={{ display: isMobile ? 'none' : 'block' }}>
