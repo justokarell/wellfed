@@ -169,6 +169,14 @@
     font-weight: 600;
 }
 
+.attribution {
+    font-size: 0.75rem;
+    color: var(--text-color);
+    text-align: center;
+    margin-top: 2rem;
+    padding: 0 1rem;
+}
+
 @media (max-width: 768px) {
     .content {
         padding: 6rem 1.5rem 3rem;

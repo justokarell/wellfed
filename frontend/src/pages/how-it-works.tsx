@@ -49,13 +49,18 @@ const HowItWorks: React.FC = () => {
           ))}
         </div>
 
-        <div className={styles.videoPlaceholder}>
-          Video will go here eventually
+          <h2 className={styles.videoHeader}>How To Donate To Nonprofits</h2>
+          <div className={styles.videoContainer}>
+              <iframe
+                  className={styles.videoEmbed}
+                  src="https://www.youtube.com/embed/j3QxiolzFNI?"
+                  title="How WellFed Works"
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+              ></iframe>
         </div>
 
-        <div className={styles.attribution}>
-          This application uses Apache PDFBox for PDF generation. Apache PDFBox is licensed under the Apache License, Version 2.0.
-        </div>
       </main>
 
       <Footer />

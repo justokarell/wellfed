@@ -45,6 +45,11 @@ const AboutUs: React.FC = () => {
             By bridging these gaps, we're building a more efficient, sustainable way to fight food insecurity. We're excited to build this future and grateful to have you with us!
           </p>
         </div>
+
+          <div className={styles.attribution}>
+              This application uses Apache PDFBox for PDF generation. Apache PDFBox is licensed under the Apache
+              License, Version 2.0.
+          </div>
       </div>
       <Footer />
     </div>
