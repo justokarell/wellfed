@@ -86,6 +86,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/donate/**").authenticated()
                 .requestMatchers("/api/profile/**").authenticated()
                 .requestMatchers("/api/donation-receipts/bulk-validate").authenticated()
+                    .requestMatchers("/api/donation-receipts/bulk-delete").authenticated()
                 .anyRequest().permitAll()
             )
             .sessionManagement(session -> session

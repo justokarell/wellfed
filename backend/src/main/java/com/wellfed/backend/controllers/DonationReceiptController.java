@@ -31,6 +31,14 @@ public class DonationReceiptController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/bulk-delete")
+    public ResponseEntity<Void> bulkDeleteReceipts(Authentication authentication, @RequestBody DonationReceiptRequestDTO request) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        donationReceiptService.bulkDeleteReceiptsEntryPoint(firebaseUid, request);
+        return ResponseEntity.ok().build();
+    }
+
+
     @PostMapping("/ext-confirm")
     public ResponseEntity<?> confirmReceipt(@RequestBody DonationReceiptExternalVerificationDTO request) {
         try {

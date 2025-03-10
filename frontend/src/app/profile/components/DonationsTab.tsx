@@ -3,11 +3,12 @@ import DonationVerificationModal from '@/src/common/components/DonationVerificat
 import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
-import { FaTimes, FaShieldAlt, FaChevronDown, FaPaperPlane, FaTimesCircle, FaUserCheck } from 'react-icons/fa';
+import {FaShieldAlt, FaChevronDown, FaTimesCircle, FaUserCheck, FaTrash} from 'react-icons/fa';
 import { RiMailCheckFill, RiUserShared2Line } from "react-icons/ri";
 import { MdEditDocument, MdOutgoingMail } from "react-icons/md";
 import { useAuth } from '@/src/context/AuthContext';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
+import BulkDeleteModal from '@/src/common/components/BulkDeleteModal';
 
 interface DonationsTabProps {
     donations: DonationHistory[];
@@ -19,36 +20,38 @@ interface DonationsTabProps {
     totalValue: string;
 }
 
-const StatusLegend = () => (
-    <div className={styles.desktopLegend}>
-        <div className={styles.statusLegend}>
-            <div className={styles.legendItem}>
-                <FaUserCheck className={styles.verifiedIcon} />
-                <span>Verified by Nonprofit</span>
-            </div>
-            <div className={styles.legendItem}>
-                <RiMailCheckFill className={styles.emailVerifiedIcon} />
-                <span>Verified by Email</span>
-            </div>
-            <div className={styles.legendItem}>
-                <MdEditDocument className={styles.selfVerifiedIcon} />
-                <span>Self-Verified</span>
-            </div>
-            <div className={styles.legendItem}>
-                <MdOutgoingMail className={styles.pendingEmailIcon} />
-                <span>Pending Email</span>
-            </div>
-            <div className={styles.legendItem}>
-                <RiUserShared2Line className={styles.pendingNonprofitIcon} />
-                <span>Pending Nonprofit</span>
-            </div>
-            <div className={styles.legendItem}>
-                <FaTimesCircle className={styles.unverifiedIcon} />
-                <span>Unverified</span>
+const StatusLegend = () => {
+    return (
+        <div className={styles.desktopLegend}>
+            <div className={styles.statusLegend}>
+                <div className={styles.legendItem}>
+                    <FaUserCheck className={styles.verifiedIcon}/>
+                    <span>Verified by Nonprofit</span>
+                </div>
+                <div className={styles.legendItem}>
+                    <RiMailCheckFill className={styles.emailVerifiedIcon}/>
+                    <span>Verified by Email</span>
+                </div>
+                <div className={styles.legendItem}>
+                    <MdEditDocument className={styles.selfVerifiedIcon}/>
+                    <span>Self-Verified</span>
+                </div>
+                <div className={styles.legendItem}>
+                    <MdOutgoingMail className={styles.pendingEmailIcon}/>
+                    <span>Pending Email</span>
+                </div>
+                <div className={styles.legendItem}>
+                    <RiUserShared2Line className={styles.pendingNonprofitIcon}/>
+                    <span>Pending Nonprofit</span>
+                </div>
+                <div className={styles.legendItem}>
+                    <FaTimesCircle className={styles.unverifiedIcon}/>
+                    <span>Unverified</span>
+                </div>
             </div>
         </div>
-    </div>
-);
+    );
+};
 
 const CollapsibleStatusLegend = () => {
     const [isExpanded, setIsExpanded] = useState(false);
@@ -118,6 +121,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     const [showValidationModal, setShowValidationModal] = useState(false);
     const [modalKey, setModalKey] = useState(0);
     const [localDonations, setLocalDonations] = useState(donations);
+    const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
+    const [deleteModalKey, setDeleteModalKey] = useState(0);
 
     // Reset expansion state when page changes
     useEffect(() => {
@@ -281,7 +286,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
 
     const handleSelectAll = (checked: boolean) => {
         if (checked) {
-            setSelectedDonations(donations.filter(d => d.verificationStatus === 'UNVERIFIED').map(d => d.extId));
+            setSelectedDonations(donations.filter(d => isDeletable(d.verificationStatus)).map(d => d.extId));
         } else {
             setSelectedDonations([]);
         }
@@ -314,6 +319,13 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         setSelectedDonations([]); // Clear selections after successful validation
     }, []);
 
+    const handleBulkDeleteSuccess = useCallback((deletedDonationIds: string[]) => {
+        setLocalDonations(prevDonations =>
+            prevDonations.filter(donation => !deletedDonationIds.includes(donation.extId))
+        );
+        setSelectedDonations([]);
+    }, []);
+
     const getVerificationIcon = (status: DonationHistory['verificationStatus']) => {
         switch (status) {
             case 'VERIFIED_BY_NONPROFIT':
@@ -329,6 +341,20 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             case 'UNVERIFIED':
                 return <FaTimesCircle className={styles.unverifiedIcon} />;
         }
+    };
+
+    const isDeletable = (status: DonationHistory['verificationStatus']) => {
+        return status === 'UNVERIFIED' ||
+            status === 'PENDING_EMAIL' ||
+            status === 'PENDING_NONPROFIT';
+    };
+
+    const allSelectedDeletable = () => {
+        return selectedDonations.length > 0 &&
+            selectedDonations.every(id => {
+                const donation = localDonations.find(d => d.extId === id);
+                return donation && isDeletable(donation.verificationStatus);
+            });
     };
 
     if (error) {
@@ -349,14 +375,26 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             <div className={styles.tabActions}>
                 <div className={styles.titleSection}>
                     <h2 className={styles.sectionTitle}>Donation History</h2>
-                    {selectedDonations.length > 0 && (
-                        <button
-                            className={styles.bulkValidateButton}
-                            onClick={() => setShowBulkValidationModal(true)}
-                        >
-                            Request Validation ({selectedDonations.length})
-                        </button>
-                    )}
+                    <div className={styles.actionButtons}>
+                        {selectedDonations.length > 0 && (
+                            <>
+                                <button
+                                    className={styles.bulkValidateButton}
+                                    onClick={() => setShowBulkValidationModal(true)}
+                                >
+                                    Request Validation ({selectedDonations.length})
+                                </button>
+                                {allSelectedDeletable() && (
+                                    <button
+                                        className={styles.bulkDeleteButton}
+                                        onClick={() => setShowBulkDeleteModal(true)}
+                                    >
+                                        <FaTrash/> Delete ({selectedDonations.length})
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </div>
                 </div>
                 <div className={styles.exportSection}>
                     <div className={styles.dateRangeInputs}>
@@ -400,8 +438,10 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             <th className={styles.checkboxCell}>
                                 <input
                                     type="checkbox"
-                                    checked={selectedDonations.length === donations.filter(d => d.verificationStatus === 'UNVERIFIED').length}
+                                    checked={selectedDonations.length === donations.filter(d => isDeletable(d.verificationStatus)).length &&
+                                        donations.filter(d => isDeletable(d.verificationStatus)).length > 0}
                                     onChange={(e) => handleSelectAll(e.target.checked)}
+                                    disabled={donations.filter(d => isDeletable(d.verificationStatus)).length === 0}
                                 />
                             </th>
                             <th className={styles.expandCell}>
@@ -428,9 +468,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                                 type="checkbox"
                                                 checked={selectedDonations.includes(donation.extId)}
                                                 onChange={(e) => handleSelectDonation(donation.extId, e.target.checked)}
-                                                disabled={donation.verificationStatus === 'VERIFIED_BY_NONPROFIT' ||
-                                                    donation.verificationStatus === 'VERIFIED_BY_EMAIL' ||
-                                                    donation.verificationStatus === 'SELF_VERIFIED'}
+                                                disabled={!isDeletable(donation.verificationStatus)}
                                             />
                                         </td>
                                         <td className={styles.expandCell}>
@@ -543,6 +581,15 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     onHide={() => setShowBulkValidationModal(false)}
                     selectedDonations={localDonations.filter(d => selectedDonations.includes(d.extId))}
                     onSuccess={(ids, status) => handleBulkValidationSuccess(ids, status)}
+                />
+            )}
+            {showBulkDeleteModal && (
+                <BulkDeleteModal
+                    key={deleteModalKey}
+                    show={showBulkDeleteModal}
+                    onHide={() => setShowBulkDeleteModal(false)}
+                    selectedDonations={localDonations.filter(d => selectedDonations.includes(d.extId))}
+                    onSuccess={handleBulkDeleteSuccess}
                 />
             )}
         </div>

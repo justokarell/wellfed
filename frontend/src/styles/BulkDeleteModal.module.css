@@ -1,0 +1,352 @@
+/* Copy styles from BulkValidationModal instead of composing them */
+.selectedDonations {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.selectedDonations h4 {
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    margin-top: 1rem;
+}
+
+.donationsTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.donationsTable th,
+.donationsTable td {
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.donationsTable th {
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--card-background);
+}
+
+.donationsTable tr:hover {
+    background: var(--card-background);
+}
+
+.totalCell {
+    text-align: right;
+}
+
+.cancelButton {
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-right: 0.5rem;
+    cursor: pointer;
+}
+
+.statusMessage {
+    flex-grow: 1;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.info {
+    background-color: #e3f2fd;
+    color: #1565c0;
+}
+
+.success {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.error {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+/* Dark theme variants */
+:global([data-bs-theme='dark']) .info {
+    background-color: rgba(25, 118, 210, 0.15);
+    color: #90caf9;
+}
+
+:global([data-bs-theme='dark']) .success {
+    background-color: rgba(76, 175, 80, 0.15);
+    color: #a5d6a7;
+}
+
+:global([data-bs-theme='dark']) .error {
+    background-color: rgba(244, 67, 54, 0.15);
+    color: #ef9a9a;
+}
+
+/* Delete-specific styles */
+.deleteButton {
+    padding: 0.5rem 1rem;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.deleteButton:hover {
+    background: #dc2626;
+}
+
+.deleteButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.warningMessage {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    background-color: rgba(239, 68, 68, 0.1);
+    border-radius: 4px;
+    border-left: 4px solid #ef4444;
+}
+
+.warningMessage h4 {
+    color: #ef4444;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.warningMessage p {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+/* Dark mode variants */
+:global([data-bs-theme='dark']) .warningMessage {
+    background-color: rgba(239, 68, 68, 0.05);
+}
+
+:global([data-bs-theme='dark']) .deleteButton {
+    background: #dc2626;
+}
+
+:global([data-bs-theme='dark']) .deleteButton:hover {
+    background: #b91c1c;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .warningMessage h4 {
+        font-size: 1rem;
+    }
+
+    .warningMessage p {
+        font-size: 0.85rem;
+    }
+
+    .einCell {
+        max-width: 80px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+/* Add these styles to the existing BulkDeleteModal.module.css */
+
+.donationsContainer {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-top: 0;
+    border-top: none;
+}
+
+.donationCard {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.donationCard:hover {
+    background-color: rgba(var(--text-primary-rgb), 0.03);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.donationHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.donationHeader:hover {
+    background-color: transparent;
+}
+
+.donationInfo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.donationDate {
+    min-width: 100px;
+    font-weight: 500;
+    flex: 0 0 100px;
+}
+
+.donationOrg {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 350px;
+}
+
+.donationEin {
+    flex: 0 0 100px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.donationTotal {
+    font-weight: 500;
+    color: var(--text-primary);
+    flex: 0 0 80px;
+    text-align: right;
+}
+
+.expandIcon {
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+}
+
+.lineItems {
+    padding: 0.5rem;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--card-background);
+}
+
+.lineItemsTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.lineItemsTable th,
+.lineItemsTable td {
+    padding: 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.lineItemsTable th {
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.lineItemsTable tr:last-child td {
+    border-bottom: none;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .donationInfo {
+        gap: 0.5rem;
+    }
+
+    .donationDate {
+        flex: 0 0 90px;
+    }
+
+    .donationOrg {
+        max-width: 200px;
+    }
+
+    .donationEin {
+        flex: 0 0 80px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .donationInfo {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+
+    .donationDate,
+    .donationOrg,
+    .donationEin,
+    .donationTotal {
+        width: 100%;
+        max-width: none;
+        flex: none;
+        text-align: left;
+    }
+}
+
+/* Update the header row styles to match the screenshot */
+.selectedDonations > .donationHeader {
+    background-color: #343A3F; /* Dark gray background like in screenshot */
+    cursor: default;
+    border: 1px solid var(--border-color);
+    border-radius: 6px 6px 0 0;
+    margin-bottom: 0;
+    font-weight: 500;
+    color: white; /* White text for better contrast */
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem; /* Ensure consistent padding */
+}
+
+.selectedDonations > .donationHeader:hover {
+    background-color: #343A3F; /* Keep the same color on hover */
+}
+
+.selectedDonations > .donationHeader .donationInfo > div {
+    color: white; /* Make all header text white */
+}
+
+/* Light mode variant */
+:global([data-bs-theme='light']) .selectedDonations > .donationHeader {
+    background-color: #f0f2f5; /* Lighter gray for light mode */
+    color: #2c3e50; /* Darker text for light mode */
+}
+
+:global([data-bs-theme='light']) .selectedDonations > .donationHeader .donationInfo > div {
+    color: #2c3e50; /* Darker text for light mode */
+}
+
+/* Adjust container margin to connect with header */
+.donationsContainer {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-top: 0;
+    border-top: none;
+}
+
+/* Adjust first card to connect with header */
+.donationsContainer .donationCard:first-child {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+/* Dark mode enhancements */
+:global([data-bs-theme='dark']) .donationCard:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+} 

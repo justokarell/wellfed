@@ -2,6 +2,7 @@ package com.wellfed.backend.services;
 
 import com.wellfed.backend.entities.UserEntity;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
+import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.exceptions.UserNotFoundException;
 import com.wellfed.backend.repositories.UserRepository;
 import com.wellfed.backend.dtosFromFrontend.DonationReceiptRequestDTO;
@@ -85,6 +86,63 @@ public class DonationReceiptService {
 
         this.templateEngine = new TemplateEngine();
         this.templateEngine.setTemplateResolver(templateResolver);
+    }
+
+    @Transactional
+    public void bulkDeleteReceiptsEntryPoint(String firebaseUid, DonationReceiptRequestDTO donationReceiptRequestDTO) {
+        bulkDeleteReceipts(firebaseUid, donationReceiptRequestDTO);
+    }
+
+    private void bulkDeleteReceipts(String firebaseUid, DonationReceiptRequestDTO donationReceiptRequestDTO) {
+        // See if user exists
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
+                donationReceiptRequestDTO.getDonations().stream()
+                        .map(DonationHistoryResponseDTO::getExtId)
+                        .collect(Collectors.toList())
+        );
+
+        // Check if any donations are already deleted (not found)
+        if (donations.size() < donationReceiptRequestDTO.getDonations().size()) {
+            throw new CustomRuntimeException("One or more receipts have already been deleted");
+        }
+
+        // Check if all donations are in a deletable state
+        for (DonationEventEntity donation : donations) {
+            if (donation.getVerificationStatus() != DonationVerificationStatus.UNVERIFIED &&
+                    donation.getVerificationStatus() != DonationVerificationStatus.PENDING_EMAIL &&
+                    donation.getVerificationStatus() != DonationVerificationStatus.PENDING_NONPROFIT) {
+                throw new CustomRuntimeException("Only Unverified or Pending Receipts can be deleted");
+            }
+        }
+
+        // Track successful deletions from S3 to handle rollback if needed
+        List<String> deletedKeys = new ArrayList<>();
+        List<DonationEventEntity> deletedDonations = new ArrayList<>();
+
+        try {
+            // Process each donation
+            for (DonationEventEntity donation : donations) {
+                // Delete receipt form from S3 if it exists
+                if (donation.getReceiptFormUrl() != null) {
+                    awsService.deleteFromS3(donation.getReceiptFormUrl());
+                    deletedKeys.add(donation.getReceiptFormUrl());
+                }
+
+                deletedDonations.add(donation);
+            }
+
+            // All S3 deletions successful, now delete from database
+            donationEventRepository.deleteAll(deletedDonations);
+
+        } catch (Exception e) {
+            log.error("Failed to delete receipts", e);
+            // No need for rollback of S3 deletions as they're idempotent
+            // and we're not creating anything new that needs to be cleaned up
+            throw new CustomRuntimeException("Failed to delete receipts: " + e.getMessage());
+        }
     }
 
     @Transactional
@@ -315,7 +373,7 @@ public class DonationReceiptService {
         }
 
         DonationEventEntity donation = donationEventRepository.findByReceiptToken(token)
-                .orElseThrow(() -> new CustomIllegalArgumentException("Invalid receipt token"));
+                .orElseThrow(() -> new CustomIllegalArgumentException("Invalid receipt token or this receipt has been deleted. Please contact the donor organization if they deleted this receipt"));
 
         // Validate token hasn't expired (e.g., 7 days)
         if (donation.getReceiptFormGeneratedAt().plus(7, ChronoUnit.DAYS).isBefore(Instant.now())) {
