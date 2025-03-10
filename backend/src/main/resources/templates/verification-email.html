@@ -4,62 +4,68 @@
 <head>
     <meta charset="UTF-8">
     <title>Donation Receipt Verification Required</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 
-<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h1 style="color: #2d3748;">Donation Receipt Verification Required</h1>
+<body style="font-family: Arial, sans-serif; line-height: 1.8; color: #333; font-size: 16px; margin: 0; padding: 0; background-color: #f8fafc;">
+<div style="max-width: 650px; margin: 0 auto; padding: 30px 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+    <h1 style="color: #2d3748; font-size: 28px; margin-bottom: 25px;">Donation Receipt Verification Required</h1>
 
-        <p>Hello,</p>
+    <p style="font-size: 18px; margin-bottom: 20px;">Hello,</p>
 
-        <div th:if="${hasInstructions}" style="margin: 20px 0; padding: 15px; background-color: #f8fafc; border-left: 4px solid #6c55ec; border-radius: 4px;">
-            <h3 style="color: #4a5568; margin: 0 0 10px 0; font-size: 16px;">Message from the Donor:</h3>
-            <p style="color: #4a5568; margin: 0; font-style: italic; line-height: 1.6;" th:text="${donationInstructions}"></p>
+    <div th:if="${hasInstructions}"
+         style="margin: 25px 0; padding: 20px; background-color: #f8fafc; border-left: 5px solid #1e8449; border-radius: 6px;">
+        <h3 style="color: #4a5568; margin: 0 0 12px 0; font-size: 20px;">Message from the Donor:</h3>
+        <p style="color: #4a5568; margin: 0; font-style: italic; line-height: 1.8; font-size: 18px;"
+           th:text="${donationInstructions}"></p>
         </div>
 
-        <p>You have been requested to verify the following donation receipts:</p>
+    <p style="font-size: 18px; margin-bottom: 25px;">You have been requested to verify the following donation
+        receipts:</p>
 
         <div th:each="donation : ${donations}"
-            style="margin-bottom: 20px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 4px;">
-            <div style="margin-bottom: 15px;">
-                <h3 style="color: #4a5568; margin-bottom: 10px;">Donation Details</h3>
-                <table style="width: 100%; border-collapse: collapse;">
+             style="margin-bottom: 30px; padding: 25px; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+            <div style="margin-bottom: 25px;">
+                <h3 style="color: #4a5568; margin-bottom: 15px; font-size: 22px;">Donation Details</h3>
+                <table style="width: 100%; border-collapse: collapse; font-size: 17px;">
                     <tr>
-                        <td style="padding: 8px 0; color: #718096;"><strong>Donor Organization:</strong></td>
-                        <td style="padding: 8px 0;" th:text="${donation.user.displayName}"></td>
+                        <td style="padding: 12px 0; color: #718096; font-weight: bold; width: 40%;">Donor
+                            Organization:
+                        </td>
+                        <td style="padding: 12px 0;" th:text="${donation.user.displayName}"></td>
                     </tr>
                     <tr>
-                        <td style="padding: 8px 0; color: #718096;"><strong>Donor Email:</strong></td>
-                        <td style="padding: 8px 0;" th:text="${donorEmail}"></td>
+                        <td style="padding: 12px 0; color: #718096; font-weight: bold;">Donor Email:</td>
+                        <td style="padding: 12px 0;" th:text="${donorEmail}"></td>
                     </tr>
                     <tr>
-                        <td style="padding: 8px 0; color: #718096;"><strong>Recipient Organization:</strong></td>
-                        <td style="padding: 8px 0;" th:text="${donation.exemptOrgName}"></td>
+                        <td style="padding: 12px 0; color: #718096; font-weight: bold;">Recipient Organization:</td>
+                        <td style="padding: 12px 0;" th:text="${donation.exemptOrgName}"></td>
                     </tr>
                     <tr>
-                        <td style="padding: 8px 0; color: #718096;"><strong>Date:</strong></td>
-                        <td style="padding: 8px 0;"
+                        <td style="padding: 12px 0; color: #718096; font-weight: bold;">Date:</td>
+                        <td style="padding: 12px 0;"
                             th:text="${#temporals.format(donation.donationDate, 'MMMM d, yyyy')}"></td>
                     </tr>
                     <tr>
-                        <td style="padding: 8px 0; color: #718096;"><strong>Items:</strong></td>
-                        <td style="padding: 8px 0;">
-                            <table style="width: 100%; border-collapse: collapse; margin-top: 4px;">
+                        <td style="padding: 12px 0; color: #718096; font-weight: bold;">Items:</td>
+                        <td style="padding: 12px 0;">
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 16px;">
                                 <thead>
                                     <tr>
                                         <th
-                                            style="text-align: left; padding: 4px 8px; background-color: #f7fafc; border: 1px solid #e2e8f0;">
+                                                style="text-align: left; padding: 10px 12px; background-color: #f7fafc; border: 1px solid #e2e8f0; font-size: 16px;">
                                             Item</th>
                                         <th
-                                            style="text-align: center; padding: 4px 8px; background-color: #f7fafc; border: 1px solid #e2e8f0;">
+                                                style="text-align: center; padding: 10px 12px; background-color: #f7fafc; border: 1px solid #e2e8f0; font-size: 16px;">
                                             Quantity</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr th:each="item : ${donation.donationItems}">
-                                        <td style="padding: 4px 8px; border: 1px solid #e2e8f0;"
+                                        <td style="padding: 10px 12px; border: 1px solid #e2e8f0;"
                                             th:text="${item.itemName}"></td>
-                                        <td style="text-align: center; padding: 4px 8px; border: 1px solid #e2e8f0;"
+                                        <td style="text-align: center; padding: 10px 12px; border: 1px solid #e2e8f0;"
                                             th:text="${item.quantity}"></td>
                                     </tr>
                                 </tbody>
@@ -70,22 +76,32 @@
             </div>
 
             <a th:href="${donationUrls.get(donation.receiptToken)}"
-                style="display: inline-block; padding: 10px 20px; background-color: #6c55ec; color: white; text-decoration: none; border-radius: 4px;">
+               style="display: inline-block; padding: 14px 28px; background-color: white; color: #1e8449; text-decoration: none; border-radius: 6px; border: 2px solid #1e8449; font-weight: 600; font-size: 18px; margin-top: 10px;">
                 Verify This Receipt
             </a>
         </div>
 
-        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-            <p style="color: #718096; font-size: 0.9em; margin: 0;">
-                This email was sent from a no-reply address. For any questions or responses, please contact the donor directly at 
-                <span style="color: #4a5568; font-weight: 500;" th:text="${donorEmail}"></span>.
+    <!-- New CTA Section -->
+    <div style="margin-top: 40px; padding: 30px; background-color: #f8fafc; border-radius: 8px; text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+        <h3 style="color: #2d3748; margin-bottom: 15px; font-size: 24px;">Not a WellFed User?</h3>
+        <p style="color: #4a5568; margin-bottom: 25px; font-size: 18px;">Join our platform to streamline your donation
+            management process!</p>
+        <a href="https://wellfed.io/signup"
+           style="display: inline-block; padding: 16px 32px; background-color: #1e8449; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; box-shadow: 0 4px 8px rgba(30, 132, 73, 0.2); font-size: 18px;">
+            Sign Up Today
+        </a>
+    </div>
+
+    <div style="margin-top: 40px; padding-top: 25px; border-top: 1px solid #e2e8f0;">
+        <p style="color: #718096; font-size: 16px; margin: 0;">
+                This email was sent from a no-reply address. For any questions or responses, please contact the donor directly at
+            <span style="color: #4a5568; font-weight: 600;" th:text="${donorEmail}"></span>.
             </p>
         </div>
 
-        <p style="color: #718096; font-size: 0.9em; margin-top: 20px;">
+    <p style="color: #718096; font-size: 16px; margin-top: 25px;">
             If you did not expect this verification request, please ignore this email.
         </p>
-        
     </div>
 </body>
 
