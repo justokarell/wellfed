@@ -347,22 +347,22 @@ public class ProfileService {
             createdDirs.add(monthPath);
         }
 
-        // Format date for filename (YYYY-MM-DD_HH-MM-SS)
+        // Format date for filename (YYYY-MM-DD)
         String dateTime = donation.getDonationDate()
                 .atZone(java.time.ZoneId.systemDefault())
-                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
         // Sanitize organization name for filename (remove special chars)
         String safeOrgName = donation.getExemptOrgName()
                 .replaceAll("[^a-zA-Z0-9]", "_")
                 .replaceAll("_+", "_");
 
-        // Create filename: OrgName_Date_Time_ExtId.pdf
+        // Create filename: Date_OrgName_ExtId.pdf
         // Including the extId at the end ensures uniqueness
         String fileName = String.format("%s/%s_%s_%s.pdf",
                 monthPath.substring(0, monthPath.length() - 1), // Remove trailing slash
-                safeOrgName,
                 dateTime,
+                safeOrgName,
                 UUID.randomUUID().toString().substring(0, 8) // Use first 8 chars of extId for uniqueness
         );
 
