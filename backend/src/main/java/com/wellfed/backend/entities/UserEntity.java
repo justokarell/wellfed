@@ -63,4 +63,6 @@ public class UserEntity extends AbstractEntity {
     @Column(columnDefinition = "jsonb")
     @JdbcTypeCode(SqlTypes.JSON)
     private Set<String> nonProfitCcEmails;
+
+    private String stripePaymentId;
 }
