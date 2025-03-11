@@ -95,7 +95,7 @@ public class DonationReceiptService {
 
     private void bulkDeleteReceipts(String firebaseUid, DonationReceiptRequestDTO donationReceiptRequestDTO) {
         // See if user exists
-        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+        userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         List<DonationEventEntity> donations = donationEventRepository.findAllByExtIdIn(
@@ -118,31 +118,83 @@ public class DonationReceiptService {
             }
         }
 
-        // Track successful deletions from S3 to handle rollback if needed
-        List<String> deletedKeys = new ArrayList<>();
-        List<DonationEventEntity> deletedDonations = new ArrayList<>();
-
         try {
             // Process each donation
             for (DonationEventEntity donation : donations) {
-                // Delete receipt form from S3 if it exists
+                // If receipt form exists, replace it with a watermarked version
                 if (donation.getReceiptFormUrl() != null) {
-                    awsService.deleteFromS3(donation.getReceiptFormUrl());
-                    deletedKeys.add(donation.getReceiptFormUrl());
-                }
+                    try {
+                        // Get the original HTML content
+                        byte[] originalContent = awsService.downloadFromS3(donation.getReceiptFormUrl());
+                        String originalHtml = new String(originalContent, StandardCharsets.UTF_8);
 
-                deletedDonations.add(donation);
+                        // Apply watermark and disable javascript
+                        String modifiedHtml = createDeletedReceiptHtml(originalHtml);
+
+                        // Upload the modified version to S3 with the same key
+                        awsService.uploadToS3(
+                                modifiedHtml.getBytes(StandardCharsets.UTF_8),
+                                donation.getReceiptFormUrl(),
+                                "text/html"
+                        );
+                    } catch (Exception e) {
+                        log.error("Failed to modify receipt form for deletion", e);
+                        throw new CustomRuntimeException("Failed to process receipt for deletion: " + e.getMessage());
+                    }
+                }
             }
 
-            // All S3 deletions successful, now delete from database
-            donationEventRepository.deleteAll(deletedDonations);
+            // All S3 replacements successful, now delete from database
+            donationEventRepository.deleteAll(donations);
 
         } catch (Exception e) {
             log.error("Failed to delete receipts", e);
-            // No need for rollback of S3 deletions as they're idempotent
-            // and we're not creating anything new that needs to be cleaned up
             throw new CustomRuntimeException("Failed to delete receipts: " + e.getMessage());
         }
+    }
+
+    /**
+     * Creates a "deleted" version of a receipt HTML by adding a watermark,
+     * disabling interactive elements, and adding a deletion notice.
+     *
+     * @param originalHtml The original receipt HTML content
+     * @return Modified HTML with watermark and disabled functionality
+     */
+    private String createDeletedReceiptHtml(String originalHtml) {
+        // Create watermark and deleted message HTML
+        String watermarkHtml =
+                "<div style=\"position: fixed; top: 0; left: 0; width: 100%; height: 100%; " +
+                        "display: flex; justify-content: center; align-items: center; pointer-events: none; z-index: 1000;\">" +
+                        "<div style=\"font-size: 5rem; font-weight: bold; color: rgba(255, 0, 0, 0.2); " +
+                        "transform: rotate(-45deg); white-space: nowrap; text-align: center; line-height: 1.2;\">" +
+                        "THIS RECEIPT HAS BEEN<br>DELETED BY THE<br>DONOR ORGANIZATION</div></div>";
+
+        String deletedMessageHtml =
+                "<div style=\"background-color: #ffebee; border-left: 4px solid #f44336; " +
+                        "padding: 1rem; margin: 2rem 0; color: #b71c1c;\">" +
+                        "<h2>This receipt has been deleted by the donor organization</h2>" +
+                        "<p>This donation receipt is no longer available for verification. " +
+                        "Please contact the donor organization if you need further information.</p></div>";
+
+        // Remove JavaScript by removing script tags
+        String modifiedHtml = originalHtml.replaceAll("<script[\\s\\S]*?</script>", "");
+
+        // Disable form elements
+        modifiedHtml = modifiedHtml.replace("<input ", "<input disabled ");
+        modifiedHtml = modifiedHtml.replace("<button ", "<button disabled ");
+
+        // Add watermark after body tag
+        modifiedHtml = modifiedHtml.replace("<body>", "<body>" + watermarkHtml);
+
+        // Add deleted message after container div
+        modifiedHtml = modifiedHtml.replace("<div class=\"container\">",
+                "<div class=\"container\">" + deletedMessageHtml);
+
+        // Change title to indicate deletion
+        modifiedHtml = modifiedHtml.replace("<title>Donation Receipt Verification</title>",
+                "<title>Donation Receipt - DELETED</title>");
+
+        return modifiedHtml;
     }
 
     @Transactional
