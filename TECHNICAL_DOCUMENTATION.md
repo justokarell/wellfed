@@ -145,8 +145,8 @@ This section provides a detailed walkthrough of the entire user signup process, 
 ```
 +-------------------+      +-------------------+      +-------------------+
 |                   |      |                   |      |                   |
-|  Frontend Form    +----->+  Firebase Auth   +----->+  Backend API      |
-|  (Next.js)        |      |                  |      |  (Spring Boot)    |
+|  Frontend Form    +----->+  Firebase Auth   +-----> +  Backend API      |
+|  (Next.js)        |      |                   |      |  (Spring Boot)    |
 |                   |      |                   |      |                   |
 +-------------------+      +-------------------+      +-------------------+
         |                          |                          |
