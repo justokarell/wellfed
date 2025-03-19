@@ -1,0 +1,95 @@
+package com.wellfed.backend.controllers;
+
+import com.stripe.model.Event;
+import com.stripe.model.checkout.Session;
+import com.wellfed.backend.exceptions.CustomRuntimeException;
+import com.wellfed.backend.services.StripeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/payment")
+@CrossOrigin(
+        origins = "${frontend.url}",
+        allowedHeaders = {"Accept-Encoding", "Content-Type", "Stripe-Signature"},
+        exposedHeaders = {"Content-Encoding"}
+)
+public class StripeController {
+    private static final Logger log = LoggerFactory.getLogger(StripeController.class);
+
+    @Autowired
+    private StripeService stripeService;
+
+    /**
+     * Creates a checkout session for the authenticated user
+     *
+     * @param authentication The authentication object containing the user's Firebase UID
+     * @param requestBody    The request body containing the price ID
+     * @return The checkout session URL
+     */
+    @PostMapping("/create-checkout-session")
+    public ResponseEntity<?> createCheckoutSession(
+            Authentication authentication,
+            @RequestBody Map<String, String> requestBody) {
+
+        try {
+            String firebaseUid = authentication.getPrincipal().toString();
+            String priceId = requestBody.get("priceId");
+
+            log.info("Creating checkout session for user {} with price ID {}", firebaseUid, priceId);
+
+            // Use the service method that includes subscription check
+            Map<String, Object> result = stripeService.createCheckoutSession(firebaseUid, priceId);
+
+            return ResponseEntity.ok(result);
+        } catch (CustomRuntimeException e) {
+            log.error("Error creating checkout session", e);
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    /**
+     * Handles Stripe webhook events
+     *
+     * @param payload   The webhook payload
+     * @param sigHeader The Stripe signature header
+     * @return A response indicating the event was received
+     */
+    @PostMapping("/webhook")
+    public ResponseEntity<String> handleWebhook(
+            @RequestBody String payload,
+            @RequestHeader("Stripe-Signature") String sigHeader) {
+
+        try {
+            Event event = stripeService.handleWebhookEvent(payload, sigHeader);
+            log.info("Successfully processed webhook event: {}", event.getType());
+            return ResponseEntity.ok("Webhook processed successfully");
+        } catch (Exception e) {
+            log.error("Error processing webhook", e);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Error processing webhook: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Checks if the current user has an active subscription
+     *
+     * @param authentication The authentication object containing the user's Firebase UID
+     * @return Subscription status information
+     */
+    @GetMapping("/subscription-status")
+    public ResponseEntity<Map<String, Object>> getSubscriptionStatus(Authentication authentication) {
+        String firebaseUid = authentication.getPrincipal().toString();
+        Map<String, Object> subscriptionStatus = stripeService.getSubscriptionStatus(firebaseUid);
+        return ResponseEntity.ok(subscriptionStatus);
+    }
+
+} 
