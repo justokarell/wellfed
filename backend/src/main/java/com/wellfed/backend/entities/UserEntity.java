@@ -65,4 +65,6 @@ public class UserEntity extends AbstractEntity {
     private Set<String> nonProfitCcEmails;
 
     private String stripePaymentId;
+
+    private String stripeCustomerId;
 }

@@ -21,6 +21,10 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     Optional<UserEntity> findByEmail(String email);
 
+    Optional<UserEntity> findByStripePaymentId(String stripePaymentId);
+
+    Optional<UserEntity> findByStripeCustomerId(String stripeCustomerId);
+
     @Query("SELECT u.businessStatus FROM UserEntity u WHERE u.firebaseUid = :firebaseUid")
     Optional<BusinessStatus> findBusinessStatusByFirebaseUid(String firebaseUid);
 
