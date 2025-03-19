@@ -81,6 +81,9 @@ dependencies {
 	implementation 'commons-codec:commons-codec:1.18.0'
 	implementation 'com.google.auth:google-auth-library-oauth2-http:1.31.0'
 
+	// Stripe
+	implementation 'com.stripe:stripe-java:28.4.0'
+
 }
 
 
