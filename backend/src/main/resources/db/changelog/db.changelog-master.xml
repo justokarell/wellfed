@@ -24,5 +24,6 @@
     <include file="/db/changelog/2_2025/1739746609_add_ein_unique_constraint_to_exempt_org_table.xml"/>
     <include file="db/changelog/2_2025/1739759131_rename_is_online_column.xml"/>
     <include file="db/changelog/3_2025/1741664947_add_stripe_payment_id_to_users.xml"/>
+    <include file="db/changelog/3_2025/1741752139_add_stripe_customer_id_to_users.xml"/>
 
 </databaseChangeLog>
