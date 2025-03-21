@@ -1,19 +1,8 @@
 package com.wellfed.backend.services;
 
-import com.stripe.Stripe;
-import com.stripe.exception.SignatureVerificationException;
-import com.stripe.exception.StripeException;
-import com.stripe.model.Event;
-import com.stripe.model.Invoice;
-import com.stripe.model.Subscription;
-import com.stripe.model.SubscriptionItem;
-import com.stripe.model.checkout.Session;
-import com.stripe.net.Webhook;
-import com.stripe.param.checkout.SessionCreateParams;
-import com.wellfed.backend.entities.UserEntity;
-import com.wellfed.backend.exceptions.CustomRuntimeException;
-import com.wellfed.backend.exceptions.UserNotFoundException;
-import com.wellfed.backend.repositories.UserRepository;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,11 +13,23 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.PostConstruct;
+import com.stripe.Stripe;
+import com.stripe.exception.SignatureVerificationException;
+import com.stripe.exception.StripeException;
+import com.stripe.model.Event;
+import com.stripe.model.Invoice;
+import com.stripe.model.Subscription;
+import com.stripe.model.checkout.Session;
+import com.stripe.net.Webhook;
+import com.stripe.param.checkout.SessionCreateParams;
+import com.wellfed.backend.dtosToFrontend.StripeCheckoutResponseDTO;
+import com.wellfed.backend.entities.UserEntity;
+import com.wellfed.backend.exceptions.CustomRuntimeException;
+import com.wellfed.backend.exceptions.UserNotFoundException;
+import com.wellfed.backend.exceptions.StripeInactiveSubscriptionException;
+import com.wellfed.backend.repositories.UserRepository;
 
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class StripeService {
@@ -56,29 +57,30 @@ public class StripeService {
      *
      * @param firebaseUid The Firebase UID of the user
      * @param priceId     The Stripe price ID for the product
-     * @return A map containing the checkout session URL or a message if the user already has an active subscription
+     * @return A DTO containing the checkout session URL or a message if the user already has an active subscription
      */
-    public Map<String, Object> createCheckoutSession(String firebaseUid, String priceId) {
+    public StripeCheckoutResponseDTO createCheckoutSession(String firebaseUid, String priceId) {
         if (StringUtils.isBlank(priceId)) {
             throw new CustomRuntimeException("Price ID cannot be null or empty");
         }
 
+        UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        StripeCheckoutResponseDTO stripeCheckoutResponseDTO = new StripeCheckoutResponseDTO();
+
         // Check if user already has an active subscription using the non-cached method
-        Map<String, Object> subscriptionStatus = getSubscriptionStatusInternal(firebaseUid);
-        boolean hasActiveSubscription = (boolean) subscriptionStatus.getOrDefault("hasActiveSubscription", false);
+        boolean hasActiveSubscription = getSubscriptionStatusInternal(firebaseUid);
 
         if (hasActiveSubscription) {
             log.info("User {} already has an active subscription", firebaseUid);
-            Map<String, Object> response = new HashMap<>();
-            response.put("alreadySubscribed", true);
-            response.put("message", "You already have an active subscription");
-            return response;
+            stripeCheckoutResponseDTO.setAlreadySubscribed(true);
+            stripeCheckoutResponseDTO.setMessage("You already have an active subscription");
+            stripeCheckoutResponseDTO.setUrl(null);
+            return stripeCheckoutResponseDTO;
         }
 
         try {
-            UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
-                    .orElseThrow(() -> new UserNotFoundException("User not found"));
-
             // Set up success and cancel URLs
             String successUrl = frontendUrl + "/payment/success?session_id={CHECKOUT_SESSION_ID}";
             String cancelUrl = frontendUrl + "/payment/cancel?session_id={CHECKOUT_SESSION_ID}";
@@ -105,11 +107,11 @@ public class StripeService {
             // Create the checkout session
             Session session = Session.create(paramsBuilder.build());
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("alreadySubscribed", false);
-            response.put("url", session.getUrl());
+            stripeCheckoutResponseDTO.setAlreadySubscribed(false);
+            stripeCheckoutResponseDTO.setUrl(session.getUrl());
+            stripeCheckoutResponseDTO.setMessage(null);
 
-            return response;
+            return stripeCheckoutResponseDTO;
         } catch (StripeException e) {
             log.error("Error creating checkout session", e);
             throw new CustomRuntimeException("Failed to create checkout session: " + e.getMessage());
@@ -284,15 +286,43 @@ public class StripeService {
             return;
         }
 
-        log.info("Subscription updated: {}", subscription.getId());
-
-        // Find user by subscription ID and update cache
-        UserEntity user = userRepository.findByStripePaymentId(subscription.getId()).orElse(null);
-        if (user != null) {
-            // Clear cache for this user
-            clearSubscriptionStatusCache(user.getFirebaseUid());
-            log.info("Cleared subscription cache for user: {}", user.getEmail());
+        String subscriptionId = subscription.getId();
+        if (subscriptionId == null) {
+            log.error("No subscription ID found in updated subscription event");
+            return;
         }
+
+        // Find user by subscription ID
+        UserEntity user = userRepository.findByStripePaymentId(subscriptionId).orElse(null);
+        if (user == null) {
+            log.error("Could not find user for subscription ID: {}", subscriptionId);
+            return;
+        }
+
+        boolean userUpdated = false;
+
+        // Update customer ID if it's available and different
+        String customerId = subscription.getCustomer();
+        if (customerId != null && !customerId.equals(user.getStripeCustomerId())) {
+            user.setStripeCustomerId(customerId);
+            log.info("Updated user {} with customer ID {}", user.getEmail(), customerId);
+            userUpdated = true;
+        }
+
+        // Check subscription status
+        String status = subscription.getStatus();
+        if ("canceled".equals(status) || "unpaid".equals(status) || "incomplete_expired".equals(status)) {
+            log.info("Subscription {} status changed to {}, may need to limit access", subscriptionId, status);
+        }
+
+        // Save user if any updates were made
+        if (userUpdated) {
+            userRepository.save(user);
+        }
+
+        // Clear cache for this user regardless of updates
+        clearSubscriptionStatusCache(user.getFirebaseUid());
+        log.info("Cleared subscription cache for user: {}", user.getEmail());
     }
 
     /**
@@ -307,15 +337,42 @@ public class StripeService {
             return;
         }
 
-        log.info("Subscription deleted: {}", subscription.getId());
+        String subscriptionId = subscription.getId();
+        if (subscriptionId == null) {
+            log.error("No subscription ID found in deleted subscription event");
+            return;
+        }
 
         // Find user by subscription ID
-        UserEntity user = userRepository.findByStripePaymentId(subscription.getId()).orElse(null);
-        if (user != null) {
-            // Clear cache for this user
-            clearSubscriptionStatusCache(user.getFirebaseUid());
-            log.info("Cleared subscription cache for user: {}", user.getEmail());
+        UserEntity user = userRepository.findByStripePaymentId(subscriptionId).orElse(null);
+        if (user == null) {
+            // Try to find by customer ID if available
+            String customerId = subscription.getCustomer();
+            if (customerId != null) {
+                user = userRepository.findByStripeCustomerId(customerId).orElse(null);
+            }
+
+            if (user == null) {
+                log.error("Could not find user for subscription ID: {} or customer ID: {}",
+                        subscriptionId, subscription.getCustomer());
+                return;
+            }
         }
+
+        // Check if this is the active subscription for the user
+        if (subscriptionId.equals(user.getStripePaymentId())) {
+            // This is the active subscription being deleted, so mark it as inactive
+            // Don't remove the ID completely so we can still reference it for history
+            log.info("User {} active subscription {} was deleted", user.getEmail(), subscriptionId);
+
+        }
+
+        // Save user changes
+        userRepository.save(user);
+
+        // Clear cache for this user
+        clearSubscriptionStatusCache(user.getFirebaseUid());
+        log.info("Cleared subscription cache for user: {}", user.getEmail());
     }
 
     /**
@@ -358,7 +415,7 @@ public class StripeService {
      * @return A map containing subscription status information
      */
     @Cacheable(value = "subscriptionStatus", key = "#firebaseUid", unless = "#result == null")
-    public Map<String, Object> getSubscriptionStatus(String firebaseUid) {
+    public boolean getSubscriptionStatus(String firebaseUid) {
         return getSubscriptionStatusInternal(firebaseUid);
     }
 
@@ -369,67 +426,28 @@ public class StripeService {
      * @param firebaseUid The Firebase UID of the user
      * @return A map containing subscription status information
      */
-    private Map<String, Object> getSubscriptionStatusInternal(String firebaseUid) {
+    private boolean getSubscriptionStatusInternal(String firebaseUid) {
         try {
             UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                     .orElseThrow(() -> new UserNotFoundException("User not found"));
 
             String subscriptionId = user.getStripePaymentId();
-            if (subscriptionId == null || subscriptionId.isEmpty()) {
-                return Map.of(
-                        "hasActiveSubscription", false,
-                        "message", "No subscription found"
-                );
-            }
-
-            // Check if the ID is a subscription ID (starts with "sub_")
-            if (!subscriptionId.startsWith("sub_")) {
-                return Map.of(
-                        "hasActiveSubscription", false,
-                        "message", "Invalid subscription ID format"
-                );
+            if (subscriptionId == null || !subscriptionId.startsWith("sub_")) {
+                throw new StripeInactiveSubscriptionException("No subscription or inactive subscription found");
             }
 
             // Retrieve the subscription from Stripe
             Subscription subscription = Subscription.retrieve(subscriptionId);
 
-            boolean isActive = "active".equals(subscription.getStatus());
-            long currentPeriodEnd = subscription.getCurrentPeriodEnd();
-            boolean cancelAtPeriodEnd = subscription.getCancelAtPeriodEnd();
+            return "active".equals(subscription.getStatus());
 
-            Map<String, Object> result = new HashMap<>();
-            result.put("hasActiveSubscription", isActive);
-            result.put("subscriptionStatus", subscription.getStatus());
-            result.put("currentPeriodEnd", currentPeriodEnd);
-            result.put("currentPeriodEndDate", Instant.ofEpochSecond(currentPeriodEnd).toString());
-            result.put("cancelAtPeriodEnd", cancelAtPeriodEnd);
-
-            if (subscription.getItems() != null && subscription.getItems().getData() != null && !subscription.getItems().getData().isEmpty()) {
-                SubscriptionItem item = subscription.getItems().getData().get(0);
-                if (item.getPrice() != null) {
-                    result.put("planId", item.getPrice().getId());
-                    result.put("planName", item.getPrice().getNickname());
-                    result.put("planAmount", item.getPrice().getUnitAmount());
-                    result.put("planCurrency", item.getPrice().getCurrency());
-                    result.put("planInterval", item.getPrice().getRecurring().getInterval());
-                }
-            }
-
-            return result;
-        } catch (UserNotFoundException e) {
-            throw e;
         } catch (StripeException e) {
             log.error("Error retrieving subscription", e);
-            return Map.of(
-                    "hasActiveSubscription", false,
-                    "error", "Failed to retrieve subscription: " + e.getMessage()
-            );
+            throw new CustomRuntimeException("Failed to retrieve subscription");
         } catch (Exception e) {
             log.error("Unexpected error checking subscription status", e);
-            return Map.of(
-                    "hasActiveSubscription", false,
-                    "error", "Unexpected error: " + e.getMessage()
-            );
+            throw new CustomRuntimeException("Unexpected error checking subscription status");
+
         }
     }
 } 
