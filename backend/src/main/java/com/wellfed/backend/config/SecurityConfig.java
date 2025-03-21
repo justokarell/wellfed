@@ -71,6 +71,14 @@ public class SecurityConfig {
         authenticatedConfig.setAllowCredentials(true);
         source.registerCorsConfiguration("/api/**", authenticatedConfig);
 
+        // Add Stripe webhook CORS configuration
+        CorsConfiguration stripeWebhookConfig = new CorsConfiguration();
+        stripeWebhookConfig.setAllowedOrigins(Arrays.asList("*"));  // Stripe can call from various IPs
+        stripeWebhookConfig.setAllowedMethods(Arrays.asList("POST", "OPTIONS"));
+        stripeWebhookConfig.setAllowedHeaders(Arrays.asList("Content-Type", "Stripe-Signature"));
+        stripeWebhookConfig.setAllowCredentials(false);
+        source.registerCorsConfiguration("/api/payment/webhook", stripeWebhookConfig);
+
         return source;
     }
 
@@ -82,6 +90,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/api/donation-receipts/ext-confirm").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/donation-receipts/ext-confirm").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/payment/webhook").permitAll()  // Allow Stripe webhook calls
                 .requestMatchers("/api/donation-locations/**").authenticated()
                 .requestMatchers("/api/donate/**").authenticated()
                 .requestMatchers("/api/profile/**").authenticated()

@@ -2,6 +2,7 @@ package com.wellfed.backend.controllers;
 
 import com.wellfed.backend.dtosFromFrontend.DonationRequestDTO;
 import com.wellfed.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
+import com.wellfed.backend.security.RequiresSubscription;
 import com.wellfed.backend.services.DonationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,7 @@ public class DonationController {
     private DonationService donationService;
 
     @PostMapping("/create-donation")
+    @RequiresSubscription
     public ResponseEntity<?> createDonation(@RequestBody DonationRequestDTO donationRequest, Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
         donationService.createDonationEntryPoint(donationRequest, firebaseUid);

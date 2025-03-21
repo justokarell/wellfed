@@ -4,6 +4,7 @@ import com.wellfed.backend.dtosFromFrontend.NonProfitProfileOverviewUpdateDTO;
 import com.wellfed.backend.dtosFromFrontend.UpdateInventoryRequestDTO;
 import com.wellfed.backend.dtosToFrontend.NonProfitProfileOverviewResponseDTO;
 import com.wellfed.backend.projections.InventoryItemsResponseProjection;
+import com.wellfed.backend.security.RequiresSubscription;
 import com.wellfed.backend.services.ProfileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +32,7 @@ public class ProfileController {
     private ProfileService profileService;
 
     @GetMapping("/inventory-list")
+    @RequiresSubscription
     public ResponseEntity<List<InventoryItemsResponseProjection>> getInventoryList(Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
         List<InventoryItemsResponseProjection> inventoryItems = profileService.getInventoryItemsEntryPoint(firebaseUid);
@@ -38,6 +40,7 @@ public class ProfileController {
     }
 
     @PostMapping("/update-inventory")
+    @RequiresSubscription
     public ResponseEntity<?> updateInventory(
             @RequestBody List<UpdateInventoryRequestDTO> updateRequest,
             Authentication authentication) {
@@ -49,6 +52,7 @@ public class ProfileController {
     }
 
     @GetMapping("/donation-history")
+    @RequiresSubscription
     public ResponseEntity<Map<String, Object>> getDonationHistory(
             Authentication authentication,
             @RequestParam(defaultValue = "0") int page,
@@ -60,6 +64,7 @@ public class ProfileController {
     }
 
     @GetMapping("/donation-history-download")
+    @RequiresSubscription
     public ResponseEntity<byte[]> getAllDonationHistory(
             Authentication authentication,
             @RequestParam(required = false) String startDate,
@@ -76,6 +81,7 @@ public class ProfileController {
     }
 
     @GetMapping("/nonprofit-overview-details")
+    @RequiresSubscription
     public ResponseEntity<NonProfitProfileOverviewResponseDTO> getNonprofitCcList(Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
         NonProfitProfileOverviewResponseDTO nonProfitProfileOverviewResponseDTO = profileService.getNonprofitOverviewPageDetailsEntryPoint(firebaseUid);
@@ -83,6 +89,7 @@ public class ProfileController {
     }
 
     @PostMapping("/update-nonprofit-overview-details")
+    @RequiresSubscription
     public ResponseEntity<Void> updateNonprofitCcList(
             @RequestBody NonProfitProfileOverviewUpdateDTO nonProfitProfileOverviewUpdateDTO,
             Authentication authentication) {

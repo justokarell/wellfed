@@ -2,6 +2,7 @@ package com.wellfed.backend.controllers;
 
 import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.exceptions.InvalidAddressException;
+import com.wellfed.backend.exceptions.StripeInactiveSubscriptionException;
 import com.wellfed.backend.exceptions.UserAlreadyExistsException;
 import com.wellfed.backend.exceptions.UserNotFoundException;
 import com.wellfed.backend.exceptions.ExemptOrgNotFoundException;
@@ -61,6 +62,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(StripeInactiveSubscriptionException.class)
+    public ResponseEntity<?> handleInactiveSubscription(StripeInactiveSubscriptionException e) {
+        return ResponseEntity
+                .status(HttpStatus.PAYMENT_REQUIRED)
+                .body(new ErrorResponse(e.getMessage()));
     }
 
     private record ErrorResponse(String message) {}

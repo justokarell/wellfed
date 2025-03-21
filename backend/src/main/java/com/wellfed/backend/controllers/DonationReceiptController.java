@@ -1,6 +1,7 @@
 package com.wellfed.backend.controllers;
 
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
+import com.wellfed.backend.security.RequiresSubscription;
 import com.wellfed.backend.services.DonationReceiptService;
 import com.wellfed.backend.dtosFromFrontend.DonationReceiptRequestDTO;
 import com.wellfed.backend.dtosFromFrontend.DonationReceiptExternalVerificationDTO;
@@ -25,6 +26,7 @@ public class DonationReceiptController {
     }
 
     @PostMapping("/bulk-validate")
+    @RequiresSubscription
     public ResponseEntity<Void> generateBulkReceiptWebform(Authentication authentication, @RequestBody DonationReceiptRequestDTO request) {
         String firebaseUid = authentication.getPrincipal().toString();
         donationReceiptService.generateAndSendBulkReceiptsEntryPoint(firebaseUid, request);
@@ -32,6 +34,7 @@ public class DonationReceiptController {
     }
 
     @PostMapping("/bulk-delete")
+    @RequiresSubscription
     public ResponseEntity<Void> bulkDeleteReceipts(Authentication authentication, @RequestBody DonationReceiptRequestDTO request) {
         String firebaseUid = authentication.getPrincipal().toString();
         donationReceiptService.bulkDeleteReceiptsEntryPoint(firebaseUid, request);
@@ -57,6 +60,7 @@ public class DonationReceiptController {
     }
 
     @PostMapping("/self-verify")
+    @RequiresSubscription
     public ResponseEntity<Void> manuallyVerifyReceipts(Authentication authentication, @RequestBody DonationReceiptRequestDTO request) {
         String firebaseUid = authentication.getPrincipal().toString();
         donationReceiptService.generateAndConfirmBulkReceiptsManuallyEntryPoint(firebaseUid, request);

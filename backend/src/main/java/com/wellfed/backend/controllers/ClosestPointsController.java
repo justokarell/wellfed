@@ -1,6 +1,7 @@
 package com.wellfed.backend.controllers;
 
 import com.wellfed.backend.dtosToFrontend.ExemptOrgFrontEndResponseDTO;
+import com.wellfed.backend.security.RequiresSubscription;
 import com.wellfed.backend.services.ClosestPointsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,7 @@ public class ClosestPointsController {
     private ClosestPointsService closestPointsService;
 
     @GetMapping("/nearby")
+    @RequiresSubscription
     public ResponseEntity<ExemptOrgFrontEndResponseDTO> getNearbyLocations(Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
         ExemptOrgFrontEndResponseDTO locations = closestPointsService.findNearbyLocationsEntryPoint(firebaseUid);
@@ -31,6 +33,7 @@ public class ClosestPointsController {
     }
 
     @GetMapping("/bounds")
+    @RequiresSubscription
     public ResponseEntity<ExemptOrgFrontEndResponseDTO> getLocationsInBounds(
             @RequestParam double north,
             @RequestParam double south,

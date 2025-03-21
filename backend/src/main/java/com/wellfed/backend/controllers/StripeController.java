@@ -1,19 +1,25 @@
 package com.wellfed.backend.controllers;
 
-import com.stripe.model.Event;
-import com.stripe.model.checkout.Session;
-import com.wellfed.backend.exceptions.CustomRuntimeException;
-import com.wellfed.backend.services.StripeService;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashMap;
-import java.util.Map;
+import com.stripe.model.Event;
+import com.wellfed.backend.dtosToFrontend.StripeCheckoutResponseDTO;
+import com.wellfed.backend.exceptions.CustomRuntimeException;
+import com.wellfed.backend.services.StripeService;
 
 @RestController
 @RequestMapping("/api/payment")
@@ -47,7 +53,7 @@ public class StripeController {
             log.info("Creating checkout session for user {} with price ID {}", firebaseUid, priceId);
 
             // Use the service method that includes subscription check
-            Map<String, Object> result = stripeService.createCheckoutSession(firebaseUid, priceId);
+            StripeCheckoutResponseDTO result = stripeService.createCheckoutSession(firebaseUid, priceId);
 
             return ResponseEntity.ok(result);
         } catch (CustomRuntimeException e) {
@@ -86,9 +92,9 @@ public class StripeController {
      * @return Subscription status information
      */
     @GetMapping("/subscription-status")
-    public ResponseEntity<Map<String, Object>> getSubscriptionStatus(Authentication authentication) {
+    public ResponseEntity<Boolean> getSubscriptionStatus(Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
-        Map<String, Object> subscriptionStatus = stripeService.getSubscriptionStatus(firebaseUid);
+        boolean subscriptionStatus = stripeService.getSubscriptionStatus(firebaseUid);
         return ResponseEntity.ok(subscriptionStatus);
     }
 
