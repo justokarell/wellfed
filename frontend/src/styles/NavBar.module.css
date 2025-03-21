@@ -8,7 +8,6 @@
   border-bottom: none;
   z-index: 1000;
   padding: 1rem 0;
-  transition: background-color 0.3s ease;
 }
 
 .container {
@@ -122,7 +121,6 @@
   font-family: 'Inter var', sans-serif;
   font-size: 0.9375rem;
   font-weight: 500;
-  transition: all 0.2s ease;
   border-radius: 4px;
 }
 
@@ -274,7 +272,6 @@
   border-radius: 13px;
   background-color: #1e293b;
   cursor: pointer;
-  transition: background-color 0.3s ease;
   display: flex;
   align-items: center;
   padding: 0 3px;

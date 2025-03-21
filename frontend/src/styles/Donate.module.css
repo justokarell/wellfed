@@ -220,7 +220,6 @@
 
 .customMarker:hover {
     transform: scale(1.1);
-    transition: transform 0.1s ease-out;
 }
 
 .mapWrapper :global(.mapboxgl-popup) {
@@ -286,7 +285,6 @@
         z-index: 10;
         border-radius: 16px 16px 0 0;
         box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
-        transition: transform 0.3s ease;
         padding-top: 0.5rem;
     }
 
@@ -788,7 +786,6 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     cursor: pointer;
     font-size: 14px;
-    transition: all 0.2s ease;
 }
 
 .refreshButton:hover {
@@ -865,7 +862,6 @@
     border: 1px solid var(--card-border);
     border-radius: 4px;
     cursor: pointer;
-    transition: all 0.2s ease;
 }
 
 .clearFiltersButton:hover {
@@ -951,7 +947,6 @@
     gap: 0.5rem;
     padding: 0.5rem 1rem;
     cursor: pointer;
-    transition: background-color 0.2s;
     color: var(--text-primary);
 }
 
@@ -993,7 +988,6 @@
         1px 1px 0 #000,
         0 0 5px rgba(0, 0, 0, 0.5);
     cursor: pointer;
-    transition: transform 0.2s;
 }
 
 .userMarker:hover {
@@ -1025,7 +1019,6 @@
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.2s ease;
 }
 
 .postDonationButton:hover:not(.disabled) {
@@ -1059,7 +1052,6 @@
     border: none;
     border-radius: 6px;
     cursor: pointer;
-    transition: all 0.2s ease;
     font-weight: 500;
 }
 
@@ -1118,7 +1110,6 @@
     border-radius: 6px;
     color: var(--button-text);
     cursor: pointer;
-    transition: all 0.2s ease;
 }
 
 .modalClose:hover {
@@ -1240,7 +1231,6 @@
     border-radius: 4px;
     font-size: 0.75rem;
     cursor: pointer;
-    transition: all 0.2s ease;
     border: 1px solid var(--border-color);
     background: var(--card-background);
     color: var(--text-primary);

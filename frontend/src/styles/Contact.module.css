@@ -123,7 +123,6 @@
     border-radius: 16px;
     border: 1px solid var(--card-border);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease;
 }
 
 .form:hover {
@@ -172,7 +171,6 @@
     font-size: 1.1rem;
     resize: vertical;
     min-height: 180px;
-    transition: all 0.2s ease;
 }
 
 .formGroup textarea::placeholder {
@@ -197,7 +195,6 @@
     cursor: pointer;
     width: 100%;
     margin-top: 1rem;
-    transition: all 0.2s ease;
 }
 
 .submitButton:hover {
