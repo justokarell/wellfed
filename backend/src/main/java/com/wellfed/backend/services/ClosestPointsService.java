@@ -153,6 +153,7 @@ public class ClosestPointsService {
 
     private String getNteeCodeType(String nteeCode) {
         Map<String, String> nteeTypes = Map.ofEntries(
+                Map.entry("B94", "Parent & Teacher Groups"),
                 Map.entry("K30", "Food Programs"),
                 Map.entry("K31", "Food Bank"),
                 Map.entry("K35", "Soup Kitchen"),
