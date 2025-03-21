@@ -13,9 +13,14 @@ const PaymentCancel = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Check for session_id to confirm this is a legitimate cancel from Stripe
-        if (session_id || router.isReady) {
+        // Instead of checking authentication, we just check for session_id
+        if (session_id) {
+            // If we have a session ID, we consider this a legitimate cancellation
             setLoading(false);
+        } else if (router.isReady && !session_id) {
+            // Only redirect if router is ready and there's no session_id
+            // This prevents redirects during initial page load when query params aren't available yet
+            router.replace('/');
         }
     }, [router, session_id]);
 
