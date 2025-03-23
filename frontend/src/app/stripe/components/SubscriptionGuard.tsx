@@ -21,13 +21,14 @@ interface SubscriptionGuardProps {
  */
 const SubscriptionGuard: React.FC<SubscriptionGuardProps> = ({
                                                                  children,
-                                                                 title,
-                                                                 message,
+                                                                 title = "This feature requires a Subscription",
+                                                                 message = "Sign up below to get access to all WellFed features!",
                                                                  returnPath = '/',
-                                                                 returnButtonText,
+                                                                 returnButtonText = "Return to Home",
                                                                  fallback,
                                                                  loadingComponent
                                                              }) => {
+        
     const router = useRouter();
     const {isDarkMode} = useTheme();
     const {currentUser, loading: authLoading} = useAuth();
