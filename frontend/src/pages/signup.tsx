@@ -57,13 +57,27 @@ const Signup = () => {
                     <p className={styles.subtitle}>Join WellFed to help reduce food waste</p>
 
                     <SignupHandler formData={formData}>
-                        {(error, loading, verificationSent, handleSubmit) => {
+                        {(error, loading, verificationSent, handleSubmit, handleCheckout, checkoutLoading) => {
                             if (verificationSent) {
                                 return (
                                     <div className={styles.verificationMessage}>
                                         <p>A verification email from <strong>wellfed-cloud</strong> has been sent to <strong>{formData.email}</strong></p>
                                         <p>Please check your inbox and click the verification link to complete your registration.</p>
                                         <p className={styles.note}>Note: The email might take a few minutes to arrive. Don't forget to check your spam folder.</p>
+
+                                        <div className={styles.checkoutButtonContainer}>
+                                            <button
+                                                onClick={handleCheckout}
+                                                className={styles.checkoutButton}
+                                                disabled={checkoutLoading}
+                                            >
+                                                {checkoutLoading ? 'Preparing Checkout...' : 'Proceed to Checkout'}
+                                            </button>
+                                            <p className={styles.checkoutNote}>
+                                                Click the button above to complete your subscription setup and gain full
+                                                access to WellFed.
+                                            </p>
+                                        </div>
                                     </div>
                                 );
                             }
