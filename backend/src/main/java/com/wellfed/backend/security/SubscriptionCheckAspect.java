@@ -40,8 +40,7 @@ public class SubscriptionCheckAspect {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null) {
-            log.error("No authentication found when checking subscription");
-            throw new StripeInactiveSubscriptionException("Authentication required");
+            throw new StripeInactiveSubscriptionException("No authentication found when checking subscription");
         }
 
         String firebaseUid = authentication.getPrincipal().toString();
@@ -50,8 +49,7 @@ public class SubscriptionCheckAspect {
         boolean hasActiveSubscription = stripeService.getSubscriptionStatus(firebaseUid);
 
         if (!hasActiveSubscription) {
-            log.info("User {} attempted to access subscription-required endpoint without an active subscription", firebaseUid);
-            throw new StripeInactiveSubscriptionException("Active subscription required");
+            throw new StripeInactiveSubscriptionException("User: " + firebaseUid + " attempted to access subscription-required endpoint without an active subscription");
         }
 
         // User has active subscription, proceed with the method execution
