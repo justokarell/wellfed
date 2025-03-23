@@ -5,6 +5,11 @@ This document provides comprehensive technical documentation for the WellFed app
 ## Table of Contents
 
 1. [Frontend](#frontend)
+    - [Overview](#frontend-overview)
+    - [Technology Stack](#frontend-technology-stack)
+    - [Architecture](#frontend-architecture)
+    - [Authentication System](#authentication-system)
+    - [Authentication with Stripe](#authentication-with-stripe)
 2. [Backend](#backend)
    - [Overview](#overview)
    - [Technology Stack](#technology-stack)
@@ -18,6 +23,466 @@ This document provides comprehensive technical documentation for the WellFed app
      - [Geospatial Organization Search](#geospatial-organization-search)
      - [Donation Receipt Validation Process](#donation-receipt-validation-process)
 3. [Linode Server](#linode-server)
+
+## Frontend
+
+### Frontend Overview
+
+The WellFed frontend is built using Next.js, a React framework that enables features such as server-side rendering and
+static site generation, with TypeScript for type safety. The frontend is designed to provide a seamless and responsive
+user experience while interfacing with the backend services.
+
+### Frontend Technology Stack
+
+#### Next.js (React Framework)
+
+Next.js provides the foundation for the WellFed frontend:
+
+- **Version**: 14.x
+- **Key Features**:
+    - Server-side rendering for improved performance and SEO
+    - Static site generation for fast loading pages
+    - API routes for backend functionality
+    - File-based routing for simplified navigation
+    - Built-in image optimization
+
+#### TypeScript
+
+TypeScript enhances the development experience with static typing:
+
+- **Benefits**:
+    - Type safety for reducing runtime errors
+    - Better IDE support and code completion
+    - Enhanced code documentation through types
+    - Improved refactoring capabilities
+
+#### State Management
+
+- **React Context API**: Used for global state management
+    - Authentication state
+    - Theme (dark/light mode)
+    - Subscription status
+
+- **React Hooks**: Custom hooks for local and shared state
+    - `useState` for component-level state
+    - `useEffect` for side effects
+    - `useContext` for accessing context data
+    - Custom hooks for business logic abstraction
+
+#### UI Components
+
+- **CSS Modules**: Scoped styling for components
+- **Responsive Design**: Mobile-first approach with adaptive layouts
+- **Custom Components**: Reusable UI elements built in-house
+- **Icons**: React Icons for consistent iconography
+
+#### External Integrations
+
+- **Firebase**: Authentication and user management
+- **Stripe**: Subscription management and payment processing
+- **MapBox**: Interactive maps for location-based features
+- **AWS S3**: Document storage and retrieval
+
+### Frontend Architecture
+
+The frontend follows a component-based architecture with clear separation of concerns:
+
+1. **Page Layer**:
+    - Next.js pages defining routes
+    - Layout components for consistent UI structure
+    - Server-side data fetching where appropriate
+
+2. **Component Layer**:
+    - Reusable UI components
+    - Feature-specific components
+    - Form handlers and validation
+
+3. **State Management Layer**:
+    - Context providers for global state
+    - Custom hooks for shared logic
+    - Local component state
+
+4. **Service Layer**:
+    - API client functions
+    - External service integrations
+    - Utility functions
+
+```
++-------------------+
+|                   |
+|  Pages            |
+|  (Next.js Routes) |
+|                   |
++-------------------+
+         |
+         v
++-------------------+      +-------------------+
+|                   |      |                   |
+|  Components       |<---->|  Context          |
+|  (React)          |      |  (Global State)   |
+|                   |      |                   |
++-------------------+      +-------------------+
+         |
+         v
++-------------------+
+|                   |
+|  Services         |
+|  (API Clients)    |
+|                   |
++-------------------+
+         |
+         v
++-------------------+
+|                   |
+|  Backend API      |
+|                   |
++-------------------+
+```
+
+### Authentication System
+
+WellFed implements a robust authentication system using Firebase Authentication with client-side caching to improve
+performance and reduce API calls.
+
+#### Authentication Components
+
+1. **AuthContext**:
+    - Central provider for authentication state
+    - Manages user login, logout, and signup
+    - Handles caching of authentication data
+    - Provides business status information
+
+2. **Custom Hooks**:
+    - `useAuth`: Access authenticated user and authentication methods
+    - `useSubscriptionStatus`: Check Stripe subscription status
+
+3. **Guards**:
+    - `SubscriptionGuard`: Protect routes requiring active subscription
+    - Component-level conditional rendering based on auth state
+
+#### Authentication Flow
+
+```
++-------------------+      +-------------------+      +-------------------+
+|                   |      |                   |      |                   |
+|  User Credentials +----->+  Firebase Auth    +----->+  Local Cache      |
+|                   |      |                   |      |                   |
++-------------------+      +-------------------+      +-------------------+
+                                     |                          |
+                                     v                          v
+                           +-------------------+      +-------------------+
+                           |                   |      |                   |
+                           |  AuthContext      |<---->+  Backend User     |
+                           |  State Update     |      |  Verification     |
+                           |                   |      |                   |
+                           +-------------------+      +-------------------+
+                                     |
+                                     v
+                           +-------------------+
+                           |                   |
+                           |  Protected Routes |
+                           |  & Components     |
+                           |                   |
+                           +-------------------+
+```
+
+#### Caching Strategy
+
+To reduce Firebase API calls and improve performance:
+
+1. **Cache Storage**:
+    - Authentication data stored in localStorage
+    - 24-hour expiration for cached data
+    - Includes user details and verification status
+
+2. **Cache Validation**:
+    - Timestamp-based expiration checks
+    - Cache cleared on logout
+    - Automatic refresh when expired
+
+3. **Fallback Mechanism**:
+    - Uses cached data during Firebase token re-validation
+    - Prevents unnecessary logouts during intermittent connectivity issues
+
+### Authentication with Stripe
+
+WellFed implements a comprehensive subscription management system that integrates Firebase Authentication with Stripe
+for payment processing. This system enables access control to premium features based on active subscription status.
+
+#### Overview Diagram
+
+```
++-------------------+      +-------------------+      +-------------------+
+|                   |      |                   |      |                   |
+|  Firebase Auth    |<---->|  SubscriptionGuard+----->+  Protected        |
+|  (User Identity)  |      |  Component        |      |  Content          |
+|                   |      |                   |      |                   |
++-------------------+      +-------------------+      +-------------------+
+         ^                          ^                          ^
+         |                          |                          |
+         v                          |                          |
++-------------------+               |                          |
+|                   |               |                          |
+|  AuthContext      +--------------+                           |
+|  (State Manager)  |                                          |
+|                   |                                          |
++-------------------+                                          |
+         ^                                                     |
+         |                                                     |
+         v                                                     |
++-------------------+      +-------------------+               |
+|                   |      |                   |               |
+|  useSubscription  |<---->+  Stripe Backend   |               |
+|  Status Hook      |      |  API              |               |
+|                   |      |                   |               |
++-------------------+      +-------------------+               |
+         |                                                     |
+         v                                                     |
++-------------------+                                          |
+|                   |                                          |
+|  Client-side      +------------------------------------------+
+|  Cache            |
+|                   |
++-------------------+
+```
+
+#### Key Components
+
+1. **useSubscriptionStatus Hook**:
+    - Custom React hook that checks if the user has an active subscription
+    - Interacts with backend Stripe API
+    - Implements client-side caching to reduce API calls
+    - Provides loading, error, and subscription states
+    - Exposes a manual refresh function
+
+   ```typescript
+   // Key structure of the hook
+   interface SubscriptionStatusResult {
+     isSubscribed: boolean;
+     loading: boolean;
+     error: string | null;
+     refreshSubscriptionStatus: () => Promise<void>;
+   }
+   ```
+
+2. **SubscriptionGuard Component**:
+    - Higher-order component that protects premium content
+    - Uses the useSubscriptionStatus hook to check subscription status
+    - Handles loading states and redirection
+    - Displays subscription prompts for non-subscribers
+    - Prevents unauthorized access to premium features
+
+   ```tsx
+   // Basic implementation pattern
+   <SubscriptionGuard
+     title="Subscription Required"
+     message="Please subscribe to access this feature"
+     returnPath="/"
+     returnButtonText="Back to Home"
+   >
+     {premiumContent}
+   </SubscriptionGuard>
+   ```
+
+3. **AuthContext Integration**:
+    - Manages user authentication state
+    - Coordinates with subscription status
+    - Provides business status information
+    - Handles caching of authentication data
+    - Manages login, logout, and signup workflows
+
+#### Subscription Verification Process
+
+The subscription verification process follows these steps:
+
+1. **User Authentication Check**:
+    - SubscriptionGuard first verifies user is logged in through AuthContext
+    - If not authenticated, redirects to login page with return path
+    - Stores current page URL for post-login redirect
+
+2. **Subscription Status Check**:
+    - If authenticated, useSubscriptionStatus hook checks subscription
+    - Looks for cached subscription status first
+    - If no cache or expired, calls backend API
+
+3. **Backend Verification**:
+    - Backend queries Stripe API to verify subscription status
+    - Checks if subscription is active, past due, or canceled
+    - Returns simplified status to frontend
+
+4. **Access Control Decision**:
+    - If subscribed, renders protected content
+    - If not subscribed, shows subscription prompt
+    - If loading, shows optional loading component
+    - If error, shows optional fallback content
+
+```
++-------------------+
+|                   |
+|  Component with   |
+|  SubscriptionGuard|
+|                   |
++-------------------+
+         |
+         v
++-------------------+     No      +-------------------+
+|                   +------------>+                   |
+|  User             |            |  Redirect to      |
+|  authenticated?   |            |  login page       |
+|                   |            |                   |
++-------------------+            +-------------------+
+         |
+         | Yes
+         v
++-------------------+     Check   +-------------------+
+|                   +------------>+                   |
+|  Subscription     |   Cache    |  Return cached    |
+|  status cached?   |   Valid    |  status           |
+|                   |            |                   |
++-------------------+            +-------------------+
+         |
+         | No Cache/Expired
+         v
++-------------------+
+|                   |
+|  Call backend API |
+|  to check status  |
+|                   |
++-------------------+
+         |
+         v
++-------------------+     No      +-------------------+
+|                   +------------>+                   |
+|  Active           |            |  Show subscription|
+|  subscription?    |            |  prompt           |
+|                   |            |                   |
++-------------------+            +-------------------+
+         |
+         | Yes
+         v
++-------------------+
+|                   |
+|  Render protected |
+|  content          |
+|                   |
++-------------------+
+```
+
+#### Client-side Caching Implementation
+
+To reduce API calls and improve performance:
+
+1. **Cache Strategy**:
+    - Subscription status cached in localStorage
+    - Cache includes timestamp for expiration checking
+    - Default 24-hour validity period
+    - Cleared on logout or manual refresh
+
+   ```typescript
+   // Simplified cache structure
+   interface SubscriptionCache {
+     isSubscribed: boolean;
+     timestamp: number;
+     expiresAt: number;
+   }
+   ```
+
+2. **Cache Management**:
+    - Reading: Check for existence, validate expiration
+    - Writing: Store with current timestamp and expiration
+    - Invalidation: Clear on logout, subscription change, or manual refresh
+
+3. **Performance Benefits**:
+    - Reduces API calls to backend
+    - Improves perceived performance
+    - Prevents unnecessary loading states
+    - Reduces Firebase authentication quota usage
+
+#### Loading State Management
+
+The system implements sophisticated loading state management:
+
+1. **Coordinated Loading States**:
+    - AuthContext and useSubscriptionStatus hooks coordinate loading
+    - Prevents "white flash" during authentication checks
+    - Uses refs to track ongoing API calls
+
+2. **User Experience Improvements**:
+    - SubscriptionGuard accepts optional loading component
+    - Default loading behavior shows nothing to prevent flicker
+    - Guards only redirect after confirming authentication state
+
+3. **Error Handling**:
+    - Graceful degradation on API errors
+    - Cached data used as fallback when API calls fail
+    - Clear error messages for debugging
+
+#### Integration with Route Protection
+
+The SubscriptionGuard can be used in multiple ways:
+
+1. **Page-Level Protection**:
+    - Wrap entire page components for route-level protection
+    - Used in premium feature pages like donation tracking
+
+   ```tsx
+   // Example of page-level protection
+   function PremiumPage() {
+     return (
+       <SubscriptionGuard>
+         <PremiumFeatureComponent />
+       </SubscriptionGuard>
+     );
+   }
+   ```
+
+2. **Component-Level Protection**:
+    - Protect specific UI components within pages
+    - Allow mixed free/premium content on the same page
+
+   ```tsx
+   // Example of component-level protection
+   function MixedPage() {
+     return (
+       <div>
+         <FreeComponent />
+         <SubscriptionGuard>
+           <PremiumComponent />
+         </SubscriptionGuard>
+       </div>
+     );
+   }
+   ```
+
+3. **Feature-Level Protection**:
+    - Use RequiresSubscription annotation for function-level protection
+    - Implement in utility functions or hooks
+
+   ```typescript
+   // Example of function-level protection
+   function @RequiresSubscription premiumFeature() {
+     // Premium functionality here
+   }
+   ```
+
+#### Subscription Prompt Component
+
+The system includes a dedicated SubscriptionPrompt component:
+
+1. **Features**:
+    - Customizable title and message
+    - Direct link to subscription checkout
+    - Optional return button for navigation
+    - Consistent styling with application theme
+
+2. **Integration with Stripe Checkout**:
+    - Creates Stripe checkout session via backend API
+    - Redirects to Stripe-hosted checkout page
+    - Handles return URL for post-payment flow
+    - Supports coupon codes and promotion tracking
+
+This comprehensive integration between Firebase Authentication and Stripe ensures that WellFed can offer premium
+features to paying subscribers while maintaining a seamless user experience and efficient authentication process.
 
 ## Backend
 
