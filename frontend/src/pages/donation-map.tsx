@@ -23,7 +23,6 @@ const DonationMap = dynamic(
 );
 
 const LocationStatusIndicator = ({ location }: { location: DonationLocation }) => {
-  console.log(location);
   if (!location.wellFedUser) return null;
 
   return (
