@@ -2,6 +2,7 @@ package com.wellfed.backend.controllers;
 
 import java.util.Map;
 
+import com.wellfed.backend.dtosToFrontend.StripeSubscriptionStatusResponseDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -92,9 +93,9 @@ public class StripeController {
      * @return Subscription status information
      */
     @GetMapping("/subscription-status")
-    public ResponseEntity<Boolean> getSubscriptionStatus(Authentication authentication) {
+    public ResponseEntity<StripeSubscriptionStatusResponseDTO> getSubscriptionStatus(Authentication authentication) {
         String firebaseUid = authentication.getPrincipal().toString();
-        boolean subscriptionStatus = stripeService.getSubscriptionStatus(firebaseUid);
+        StripeSubscriptionStatusResponseDTO subscriptionStatus = stripeService.getSubscriptionStatus(firebaseUid);
         return ResponseEntity.ok(subscriptionStatus);
     }
 

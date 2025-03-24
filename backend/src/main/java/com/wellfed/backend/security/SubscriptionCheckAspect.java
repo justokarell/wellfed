@@ -1,5 +1,6 @@
 package com.wellfed.backend.security;
 
+import com.wellfed.backend.dtosToFrontend.StripeSubscriptionStatusResponseDTO;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -46,7 +47,8 @@ public class SubscriptionCheckAspect {
         String firebaseUid = authentication.getPrincipal().toString();
 
         // Check if user has an active subscription
-        boolean hasActiveSubscription = stripeService.getSubscriptionStatus(firebaseUid);
+        StripeSubscriptionStatusResponseDTO subscriptionStatus = stripeService.getSubscriptionStatus(firebaseUid);
+        boolean hasActiveSubscription = subscriptionStatus.isActive();
 
         if (!hasActiveSubscription) {
             throw new StripeInactiveSubscriptionException("User: " + firebaseUid + " attempted to access subscription-required endpoint without an active subscription");
