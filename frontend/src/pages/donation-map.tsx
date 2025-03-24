@@ -202,8 +202,7 @@ const DonateMap = () => {
     );
   }
 
-  return (
-      <SubscriptionGuard>
+  const donationMapContent = (
         <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
           <NavBar/>
           <div className={styles.mainContent}>
@@ -404,8 +403,14 @@ const DonateMap = () => {
               onFindMe={() => flyToUserFn && flyToUserFn()}
           />
         </div>
+  );
+
+  return (
+      <SubscriptionGuard>
+        {donationMapContent}
       </SubscriptionGuard>
   );
 };
+
 
 export default DonateMap;
