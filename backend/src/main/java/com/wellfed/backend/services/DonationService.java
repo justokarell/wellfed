@@ -1,6 +1,7 @@
 package com.wellfed.backend.services;
 
 import com.wellfed.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
+import com.wellfed.backend.enums.BusinessStatus;
 import com.wellfed.backend.projections.ExemptOrgAutocompleteLookupProjection;
 import com.wellfed.backend.repositories.UserRepository;
 import com.wellfed.backend.repositories.DonationEventRepository;
@@ -99,6 +100,10 @@ public class DonationService {
         // 1. Get the user from firebase auth id
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if (user.getBusinessStatus() != BusinessStatus.FOR_PROFIT) {
+            throw new CustomIllegalArgumentException("Only For-Profit Businesses can post donations");
+        }
 
         // 2. Get the exempt organization
         ExemptOrgEntity exemptOrg = exemptOrgRepository.findByEin(donationRequest.getEin())
