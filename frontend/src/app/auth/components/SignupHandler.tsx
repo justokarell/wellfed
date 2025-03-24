@@ -7,13 +7,8 @@ import {createCheckoutSession} from '@/src/app/stripe/services/paymentApi';
 import Toast from '../../../common/components/layout/Toast';
 import {useRouter} from 'next/router';
 
-// Replace with your actual price ID from Stripe or use the environment variable with fallback
-const WELLFED_SUBSCRIPTION_PRICE_ID = process.env.NEXT_PUBLIC_WELLFED_SUBSCRIPTION_PRICE_ID;
 
-// Verify that price ID is available
-if (!WELLFED_SUBSCRIPTION_PRICE_ID) {
-    console.error('Subscription price ID is not defined in environment variables');
-}
+const WELLFED_SUBSCRIPTION_PRICE_ID = process.env.NEXT_PUBLIC_WELLFED_SUBSCRIPTION_PRICE_ID;
 
 interface SignupHandlerProps {
     formData: {
@@ -128,7 +123,6 @@ const SignupHandler = ({ formData, children }: SignupHandlerProps) => {
                 throw new Error('No checkout URL returned');
             }
         } catch (error: any) {
-            console.error('Error creating checkout session:', error);
             showToast('Error preparing checkout. Please try again later.', 'error');
         } finally {
             setCheckoutLoading(false);
