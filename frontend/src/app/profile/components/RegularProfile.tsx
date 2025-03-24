@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import { useAuth } from '@/src/context/AuthContext';
 import styles from '@/src/styles/Profile.module.css';
 import Link from 'next/link';
@@ -10,6 +10,11 @@ import { DonationHistory } from '../types/DonationHistoryType';
 import { fetchInventoryItems } from '../services/InventoryItemsApi';
 import { fetchDonationHistory } from '../services/DonationHistoryApi';
 
+/**
+ * RegularProfile component for non-nonprofit users
+ * Displays user profile, inventory items, and donation history
+ * Works with the improved AuthContext with caching
+ */
 const RegularProfile: React.FC = () => {
     const { currentUser } = useAuth();
     const [activeTab, setActiveTab] = useState('overview');
@@ -32,6 +37,7 @@ const RegularProfile: React.FC = () => {
         { name: 'Homeless Shelter', address: '789 Pine Rd, City, ST', lastDonated: '2024-01-05' },
     ];
 
+    // Load inventory items
     useEffect(() => {
         const loadInventory = async () => {
             try {
@@ -48,6 +54,7 @@ const RegularProfile: React.FC = () => {
         loadInventory();
     }, []);
 
+    // Load donation history
     useEffect(() => {
         const loadDonationHistory = async () => {
             try {
@@ -68,12 +75,12 @@ const RegularProfile: React.FC = () => {
         loadDonationHistory();
     }, []);
 
-    const handleInventoryUpdate = (updatedItems: InventoryItem[]) => {
+    const handleInventoryUpdate = useCallback((updatedItems: InventoryItem[]) => {
         const sortedItems = [...updatedItems].sort((a, b) => a.name.localeCompare(b.name));
         setInventoryItems(sortedItems);
-    };
+    }, []);
 
-    const handlePageChange = async (page: number) => {
+    const handlePageChange = useCallback(async (page: number) => {
         setDonationHistoryLoading(true);
         try {
             const response = await fetchDonationHistory(page);
@@ -86,7 +93,7 @@ const RegularProfile: React.FC = () => {
         } finally {
             setDonationHistoryLoading(false);
         }
-    };
+    }, []);
 
     const formatMemberSince = (timestamp: number) => {
         return new Date(timestamp).toLocaleDateString('en-US', {
