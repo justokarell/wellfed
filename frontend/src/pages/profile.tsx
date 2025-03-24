@@ -8,6 +8,7 @@ import { BusinessStatus } from '@/src/types/BusinessStatus';
 import { useRouter } from 'next/router';
 import RegularProfile from '@/src/app/profile/components/RegularProfile';
 import NonProfitProfile from '@/src/app/profile/components/NonProfitProfile';
+import SubscriptionGuard from '@/src/app/stripe/components/SubscriptionGuard';
 
 const Profile: React.FC = () => {
     const { isDarkMode } = useTheme();
@@ -33,7 +34,8 @@ const Profile: React.FC = () => {
         return null;
     }
 
-    return (
+    // The profile content that will be wrapped with SubscriptionGuard
+    const profileContent = (
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
             <NavBar />
             <div className={styles.content}>
@@ -46,6 +48,13 @@ const Profile: React.FC = () => {
             </div>
             <Footer />
         </div>
+    );
+
+    // Apply the SubscriptionGuard to all users, including non-profits
+    return (
+        <SubscriptionGuard>
+            {profileContent}
+        </SubscriptionGuard>
     );
 };
 
