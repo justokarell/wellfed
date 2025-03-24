@@ -9,7 +9,7 @@ const getAuthHeaders = async () => {
         throw new Error('User not authenticated');
     }
 
-    const token = await user.getIdToken(true);
+    const token = await user.getIdToken(false);
     return {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',

@@ -23,7 +23,7 @@ const getAuthHeaders = async () => {
     }
 
     // This will either get a fresh token or use a cached one
-    const token = await user.getIdToken(true);  // true forces a refresh
+    const token = await user.getIdToken(false);  // true forces a refresh
 
     return {
         'Authorization': `Bearer ${token}`,
