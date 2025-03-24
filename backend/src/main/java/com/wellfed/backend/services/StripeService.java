@@ -1,6 +1,5 @@
 package com.wellfed.backend.services;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
@@ -23,10 +22,11 @@ import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
 import com.wellfed.backend.dtosToFrontend.StripeCheckoutResponseDTO;
+import com.wellfed.backend.dtosToFrontend.StripeSubscriptionStatusResponseDTO;
 import com.wellfed.backend.entities.UserEntity;
+import com.wellfed.backend.enums.StripeProducts;
 import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.exceptions.UserNotFoundException;
-import com.wellfed.backend.exceptions.StripeInactiveSubscriptionException;
 import com.wellfed.backend.repositories.UserRepository;
 
 import jakarta.annotation.PostConstruct;
@@ -64,13 +64,20 @@ public class StripeService {
             throw new CustomRuntimeException("Price ID cannot be null or empty");
         }
 
+        // Validate that the price ID matches one of our defined products
+        if (!StripeProducts.isValidPriceId(priceId)) {
+            log.error("User: {} used an invalid price id: {}", firebaseUid, priceId);
+            throw new CustomRuntimeException("Invalid price ID provided");
+        }
+
         UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         StripeCheckoutResponseDTO stripeCheckoutResponseDTO = new StripeCheckoutResponseDTO();
 
         // Check if user already has an active subscription using the non-cached method
-        boolean hasActiveSubscription = getSubscriptionStatusInternal(firebaseUid);
+        StripeSubscriptionStatusResponseDTO subscriptionStatusResponseDTO = getSubscriptionStatusInternal(firebaseUid);
+        boolean hasActiveSubscription = subscriptionStatusResponseDTO.isActive();
 
         if (hasActiveSubscription) {
             log.info("User {} already has an active subscription", firebaseUid);
@@ -195,13 +202,11 @@ public class StripeService {
             // For subscriptions, store the subscription ID
             if (session.getSubscription() != null) {
                 user.setStripePaymentId(session.getSubscription());
-                log.info("Subscription ID: {}", session.getSubscription());
             }
 
             // Store the customer ID if available
             if (session.getCustomer() != null) {
                 user.setStripeCustomerId(session.getCustomer());
-                log.info("Customer ID: {}", session.getCustomer());
             }
 
             userRepository.save(user);
@@ -415,7 +420,7 @@ public class StripeService {
      * @return A map containing subscription status information
      */
     @Cacheable(value = "subscriptionStatus", key = "#firebaseUid", unless = "#result == null")
-    public boolean getSubscriptionStatus(String firebaseUid) {
+    public StripeSubscriptionStatusResponseDTO getSubscriptionStatus(String firebaseUid) {
         return getSubscriptionStatusInternal(firebaseUid);
     }
 
@@ -426,28 +431,31 @@ public class StripeService {
      * @param firebaseUid The Firebase UID of the user
      * @return A map containing subscription status information
      */
-    private boolean getSubscriptionStatusInternal(String firebaseUid) {
+    private StripeSubscriptionStatusResponseDTO getSubscriptionStatusInternal(String firebaseUid) {
+        StripeSubscriptionStatusResponseDTO subscriptionStatus = new StripeSubscriptionStatusResponseDTO();
+        subscriptionStatus.setActive(false);
         try {
             UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
                     .orElseThrow(() -> new UserNotFoundException("User not found"));
 
             String subscriptionId = user.getStripePaymentId();
             if (subscriptionId == null || !subscriptionId.startsWith("sub_")) {
-                throw new StripeInactiveSubscriptionException("No subscription or inactive subscription found");
+                log.info("No subscription or inactive subscription found");
+                return subscriptionStatus;
             }
 
             // Retrieve the subscription from Stripe
             Subscription subscription = Subscription.retrieve(subscriptionId);
+            subscriptionStatus.setActive("active".equals(subscription.getStatus()));
 
-            return "active".equals(subscription.getStatus());
+            return subscriptionStatus;
 
         } catch (StripeException e) {
             log.error("Error retrieving subscription", e);
-            throw new CustomRuntimeException("Failed to retrieve subscription");
+            return subscriptionStatus;
         } catch (Exception e) {
             log.error("Unexpected error checking subscription status", e);
-            throw new CustomRuntimeException("Unexpected error checking subscription status");
-
+            return subscriptionStatus;
         }
     }
 } 
