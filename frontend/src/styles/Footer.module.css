@@ -149,18 +149,50 @@
 
 @media (max-width: 768px) {
   .footerContent {
+      margin-bottom: 0.5rem;
     flex-direction: column;
-    gap: 2rem;
+      gap: 0.25rem;
     text-align: center;
   }
 
   .footerRight {
     flex-direction: column;
-    gap: 2rem;
+      gap: 1rem;
   }
 
   .footerLinks {
     flex-wrap: wrap;
     justify-content: center;
+      gap: 1rem;
+  }
+
+    /* Reduce overall footer padding for mobile */
+    .footer, .footerTransparent {
+        padding: 1rem 0 0.75rem;
+    }
+
+    /* Make logo smaller */
+    .logo {
+        font-size: 1.1rem;
+    }
+
+    /* Reduce copyright text size */
+    .copyright {
+        font-size: 0.75rem;
+    }
+
+    /* Make footer links smaller */
+    .footerLinks a {
+        font-size: 0.8rem;
+    }
+
+    /* Make social icons smaller */
+    .socialLink {
+        width: 28px;
+        height: 28px;
+    }
+
+    .socialIcon {
+        font-size: 16px;
   }
 }
