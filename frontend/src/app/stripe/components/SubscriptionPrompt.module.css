@@ -1,0 +1,237 @@
+/* Theme variables wrapper classes - matching Signup.module.css */
+.lightTheme {
+    --page-background: #f0f2f5;
+    --form-background: rgba(255, 255, 255, 0.9);
+    --input-border: rgba(226, 232, 240, 0.8);
+    --heading-color: #2c3e50;
+    --text-color: #4a5568;
+    --button-bg: #1e8449;
+    --button-hover: #196f3d;
+    --secondary-button-bg: #e2e8f0;
+    --secondary-button-hover: #cbd5e0;
+    --secondary-button-text: #4a5568;
+    --form-shadow: rgba(0, 0, 0, 0.1);
+}
+
+.darkTheme {
+    --page-background: #1e2736;
+    --input-border: rgba(40, 55, 75, 0.5);
+    --heading-color: #ffffff;
+    --text-color: #e0e0e0;
+    --button-bg: #2ecc71;
+    --button-hover: #1e8449;
+    --secondary-button-bg: rgba(40, 55, 75, 0.6);
+    --secondary-button-hover: rgba(40, 55, 75, 0.8);
+    --secondary-button-text: #e0e0e0;
+    --form-shadow: rgba(0, 0, 0, 0.3);
+}
+
+/* Full page container that includes NavBar and Footer */
+.pageContainer {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--page-background);
+    position: relative;
+}
+
+/* Main content area between navbar and footer */
+.pageContainer > div:nth-child(2) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 0;
+}
+
+/* The subscription card container */
+.container {
+    background-color: var(--form-background);
+    padding: 2rem 3rem;
+    border-radius: 1rem;
+    width: 100%;
+    max-width: 700px;
+    /* Center the card vertically and horizontally */
+    box-shadow: 0 8px 30px var(--form-shadow);
+    backdrop-filter: blur(8px);
+    text-align: center;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+}
+
+.title {
+    font-size: 2.25rem;
+    font-weight: 600;
+    color: var(--heading-color);
+    margin-bottom: 0.75rem;
+}
+
+.message {
+    color: var(--text-color);
+    font-size: 1.25rem;
+    line-height: 1.6;
+    margin-bottom: 1.75rem;
+}
+
+/* Error message styling */
+.error {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.darkTheme .error {
+    background-color: rgba(239, 68, 68, 0.2);
+}
+
+/* Subscription button container - matching the checkout button container */
+.actions {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--input-border);
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 1.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Subscribe button - matching the checkout button */
+.subscribeButton {
+    padding: 1.25rem 2.5rem;
+    font-size: 1.35rem;
+    border-radius: 12px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #1e8449, #219653);
+    color: white;
+    border: none;
+    transition: all 0.3s ease;
+    transform: translateY(0);
+    box-shadow: 0 8px 20px rgba(39, 174, 96, 0.3);
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    min-width: 200px;
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+}
+
+.subscribeButton::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: skewX(-30deg);
+    transition: all 0.6s ease;
+}
+
+.subscribeButton:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(39, 174, 96, 0.3);
+    background: linear-gradient(135deg, #219653, #27ae60);
+}
+
+.subscribeButton:hover::before {
+    left: 100%;
+}
+
+.subscribeButton:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+}
+
+.subscribeButton:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.darkTheme .subscribeButton {
+    background: linear-gradient(135deg, #2ecc71, #1e8449);
+    box-shadow: 0 8px 20px rgba(46, 204, 113, 0.3);
+}
+
+.darkTheme .subscribeButton:hover {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    box-shadow: 0 12px 24px rgba(46, 204, 113, 0.3);
+}
+
+/* Return button - styled as a secondary button */
+.returnButton {
+    padding: 1.25rem 2.5rem;
+    background-color: var(--secondary-button-bg);
+    color: var(--secondary-button-text);
+    border: none;
+    border-radius: 12px;
+    font-size: 1.35rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    min-width: 200px;
+}
+
+.returnButton:hover {
+    background-color: var(--secondary-button-hover);
+    transform: translateY(-3px);
+}
+
+/* Additional note below buttons */
+.subscriptionNote {
+    width: 100%;
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    color: var(--text-color);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 0.5rem;
+}
+
+/* Media queries for responsiveness */
+@media (max-width: 768px) {
+    .container {
+        padding: 1.5rem 2rem;
+        margin: 1rem;
+        max-width: calc(100% - 2rem);
+    }
+
+    .title {
+        font-size: 1.75rem;
+    }
+
+    .message {
+        font-size: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    /* Stack buttons on small screens */
+    .actions {
+        flex-direction: column;
+        margin-top: 1.25rem;
+        padding-top: 1.25rem;
+    }
+
+    .subscribeButton,
+    .returnButton {
+        width: 100%;
+        padding: 0.85rem 1.25rem;
+        font-size: 1.1rem;
+    }
+
+    .subscriptionNote {
+        margin-top: 1.25rem;
+        font-size: 0.9rem;
+    }
+
+} 
