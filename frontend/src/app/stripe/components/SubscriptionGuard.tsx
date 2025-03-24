@@ -4,6 +4,7 @@ import {useAuth} from '@/src/context/AuthContext';
 import {useSubscriptionStatus} from '../hooks/useSubscriptionStatus';
 import SubscriptionPrompt from './SubscriptionPrompt';
 import {useTheme} from '@/src/context/ThemeContext';
+import styles from './SubscriptionGuard.module.css';
 
 interface SubscriptionGuardProps {
     children: React.ReactNode;
@@ -13,6 +14,7 @@ interface SubscriptionGuardProps {
     returnButtonText?: string;
     fallback?: React.ReactNode;
     loadingComponent?: React.ReactNode;
+    showLoading?: boolean;
 }
 
 /**
@@ -21,12 +23,13 @@ interface SubscriptionGuardProps {
  */
 const SubscriptionGuard: React.FC<SubscriptionGuardProps> = ({
                                                                  children,
-                                                                 title = "This feature requires a Subscription",
+                                                                 title = "Subscription Required",
                                                                  message = "Sign up below to get access to all WellFed features!",
                                                                  returnPath = '/',
                                                                  returnButtonText = "Return to Home",
                                                                  fallback,
-                                                                 loadingComponent
+                                                                 loadingComponent,
+                                                                 showLoading = true
                                                              }) => {
         
     const router = useRouter();
@@ -67,10 +70,17 @@ const SubscriptionGuard: React.FC<SubscriptionGuardProps> = ({
         }
     }, [authLoading, currentUser, router, hasRedirected]);
 
+    // Default loading component
+    const defaultLoadingComponent = (
+        <div className={styles.loadingContainer}>
+            <div className={styles.loadingSpinner}></div>
+        </div>
+    );
+
     // Show loading component or null during initial loading
-    // But don't show loading if we already have cached data
-    if (authLoading || (currentUser && subscriptionLoading)) {
-        return loadingComponent || null;
+    // But don't show loading if we already have cached data or if showLoading is false
+    if ((authLoading || (currentUser && subscriptionLoading)) && showLoading) {
+        return loadingComponent || defaultLoadingComponent;
     }
 
     // If user not authenticated, show nothing (redirect handled in useEffect)
