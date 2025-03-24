@@ -54,7 +54,7 @@ const PaymentCancel = () => {
                     </p>
                     {session_id && (
                         <p className={styles.sessionNote}>
-                            Cancellation reference: {session_id.toString()}
+                            <strong>Cancellation reference:</strong> {session_id.toString()}
                         </p>
                     )}
                     <div className={styles.actions}>
