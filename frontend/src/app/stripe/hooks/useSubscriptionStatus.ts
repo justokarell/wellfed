@@ -33,9 +33,8 @@ export const useSubscriptionStatus = () => {
 
         try {
             const subscriptionStatus = await getSubscriptionStatus();
-            setIsSubscribed(!!subscriptionStatus);
+            setIsSubscribed(subscriptionStatus.active);
         } catch (err: any) {
-            console.error('Error checking subscription status:', err);
             setError(err.message || 'Failed to check subscription status');
             setIsSubscribed(false);
         } finally {
