@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import { useAuth } from '@/src/context/AuthContext';
 import { useTheme } from '@/src/context/ThemeContext';
 import nonprofitStyles from '@/src/styles/NonProfitProfile.module.css';
@@ -13,6 +13,11 @@ import Toast from '@/src/common/components/layout/Toast';
 
 const MAX_CC_EMAILS = 6;
 
+/**
+ * NonProfitProfile component for nonprofit users
+ * Displays nonprofit profile information, settings, and donation receipt management
+ * Works with the improved AuthContext with caching
+ */
 const NonProfitProfile: React.FC = () => {
     const { currentUser, businessStatus } = useAuth();
     const { isDarkMode } = useTheme();
@@ -30,30 +35,26 @@ const NonProfitProfile: React.FC = () => {
     const [completedLoading, setCompletedLoading] = useState(true);
     const [completedError, setCompletedError] = useState<string | null>(null);
 
-    // Add new state for CC emails
+    // CC Emails State
     const [ccEmailError, setCcEmailError] = useState<string | null>(null);
-
-    // New state for CC list loading and error
     const [isCcListLoading, setIsCcListLoading] = useState(false);
     const [ccListError, setCcListError] = useState<string | null>(null);
-
-    // New state for CC inputs
     const [ccInputs, setCcInputs] = useState<string[]>(Array(MAX_CC_EMAILS).fill(''));
     const [isSaving, setIsSaving] = useState(false);
 
-    // New state for toast
+    // Toast State
     const [toastMessage, setToastMessage] = useState('');
     const [toastType, setToastType] = useState<'info' | 'success' | 'error'>('info');
     const [isToastVisible, setIsToastVisible] = useState(false);
 
-    // Add new state for donation instructions
+    // Donation Instructions State
     const [donationInstructions, setDonationInstructions] = useState('');
     const [isDonationInstructionsSaving, setIsDonationInstructionsSaving] = useState(false);
 
-    // Add new state for checking if they're currently accepting donations
+    // Accepting Donations State
     const [isCurrentlyAcceptingDonations, setIsCurrentlyAcceptingDonations] = useState(false);
 
-    // Add new state for tracking initial values
+    // Track initial values for detecting changes
     const [initialValues, setInitialValues] = useState({
         ccList: [] as string[],
         donationInstructions: '',
@@ -126,13 +127,13 @@ const NonProfitProfile: React.FC = () => {
         loadProfileDetails();
     }, [businessStatus]);
 
-    const handlePendingPageChange = (page: number) => {
+    const handlePendingPageChange = useCallback((page: number) => {
         setPendingPage(page);
-    };
+    }, []);
 
-    const handleCompletedPageChange = (page: number) => {
+    const handleCompletedPageChange = useCallback((page: number) => {
         setCompletedPage(page);
-    };
+    }, []);
 
     const formatMemberSince = (timestamp: number) => {
         return new Date(timestamp).toLocaleDateString('en-US', {
@@ -141,21 +142,23 @@ const NonProfitProfile: React.FC = () => {
         });
     };
 
-    const handleCcInputChange = (index: number, value: string) => {
-        const newInputs = [...ccInputs];
-        newInputs[index] = value;
-        setCcInputs(newInputs);
-    };
+    const handleCcInputChange = useCallback((index: number, value: string) => {
+        setCcInputs(prev => {
+            const newInputs = [...prev];
+            newInputs[index] = value;
+            return newInputs;
+        });
+    }, []);
 
-    const showToast = (message: string, type: 'info' | 'success' | 'error') => {
+    const showToast = useCallback((message: string, type: 'info' | 'success' | 'error') => {
         setToastMessage(message);
         setToastType(type);
         setIsToastVisible(true);
         setTimeout(() => setIsToastVisible(false), 3000);
-    };
+    }, []);
 
-    // Add function to check if there are changes
-    const hasChanges = () => {
+    // Check if there are changes to save
+    const hasChanges = useCallback(() => {
         // Get current valid emails
         const currentEmails = ccInputs
             .filter(email => email.trim() !== '')
@@ -169,7 +172,7 @@ const NonProfitProfile: React.FC = () => {
         const currentlyAcceptingDonationsChanged = isCurrentlyAcceptingDonations !== initialValues.currentlyAcceptingDonations;
 
         return emailsChanged || instructionsChanged || currentlyAcceptingDonationsChanged;
-    };
+    }, [ccInputs, donationInstructions, isCurrentlyAcceptingDonations, initialValues]);
 
     const handleUpdateProfile = async () => {
         setIsSaving(true);
@@ -263,7 +266,7 @@ const NonProfitProfile: React.FC = () => {
         </div>
     );
 
-    // Add the toggle switch component
+    // Toggle switch component for accepting donations
     const renderCurrentlyAcceptingDonationsToggle = () => (
         <div className={nonprofitStyles.currentlyAcceptingDonationsContainer}>
             <label className={nonprofitStyles.currentlyAcceptingDonationsToggle}>
