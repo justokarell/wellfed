@@ -77,7 +77,6 @@ const handleFirebaseAuthError = (error: any): Error => {
     }
 
     // Generic error fallback
-    console.error('Unknown error during authentication:', error);
     return new Error('An unexpected error occurred. Please try again later.');
 };
 
@@ -111,7 +110,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             // Save to localStorage
             localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(cacheData));
         } catch (error) {
-            console.error('Error saving auth data to cache:', error);
         }
     };
 
@@ -131,7 +129,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
             return parsedData;
         } catch (error) {
-            console.error('Error loading auth data from cache:', error);
             // If there's any error with the cache, remove it
             localStorage.removeItem(AUTH_CACHE_KEY);
             return null;
@@ -219,7 +216,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         } catch (error) {
             // Reset flag even if there's an error
             isAuthChanging.current = false;
-            console.error('Error logging out:', error);
         }
     };
 
@@ -230,7 +226,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const cachedAuth = loadAuthFromCache();
 
         if (cachedAuth && !currentUser && isMounted) {
-            console.log('Loading authentication from cache');
             // Use cached data to avoid unnecessary Firebase calls
             // Note: Firebase will still validate the token in the background
             setCurrentUser(cachedAuth.user as unknown as User);
@@ -241,14 +236,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const unsubscribe = onAuthStateChanged(auth, async (user) => {
             // Avoid handling auth changes if we're in the middle of login/logout
             if (isAuthChanging.current) {
-                console.log('Ignoring auth state change during login/logout process');
                 return;
             }
 
             // If we get a null user but have a valid cached user, don't log out immediately
             // This helps prevent unwanted logouts when Firebase re-validates tokens
             if (!user && cachedAuth && cachedAuth.expiresAt > Date.now() && isMounted) {
-                console.log('Firebase reported logged out, but using cached auth data');
                 // Continue using cached data
                 return;
             }

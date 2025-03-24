@@ -13,7 +13,8 @@ import { Tooltip } from '@/src/common/components/Tooltip';
 import { OrgNameLookupAutocomplete } from '@/src/app/donate/components/OrgNameLookupAutocomplete';
 import { postDonation } from '@/src/app/donate/services/postDonationApi';
 import { InventoryItemAutocomplete } from '@/src/app/donate/components/InventoryItemAutocomplete';
-import PostDonationGuard from '@/src/common/components/guards/PostDonationGuard';
+import SubscriptionGuard from '@/src/app/stripe/components/SubscriptionGuard';
+import {BusinessStatus} from '@/src/types/BusinessStatus';
 
 interface DonationItem {
     id: number;
@@ -73,9 +74,37 @@ DonationItemRow.displayName = 'DonationItemRow';
 const PostDonation: React.FC = () => {
     // 1. First all the hooks from external libraries/contexts
     const { isDarkMode } = useTheme();
-    const { currentUser, loading: authLoading } = useAuth();
+    const {businessStatus, loading: authLoading} = useAuth();
     const router = useRouter();
     const { ein: einFromUrl, name: nameFromUrl, address: addressFromUrl } = router.query;
+
+    // Handle non-profit redirect without showing any content
+    useEffect(() => {
+        if (!authLoading && businessStatus !== null) {
+            const isNonProfit = businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
+                businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED;
+
+            if (isNonProfit) {
+                router.replace('/');
+            }
+        }
+    }, [authLoading, businessStatus, router]);
+
+    // Show loading state or nothing while we determine if they can access the page
+    // This will prevent any content flash before redirect
+    if (authLoading || businessStatus === null ||
+        businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
+        businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED) {
+        return (
+            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+                <NavBar/>
+                <div className={styles.content}>
+                    <div className={styles.loading}></div>
+                </div>
+                <Footer/>
+            </div>
+        );
+    }
 
     // 2. Then all useState hooks
     const [toast, setToast] = useState<{
@@ -107,13 +136,6 @@ const PostDonation: React.FC = () => {
     );
     const [ein, setEin] = useState(einFromUrl as string || '');
 
-    // 3. Then all useEffect hooks
-    useEffect(() => {
-        if (!authLoading && !currentUser) {
-            router.replace('/login');
-        }
-    }, [currentUser, authLoading, router]);
-
     // 4. Then all useCallback hooks
     const handleInputChange = useCallback((id: number, field: keyof DonationItem, value: string | number) => {
         setItems(prevItems => {
@@ -142,19 +164,6 @@ const PostDonation: React.FC = () => {
             setToast(prev => ({ ...prev, isVisible: false }));
         }, 3000);
     };
-
-    // Loading check after all hooks
-    if (authLoading || !currentUser) {
-        return (
-            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
-                <NavBar />
-                <div className={styles.content}>
-                    <div className={styles.loading}></div>
-                </div>
-                <Footer />
-            </div>
-        );
-    }
 
     const addNewRow = () => {
         setItems(prevItems => [
@@ -248,7 +257,7 @@ const PostDonation: React.FC = () => {
         }
     };
 
-    return (
+    const postDonationContent = (
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
             <NavBar />
             <div className={styles.content}>
@@ -378,10 +387,13 @@ const PostDonation: React.FC = () => {
             <Footer />
         </div>
     );
+
+
+    return (
+        <SubscriptionGuard>
+            {postDonationContent}
+        </SubscriptionGuard>
+    );
 };
 
-export default () => (
-    <PostDonationGuard>
-        <PostDonation />
-    </PostDonationGuard>
-); 
+export default PostDonation; 
