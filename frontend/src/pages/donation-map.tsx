@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { BusinessStatus } from '@/src/types/BusinessStatus';
 import { FaChevronUp, FaChevronDown, FaList, FaArrowLeft, FaDonate } from 'react-icons/fa';
 import MobileFilterBar from '@/src/app/donate/components/MobileFilterBar';
+import SubscriptionGuard from '@/src/app/stripe/components/SubscriptionGuard';
 
 const DonationMap = dynamic(
   () => import('../app/donate/components/DonateMapComponent').then((mod) => mod.default),
@@ -202,203 +203,208 @@ const DonateMap = () => {
   }
 
   return (
-    <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
-      <NavBar />
-      <div className={styles.mainContent}>
-        <div className={styles.filterBarContainer}>
-          <FilterBar
-            onFilterChange={handleFilterChange}
-            onWellFedFilterChange={setShowOnlyActiveWellFed}
-            showOnlyActiveWellFed={showOnlyActiveWellFed}
-            locations={locations}
-            userLocation={userLocation}
-            onFindMe={() => flyToUserFn && flyToUserFn()}
-          />
-        </div>
-        <div className={styles.container}>
-          <div className={`${styles.sidebar} ${isSidebarCollapsed ? styles.sidebarCollapsed : ''} ${showSelectedOnly && selectedLocation ? styles.sidebarWithSelection : ''}`}>
-            {isMobile && (
-              <div className={styles.sidebarHeader} onClick={toggleSidebar}>
-                <div className={styles.collapseIndicator}></div>
-                <div className={styles.sidebarHeaderContent}>
-                  <p className={styles.totalLocations}>Total Locations: {filteredLocations.length}</p>
-                </div>
-              </div>
-            )}
-            
-            {!isMobile && (
-              <div className={styles.sidebarHeader}>
-                {canPostDonations && (
-                  <div className={styles.postDonationWrapper}>
-                    <Link
-                      href={selectedLocation
-                        ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
-                        : '/post-donation'
-                      }
-                      className={`${styles.postDonationButton} ${!canPostDonationToLocation(selectedLocation) ? styles.disabled : ''}`}
-                      onClick={(e) => {
-                        if (!canPostDonationToLocation(selectedLocation)) {
-                          e.preventDefault();
-                        }
-                      }}
-                    >
-                      Post Donation
-                    </Link>
-                    {selectedLocation?.wellFedUser && !selectedLocation.currentlyAcceptingDonations && (
-                      <div className={styles.postDonationTooltip}>
-                        This organization is not currently accepting donations
+      <SubscriptionGuard>
+        <div className={`${styles.pageContainer} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+          <NavBar/>
+          <div className={styles.mainContent}>
+            <div className={styles.filterBarContainer}>
+              <FilterBar
+                  onFilterChange={handleFilterChange}
+                  onWellFedFilterChange={setShowOnlyActiveWellFed}
+                  showOnlyActiveWellFed={showOnlyActiveWellFed}
+                  locations={locations}
+                  userLocation={userLocation}
+                  onFindMe={() => flyToUserFn && flyToUserFn()}
+              />
+            </div>
+            <div className={styles.container}>
+              <div
+                  className={`${styles.sidebar} ${isSidebarCollapsed ? styles.sidebarCollapsed : ''} ${showSelectedOnly && selectedLocation ? styles.sidebarWithSelection : ''}`}>
+                {isMobile && (
+                    <div className={styles.sidebarHeader} onClick={toggleSidebar}>
+                      <div className={styles.collapseIndicator}></div>
+                      <div className={styles.sidebarHeaderContent}>
+                        <p className={styles.totalLocations}>Total Locations: {filteredLocations.length}</p>
                       </div>
-                    )}
-                  </div>
+                    </div>
                 )}
-                <p className={styles.totalLocations}>Total Locations: {filteredLocations.length}</p>
-              </div>
-            )}
 
-            {error && (
-              <div className={styles.error}>
-                {error}
-              </div>
-            )}
-
-            <div className={styles.locationList}>
-              {isLoading ? (
-                <div className={styles.loading}>Loading locations...</div>
-              ) : filteredLocations.length === 0 ? (
-                <div className={styles.noLocations}>
-                  No donation locations found with selected filters.
-                </div>
-              ) : (
-                filteredLocations.map(location => (
-                  <div
-                    key={location.ein}
-                    ref={selectedLocation?.ein === location.ein ? selectedCardRef : null}
-                    className={`${styles.locationCard} ${selectedLocation?.ein === location.ein ? styles.selected : ''}`}
-                    onClick={() => setSelectedLocation(location)}
-                  >
-                    <div className={styles.locationCardHeader}>
-                      <h3>{location.name}</h3>
-                      <LocationStatusIndicator location={location} />
-                    </div>
-                    <p>{location.address}</p>
-                    <p className={styles.ein}>EIN: {location.ein}</p>
-                    <div className={styles.locationCardFooter}>
-                      <span className={`${styles.locationType} ${styles[location.nteeCdDescription.split(' - ')[0].toLowerCase()]}`}>
-                        {location.nteeCdDescription}
-                      </span>
-                      {location.donationInstructions && (
-                        <button 
-                          className={styles.instructionsButton}
-                          onClick={(e) => handleInstructionsClick(e, location.donationInstructions!)}
-                        >
-                          Donation Instructions
-                        </button>
+                {!isMobile && (
+                    <div className={styles.sidebarHeader}>
+                      {canPostDonations && (
+                          <div className={styles.postDonationWrapper}>
+                            <Link
+                                href={selectedLocation
+                                    ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
+                                    : '/post-donation'
+                                }
+                                className={`${styles.postDonationButton} ${!canPostDonationToLocation(selectedLocation) ? styles.disabled : ''}`}
+                                onClick={(e) => {
+                                  if (!canPostDonationToLocation(selectedLocation)) {
+                                    e.preventDefault();
+                                  }
+                                }}
+                            >
+                              Post Donation
+                            </Link>
+                            {selectedLocation?.wellFedUser && !selectedLocation.currentlyAcceptingDonations && (
+                                <div className={styles.postDonationTooltip}>
+                                  This organization is not currently accepting donations
+                                </div>
+                            )}
+                          </div>
                       )}
+                      <p className={styles.totalLocations}>Total Locations: {filteredLocations.length}</p>
                     </div>
-                  </div>
-                ))
+                )}
+
+                {error && (
+                    <div className={styles.error}>
+                      {error}
+                    </div>
+                )}
+
+                <div className={styles.locationList}>
+                  {isLoading ? (
+                      <div className={styles.loading}>Loading locations...</div>
+                  ) : filteredLocations.length === 0 ? (
+                      <div className={styles.noLocations}>
+                        No donation locations found with selected filters.
+                      </div>
+                  ) : (
+                      filteredLocations.map(location => (
+                          <div
+                              key={location.ein}
+                              ref={selectedLocation?.ein === location.ein ? selectedCardRef : null}
+                              className={`${styles.locationCard} ${selectedLocation?.ein === location.ein ? styles.selected : ''}`}
+                              onClick={() => setSelectedLocation(location)}
+                          >
+                            <div className={styles.locationCardHeader}>
+                              <h3>{location.name}</h3>
+                              <LocationStatusIndicator location={location}/>
+                            </div>
+                            <p>{location.address}</p>
+                            <p className={styles.ein}>EIN: {location.ein}</p>
+                            <div className={styles.locationCardFooter}>
+                        <span
+                            className={`${styles.locationType} ${styles[location.nteeCdDescription.split(' - ')[0].toLowerCase()]}`}>
+                          {location.nteeCdDescription}
+                        </span>
+                              {location.donationInstructions && (
+                                  <button
+                                      className={styles.instructionsButton}
+                                      onClick={(e) => handleInstructionsClick(e, location.donationInstructions!)}
+                                  >
+                                    Donation Instructions
+                                  </button>
+                              )}
+                            </div>
+                          </div>
+                      ))
+                  )}
+                </div>
+
+                {isMobile && selectedLocation && (
+                    <div className={styles.selectedCardContainer}>
+                      <button className={styles.backToListButton} onClick={handleBackToList}>
+                        <FaArrowLeft/> Back to list
+                      </button>
+                      <div className={styles.locationCard}>
+                        <div className={styles.locationCardHeader}>
+                          <h3>{selectedLocation.name}</h3>
+                          <LocationStatusIndicator location={selectedLocation}/>
+                        </div>
+                        <p>{selectedLocation.address}</p>
+                        <p className={styles.ein}>EIN: {selectedLocation.ein}</p>
+                        <div className={styles.locationCardFooter}>
+                      <span
+                          className={`${styles.locationType} ${styles[selectedLocation.nteeCdDescription.split(' - ')[0].toLowerCase()]}`}>
+                        {selectedLocation.nteeCdDescription}
+                      </span>
+                          {selectedLocation.donationInstructions && (
+                              <button
+                                  className={styles.instructionsButton}
+                                  onClick={(e) => handleInstructionsClick(e, selectedLocation.donationInstructions!)}
+                              >
+                                Donation Instructions
+                              </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                )}
+
+                {isMobile && canPostDonations && (
+                    <Link
+                        href={selectedLocation
+                            ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
+                            : '/post-donation'
+                        }
+                        className={`${styles.floatingPostDonation} ${selectedLocation && !canPostDonationToLocation(selectedLocation) ? styles.disabled : ''}`}
+                        onClick={(e) => {
+                          if (selectedLocation && !canPostDonationToLocation(selectedLocation)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        title="Post Donation"
+                    >
+                      <FaDonate/>
+                      <span>Post Donation</span>
+                    </Link>
+                )}
+              </div>
+
+              <div className={styles.mapContainer}>
+                <DonationMap
+                    locations={filteredLocations}
+                    selectedLocation={selectedLocation}
+                    setSelectedLocation={setSelectedLocation}
+                    setLocations={setLocations}
+                    initialBounds={initialBounds}
+                    userLocation={userLocation}
+                    onFlyToUser={handleFlyToUser}
+                />
+              </div>
+
+              {isMobile && (
+                  <button className={styles.sidebarToggle} onClick={toggleSidebar}>
+                    <FaList/>
+                  </button>
               )}
             </div>
+            <div className={styles.disclaimer}>
+              This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
+            </div>
+          </div>
+          <Footer/>
 
-            {isMobile && selectedLocation && (
-              <div className={styles.selectedCardContainer}>
-                <button className={styles.backToListButton} onClick={handleBackToList}>
-                  <FaArrowLeft /> Back to list
-                </button>
-                <div className={styles.locationCard}>
-                  <div className={styles.locationCardHeader}>
-                    <h3>{selectedLocation.name}</h3>
-                    <LocationStatusIndicator location={selectedLocation} />
+          {selectedInstructions && (
+              <div className={styles.modalOverlay} onClick={() => setSelectedInstructions(null)}>
+                <div className={styles.modal} onClick={e => e.stopPropagation()}>
+                  <h3>Donation Instructions</h3>
+                  <div className={styles.modalContent}>
+                    {selectedInstructions}
                   </div>
-                  <p>{selectedLocation.address}</p>
-                  <p className={styles.ein}>EIN: {selectedLocation.ein}</p>
-                  <div className={styles.locationCardFooter}>
-                    <span className={`${styles.locationType} ${styles[selectedLocation.nteeCdDescription.split(' - ')[0].toLowerCase()]}`}>
-                      {selectedLocation.nteeCdDescription}
-                    </span>
-                    {selectedLocation.donationInstructions && (
-                      <button 
-                        className={styles.instructionsButton}
-                        onClick={(e) => handleInstructionsClick(e, selectedLocation.donationInstructions!)}
-                      >
-                        Donation Instructions
-                      </button>
-                    )}
-                  </div>
+                  <button
+                      className={styles.modalClose}
+                      onClick={() => setSelectedInstructions(null)}
+                  >
+                    Close
+                  </button>
                 </div>
               </div>
-            )}
-
-            {isMobile && canPostDonations && (
-              <Link
-                href={selectedLocation
-                  ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
-                  : '/post-donation'
-                }
-                className={`${styles.floatingPostDonation} ${selectedLocation && !canPostDonationToLocation(selectedLocation) ? styles.disabled : ''}`}
-                onClick={(e) => {
-                  if (selectedLocation && !canPostDonationToLocation(selectedLocation)) {
-                    e.preventDefault();
-                  }
-                }}
-                title="Post Donation"
-              >
-                <FaDonate />
-                <span>Post Donation</span>
-              </Link>
-            )}
-          </div>
-
-          <div className={styles.mapContainer}>
-            <DonationMap
-              locations={filteredLocations}
-              selectedLocation={selectedLocation}
-              setSelectedLocation={setSelectedLocation}
-              setLocations={setLocations}
-              initialBounds={initialBounds}
-              userLocation={userLocation}
-              onFlyToUser={handleFlyToUser}
-            />
-          </div>
-          
-          {isMobile && (
-            <button className={styles.sidebarToggle} onClick={toggleSidebar}>
-              <FaList />
-            </button>
           )}
-        </div>
-        <div className={styles.disclaimer}>
-          This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
-        </div>
-      </div>
-      <Footer />
 
-      {selectedInstructions && (
-        <div className={styles.modalOverlay} onClick={() => setSelectedInstructions(null)}>
-          <div className={styles.modal} onClick={e => e.stopPropagation()}>
-            <h3>Donation Instructions</h3>
-            <div className={styles.modalContent}>
-              {selectedInstructions}
-            </div>
-            <button 
-              className={styles.modalClose}
-              onClick={() => setSelectedInstructions(null)}
-            >
-              Close
-            </button>
-          </div>
+          <MobileFilterBar
+              onFilterChange={handleFilterChange}
+              onWellFedFilterChange={setShowOnlyActiveWellFed}
+              showOnlyActiveWellFed={showOnlyActiveWellFed}
+              availableTypes={getAvailableTypes(locations)}
+              selectedTypes={selectedTypes}
+              onFindMe={() => flyToUserFn && flyToUserFn()}
+          />
         </div>
-      )}
-
-      <MobileFilterBar
-        onFilterChange={handleFilterChange}
-        onWellFedFilterChange={setShowOnlyActiveWellFed}
-        showOnlyActiveWellFed={showOnlyActiveWellFed}
-        availableTypes={getAvailableTypes(locations)}
-        selectedTypes={selectedTypes}
-        onFindMe={() => flyToUserFn && flyToUserFn()}
-      />
-    </div>
+      </SubscriptionGuard>
   );
 };
 
