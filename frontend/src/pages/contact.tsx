@@ -65,7 +65,6 @@ const Contact: React.FC = () => {
             showToast('Message sent successfully!', 'success');
         } catch (error) {
             clearToast();
-            console.error('Failed to send message:', error);
             showToast('Failed to send message. Please try again.', 'error');
         } finally {
             setIsSubmitting(false);

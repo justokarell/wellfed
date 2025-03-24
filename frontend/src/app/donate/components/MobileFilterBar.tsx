@@ -51,7 +51,6 @@ const MobileFilterBar = ({
     
     const toggleFilter = () => {
         setIsOpen(!isOpen);
-        console.log("Filter toggled, new state:", !isOpen);
     };
     
     return (
