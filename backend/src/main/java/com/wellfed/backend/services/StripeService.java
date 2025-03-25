@@ -12,13 +12,13 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.stripe.Stripe;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
 import com.stripe.model.Invoice;
 import com.stripe.model.Subscription;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.RequestOptions;
 import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
 import com.wellfed.backend.dtosToFrontend.StripeCheckoutResponseDTO;
@@ -29,13 +29,11 @@ import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.exceptions.UserNotFoundException;
 import com.wellfed.backend.repositories.UserRepository;
 
-import jakarta.annotation.PostConstruct;
-
 @Service
 public class StripeService {
     private static final Logger log = LoggerFactory.getLogger(StripeService.class);
 
-    @Value("${stripe.test.secret.key}")
+    @Value("${stripe.secret.key}")
     private String stripeSecretKey;
 
     @Value("${stripe.webhook.secret}")
@@ -47,9 +45,14 @@ public class StripeService {
     @Autowired
     private UserRepository userRepository;
 
-    @PostConstruct
-    public void init() {
-        Stripe.apiKey = stripeSecretKey;
+    /**
+     * Creates RequestOptions with the Stripe API key
+     * @return RequestOptions with API key set
+     */
+    private RequestOptions createRequestOptions() {
+        return RequestOptions.builder()
+                .setApiKey(stripeSecretKey)
+                .build();
     }
 
     /**
@@ -88,6 +91,9 @@ public class StripeService {
         }
 
         try {
+            // Use utility method to create RequestOptions
+            RequestOptions requestOptions = createRequestOptions();
+
             // Set up success and cancel URLs
             String successUrl = frontendUrl + "/payment/success?session_id={CHECKOUT_SESSION_ID}";
             String cancelUrl = frontendUrl + "/payment/cancel?session_id={CHECKOUT_SESSION_ID}";
@@ -111,8 +117,8 @@ public class StripeService {
                             SessionCreateParams.PaymentMethodType.CARD
                     ));
 
-            // Create the checkout session
-            Session session = Session.create(paramsBuilder.build());
+            // Create the checkout session with RequestOptions
+            Session session = Session.create(paramsBuilder.build(), requestOptions);
 
             stripeCheckoutResponseDTO.setAlreadySubscribed(false);
             stripeCheckoutResponseDTO.setUrl(session.getUrl());
@@ -444,8 +450,11 @@ public class StripeService {
                 return subscriptionStatus;
             }
 
-            // Retrieve the subscription from Stripe
-            Subscription subscription = Subscription.retrieve(subscriptionId);
+            // Use utility method to create RequestOptions
+            RequestOptions requestOptions = createRequestOptions();
+
+            // Retrieve the subscription from Stripe using RequestOptions
+            Subscription subscription = Subscription.retrieve(subscriptionId, requestOptions);
             subscriptionStatus.setActive("active".equals(subscription.getStatus()));
 
             return subscriptionStatus;
