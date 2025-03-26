@@ -277,7 +277,7 @@ public class StripeService {
 
             // Save the user and clear cache
             userRepository.save(user);
-            clearSubscriptionStatusCache(user.getFirebaseUid());
+//            clearSubscriptionStatusCache(user.getFirebaseUid());
 
             log.info("Successfully processed invoice payment for user: {}", user.getEmail());
         } catch (Exception e) {
@@ -332,7 +332,7 @@ public class StripeService {
         }
 
         // Clear cache for this user regardless of updates
-        clearSubscriptionStatusCache(user.getFirebaseUid());
+//        clearSubscriptionStatusCache(user.getFirebaseUid());
         log.info("Cleared subscription cache for user: {}", user.getEmail());
     }
 
@@ -382,7 +382,7 @@ public class StripeService {
         userRepository.save(user);
 
         // Clear cache for this user
-        clearSubscriptionStatusCache(user.getFirebaseUid());
+//        clearSubscriptionStatusCache(user.getFirebaseUid());
         log.info("Cleared subscription cache for user: {}", user.getEmail());
     }
 
@@ -404,7 +404,7 @@ public class StripeService {
         UserEntity user = userRepository.findByStripePaymentId(invoice.getSubscription()).orElse(null);
         if (user != null) {
             // Clear cache for this user
-            clearSubscriptionStatusCache(user.getFirebaseUid());
+//            clearSubscriptionStatusCache(user.getFirebaseUid());
             log.info("Cleared subscription cache for user: {}", user.getEmail());
         }
     }
@@ -414,10 +414,10 @@ public class StripeService {
      *
      * @param firebaseUid The Firebase UID of the user
      */
-    @CacheEvict(value = "subscriptionStatus", key = "#firebaseUid")
-    public void clearSubscriptionStatusCache(String firebaseUid) {
-        log.info("Cleared subscription status cache for user: {}", firebaseUid);
-    }
+//    @CacheEvict(value = "subscriptionStatus", key = "#firebaseUid")
+//    public void clearSubscriptionStatusCache(String firebaseUid) {
+//        log.info("Cleared subscription status cache for user: {}", firebaseUid);
+//    }
 
     /**
      * Gets the subscription status for a user - cached version for external calls
@@ -425,7 +425,7 @@ public class StripeService {
      * @param firebaseUid The Firebase UID of the user
      * @return A map containing subscription status information
      */
-    @Cacheable(value = "subscriptionStatus", key = "#firebaseUid", unless = "#result == null")
+//    @Cacheable(value = "subscriptionStatus", key = "#firebaseUid", unless = "#result == null")
     public StripeSubscriptionStatusResponseDTO getSubscriptionStatus(String firebaseUid) {
         return getSubscriptionStatusInternal(firebaseUid);
     }

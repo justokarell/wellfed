@@ -67,7 +67,8 @@ export const getSubscriptionStatus = async (): Promise<SubscriptionStatusRespons
 
         const response = await fetch(`${API_BASE_URL}/payment/subscription-status`, {
             method: 'GET',
-            headers
+            headers,
+            cache: 'no-store' // Prevent browser caching
         });
 
 
