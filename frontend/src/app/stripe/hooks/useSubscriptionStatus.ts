@@ -19,7 +19,7 @@ export const useSubscriptionStatus = () => {
 
     /**
      * Fetches subscription status from the backend API
-     * This is an internal function that handles the actual API call
+     * This function always gets fresh data from the server
      */
     const fetchSubscriptionStatus = useCallback(async () => {
         // If already checking or no user, don't proceed
@@ -84,4 +84,4 @@ export const useSubscriptionStatus = () => {
         error,
         refreshSubscriptionStatus
     };
-}; 
+};
