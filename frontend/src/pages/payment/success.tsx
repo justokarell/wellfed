@@ -53,8 +53,8 @@ const PaymentSuccess = () => {
                         You can now access all premium features of WellFed. Start reducing food waste today!
                     </p>
                     <div className={styles.actions}>
-                        <Link href="/login" className={styles.button}>
-                            Login
+                        <Link href="/profile" className={styles.button}>
+                            My Profile
                         </Link>
                     </div>
                 </div>
