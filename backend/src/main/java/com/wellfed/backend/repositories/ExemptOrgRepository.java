@@ -37,7 +37,7 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
             WHERE LOWER(e.name) LIKE LOWER(:name)
               AND e.state = :state
               AND e.census_bureau_formatted_address IS NOT NULL
-              AND e.ntee_cd in ('B94', 'K30', 'K31', 'K35', 'K36', 'L41', 'X19', 'X20', 'X21', 'X22', 'X30', 
+              AND e.ntee_cd in ('B94', 'G12', 'K30', 'K31', 'K35', 'K36', 'L41', 'X19', 'X20', 'X21', 'X22', 'X30', 
                                'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42')
               AND (
                   (e.is_well_fed_user = false) OR 
@@ -66,7 +66,7 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
             WHERE e.coordinates IS NOT NULL
               AND e.deductibility = '1'
                   -- Parent & Teacher Groups (B), Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, (K), Homeless (L), Religious Institutions (X), Fraternities (Y)
-                 AND e.ntee_cd in ('B94', 'K30', 'K31', 'K35', 'K36', 'L41', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42')
+                     AND e.ntee_cd in ('B94', 'G12', 'K30', 'K31', 'K35', 'K36', 'L41', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42')
             ORDER BY ST_Distance(e.coordinates::geography,
                                  ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography)
             LIMIT 20
@@ -96,7 +96,7 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
              AND e.coordinates && ST_MakeEnvelope(:west, :south, :east, :north, 4326)
              AND e.deductibility = '1'
                  -- Parent & Teacher Groups (B), Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, (K), Homeless (L), Religious Institutions (X), Fraternities (Y)
-                 AND e.ntee_cd in ('B94', 'K30', 'K31', 'K35', 'K36', 'L41', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42');
+                     AND e.ntee_cd in ('B94', 'G12', 'K30', 'K31', 'K35', 'K36', 'L41', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42');
         """, nativeQuery = true)
     List<ExemptOrgFrontEndSingleProjection> findOrganizationsInBounds(
         @Param("west") double west,
