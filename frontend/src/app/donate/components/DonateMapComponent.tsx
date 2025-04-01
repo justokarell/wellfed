@@ -1,4 +1,4 @@
-import {forwardRef, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {forwardRef, useCallback, useEffect, useRef, useState} from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import type {BoundingBox, DonationLocation} from '@/src/types/api/types';
@@ -32,26 +32,6 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
   const [isUpdating, setIsUpdating] = useState(false);
   const userMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-
-  // Create a temporary div to extract computed styles
-  const getTypeColor = useMemo(() => {
-    if (typeof document === 'undefined') return {};
-
-    const div = document.createElement('div');
-    div.style.display = 'none';
-    document.body.appendChild(div);
-
-    const colors: { [key: string]: string } = {};
-
-    ['community-fridge', 'food-bank', 'donation-center'].forEach(type => {
-      div.className = `${styles.locationType} ${styles[type]}`;
-      document.body.appendChild(div);
-      colors[type] = window.getComputedStyle(div).backgroundColor;
-    });
-
-    document.body.removeChild(div);
-    return colors;
-  }, []);
 
   // Extract click handler into a reusable function
   const handlePointClick = useCallback((e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
@@ -132,6 +112,27 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
 
     // Wait for the map to load before adding controls
     currentMap.on('load', () => {
+      // Move the color extraction here
+      const div = document.createElement('div');
+      div.style.display = 'none';
+      document.body.appendChild(div);
+
+      const defaultColor = '#eab308'; // Default yellow color
+
+      // Create the color array directly in the format Mapbox needs
+      const colorMatchArray = [
+        'b94', 'g12', 'k30', 'k31', 'k35', 'k36', 'l41',
+        'x19', 'x20', 'x21', 'x22', 'x30', 'x40', 'x50', 'x70', 'x90', 'x99',
+        'y40', 'y41', 'y42'
+      ].flatMap(type => {
+        div.className = `${styles.locationType} ${styles[type]}`;
+        document.body.appendChild(div);
+        const computedColor = window.getComputedStyle(div).backgroundColor;
+        return [type.toUpperCase(), computedColor];
+      });
+
+      document.body.removeChild(div);
+
       // Add navigation control here instead
       currentMap.addControl(
         new mapboxgl.NavigationControl({
@@ -206,7 +207,7 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
         }
       });
 
-      // Add individual point markers
+      // Add individual point markers with dynamic colors
       currentMap.addLayer({
         id: 'unclustered-point',
         type: 'circle',
@@ -216,27 +217,8 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
           'circle-color': [
             'match',
             ['get', 'type'],
-              'B94', '#ef500b',      // matches .locationType.b94
-              'G12', '#983ab1',      // matches .locationType.g12
-              'K30', '#2563eb',      // matches .locationType.k30
-              'K31', '#22c55e',      // matches .locationType.k31
-              'K35', '#dc2626',      // matches .locationType.k35 (was purple, fixing to red)
-              'K36', '#7c3aed',      // matches .locationType.k36
-              'L41', '#279983',      // matches .locationType.l41
-              'X19', '#eab308',      // matches .locationType.x19-x99
-            'X20', '#eab308',
-            'X21', '#eab308',
-            'X22', '#eab308',
-            'X30', '#eab308',
-            'X40', '#eab308',
-            'X50', '#eab308',
-            'X70', '#eab308',
-            'X90', '#eab308',
-            'X99', '#eab308',
-              'Y40', '#ec4899',      // matches .locationType.y40-y42
-            'Y41', '#ec4899',
-            'Y42', '#ec4899',
-              '#eab308'              // default to yellow if no match
+            ...colorMatchArray,
+            defaultColor  // default to yellow if no match
           ],
           'circle-radius': 12,
           'circle-stroke-width': 1,

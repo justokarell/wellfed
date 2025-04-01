@@ -159,19 +159,55 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    background-color: #eab308; /* default color */
 }
 
-/*.locationType.community-fridge {*/
-/*    background-color: #2563eb;*/
-/*}*/
+.locationType.b94 {
+    background-color: #ef500b;
+}
 
-/*.locationType.food-bank {*/
-/*    background-color: #22c55e;*/
-/*}*/
+.locationType.g12 {
+    background-color: #983ab1;
+}
 
-/*.locationType.donation-center {*/
-/*    background-color: #dc2626;*/
-/*}*/
+.locationType.k30 {
+    background-color: #2563eb;
+}
+
+.locationType.k31 {
+    background-color: #22c55e;
+}
+
+.locationType.k35 {
+    background-color: #dc2626;
+}
+
+.locationType.k36 {
+    background-color: #7c3aed;
+}
+
+.locationType.l41 {
+    background-color: #279983;
+}
+
+.locationType.x19,
+.locationType.x20,
+.locationType.x21,
+.locationType.x22,
+.locationType.x30,
+.locationType.x40,
+.locationType.x50,
+.locationType.x70,
+.locationType.x90,
+.locationType.x99 {
+    background-color: #eab308;
+}
+
+.locationType.y40,
+.locationType.y41,
+.locationType.y42 {
+    background-color: #ec4899;
+}
 
 .mapSection {
     flex: 1;
@@ -720,66 +756,6 @@
     border: 2px solid #3b82f6;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px var(--card-shadow);
-}
-
-/* Add these new location type styles */
-/*.locationType.food-programs {*/
-/*    background-color: #2563eb;*/
-/*}*/
-
-/*.locationType.soup-kitchen {*/
-/*    background-color: #dc2626;*/
-/*}*/
-
-/*.locationType.meals-on-wheels {*/
-/*    background-color: #7c3aed;*/
-/*}*/
-
-.locationType.b94 {
-    background-color: #ef500b;
-}
-
-.locationType.g12 {
-    background-color: #983ab1;
-}
-
-.locationType.k30 {
-    background-color: #2563eb;
-}
-
-.locationType.k31 {
-    background-color: #22c55e;
-}
-
-.locationType.k35 {
-    background-color: #dc2626;
-}
-
-.locationType.k36 {
-    background-color: #7c3aed;
-}
-
-.locationType.l41 {
-    background-color: #279983;
-}
-
-.locationType.x19,
-.locationType.x20,
-.locationType.x21,
-.locationType.x22,
-.locationType.x30,
-.locationType.x40,
-.locationType.x50,
-.locationType.x70,
-.locationType.x90,
-.locationType.x99 {
-    background-color: #eab308;
-}
-
-.locationType.y40,
-.locationType.y41,
-.locationType.y42 {
-    background-color: #ec4899;
 }
 
 .refreshButton {
