@@ -1,45 +1,39 @@
 package com.wellfed.backend.services;
 
+import com.wellfed.backend.dtosFromFrontend.DonationReceiptRequestDTO;
+import com.wellfed.backend.dtosToFrontend.DonationHistoryResponseDTO;
+import com.wellfed.backend.dtosToFrontend.PaginatedReceiptsDTO;
+import com.wellfed.backend.dtosToFrontend.ReceiptDTO;
+import com.wellfed.backend.entities.DonationEventEntity;
 import com.wellfed.backend.entities.UserEntity;
+import com.wellfed.backend.enums.DonationVerificationStatus;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
 import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.exceptions.UserNotFoundException;
-import com.wellfed.backend.repositories.UserRepository;
-import com.wellfed.backend.dtosFromFrontend.DonationReceiptRequestDTO;
-import com.wellfed.backend.entities.DonationEventEntity;
-import com.wellfed.backend.enums.DonationVerificationStatus;
 import com.wellfed.backend.repositories.DonationEventRepository;
+import com.wellfed.backend.repositories.UserRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-import com.wellfed.backend.dtosToFrontend.DonationHistoryResponseDTO;
-import lombok.extern.slf4j.Slf4j;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.ArrayList;
-import java.util.Map;
-
-import com.wellfed.backend.dtosToFrontend.ReceiptDTO;
-import com.wellfed.backend.dtosToFrontend.PaginatedReceiptsDTO;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.temporal.ChronoUnit;
-import java.time.ZonedDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-
-import org.apache.commons.lang3.StringUtils;
-
-import java.util.Set;
-
-import org.springframework.beans.factory.annotation.Autowired;
-
-import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @Service
@@ -390,10 +384,15 @@ public class DonationReceiptService {
                         }
                 ));
 
+        // Calculate expiration date (7 days from now)
+        ZonedDateTime expirationDate = ZonedDateTime.now().plus(7, ChronoUnit.DAYS);
+        String formattedExpirationDate = expirationDate.format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+
         Context context = new Context();
         context.setVariable("donations", donations);
         context.setVariable("donorEmail", donorEmail);
         context.setVariable("donationUrls", donationUrls);
+        context.setVariable("expirationDate", formattedExpirationDate);
 
         // Add donation instructions if present
         if (StringUtils.isNotBlank(donationInstructions)) {

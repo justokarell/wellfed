@@ -11,6 +11,13 @@
 <div style="max-width: 650px; margin: 0 auto; padding: 30px 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
     <h1 style="color: #2d3748; font-size: 28px; margin-bottom: 25px;">Donation Receipt Verification Required</h1>
 
+    <!-- Add expiration notice here -->
+    <div style="margin: 20px 0; padding: 15px; background-color: #EBF8FF; border-left: 5px solid #3182CE; border-radius: 6px;">
+        <p style="font-size: 18px; margin: 0; color: #2C5282; font-weight: bold;">
+            Please validate by <span th:text="${expirationDate}"></span>.
+        </p>
+    </div>
+
     <p style="font-size: 18px; margin-bottom: 20px;">Hello,</p>
 
     <div th:if="${hasInstructions}"
@@ -90,6 +97,13 @@
            style="display: inline-block; padding: 16px 32px; background-color: #1e8449; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; box-shadow: 0 4px 8px rgba(30, 132, 73, 0.2); font-size: 18px;">
             Sign Up Today
         </a>
+    </div>
+
+    <!-- Access Issues Section -->
+    <div style="margin-top: 25px; padding: 15px; background-color: #EBF8FF; border-left: 5px solid #3182CE; border-radius: 6px;">
+        <p style="font-size: 18px; margin: 0; color: #2C5282;">
+            Can't access your receipt? Please contact the donor organization directly for a new copy.
+        </p>
     </div>
 
     <div style="margin-top: 40px; padding-top: 25px; border-top: 1px solid #e2e8f0;">
