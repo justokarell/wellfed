@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, useMemo, forwardRef, useImperativeHandle, useCallback } from 'react';
+import {forwardRef, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import type { DonationLocation, BoundingBox } from '@/src/types/api/types';
-import { useTheme } from '@/src/context/ThemeContext';
+import type {BoundingBox, DonationLocation} from '@/src/types/api/types';
+import {useTheme} from '@/src/context/ThemeContext';
 import styles from '@/src/styles/Donate.module.css';
-import { getDonationLocationsInBounds } from '@/src/app/donate/services/DonateMapApi';
-import { FaSync } from 'react-icons/fa';
+import {getDonationLocationsInBounds} from '@/src/app/donate/services/DonateMapApi';
+import {FaSync} from 'react-icons/fa';
 
 // Set your Mapbox token
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
@@ -216,16 +216,14 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
           'circle-color': [
             'match',
             ['get', 'type'],
-            'Food Programs', '#2563eb',  // blue
-            'Food Bank', '#22c55e',      // green
-            'Soup Kitchen', '#dc2626',   // red
-            'Meals on Wheels', '#7c3aed', // purple
-            'K30', '#2563eb',            // blue
-            'K31', '#22c55e',            // green
-            'K35', '#7c3aed',            // purple (changed from red)
-            'K36', '#7c3aed',            // purple
-            'L41', '#279983',            // Sea Green
-            'X19', '#eab308',            // yellow
+              'B94', '#ef500b',      // matches .locationType.b94
+              'G12', '#983ab1',      // matches .locationType.g12
+              'K30', '#2563eb',      // matches .locationType.k30
+              'K31', '#22c55e',      // matches .locationType.k31
+              'K35', '#dc2626',      // matches .locationType.k35 (was purple, fixing to red)
+              'K36', '#7c3aed',      // matches .locationType.k36
+              'L41', '#279983',      // matches .locationType.l41
+              'X19', '#eab308',      // matches .locationType.x19-x99
             'X20', '#eab308',
             'X21', '#eab308',
             'X22', '#eab308',
@@ -235,10 +233,10 @@ const DonateMapComponent = forwardRef<DonateMapRef, DonateMapProps>((props, ref)
             'X70', '#eab308',
             'X90', '#eab308',
             'X99', '#eab308',
-            'Y40', '#ec4899',            // pink
+              'Y40', '#ec4899',      // matches .locationType.y40-y42
             'Y41', '#ec4899',
             'Y42', '#ec4899',
-            '#eab308'  // default to yellow if no match
+              '#eab308'              // default to yellow if no match
           ],
           'circle-radius': 12,
           'circle-stroke-width': 1,

@@ -1,22 +1,22 @@
 package com.wellfed.backend.services;
 
 import com.wellfed.backend.dtos.BoundingBoxDTO;
+import com.wellfed.backend.dtosToFrontend.ExemptOrgFrontEndResponseDTO;
 import com.wellfed.backend.dtosToFrontend.ExemptOrgFrontEndSingleDTO;
 import com.wellfed.backend.entities.UserEntity;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
+import com.wellfed.backend.exceptions.UserNotFoundException;
 import com.wellfed.backend.projections.ExemptOrgFrontEndSingleProjection;
 import com.wellfed.backend.repositories.ExemptOrgRepository;
 import com.wellfed.backend.repositories.UserRepository;
 import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.wellfed.backend.exceptions.UserNotFoundException;
-import com.wellfed.backend.dtosToFrontend.ExemptOrgFrontEndResponseDTO;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.Arrays;
 
 @Service
 public class ClosestPointsService {
@@ -154,6 +154,7 @@ public class ClosestPointsService {
     private String getNteeCodeType(String nteeCode) {
         Map<String, String> nteeTypes = Map.ofEntries(
                 Map.entry("B94", "Parent & Teacher Groups"),
+                Map.entry("G12", "Fund Raising & Fund Distribution"),
                 Map.entry("K30", "Food Programs"),
                 Map.entry("K31", "Food Bank"),
                 Map.entry("K35", "Soup Kitchen"),
