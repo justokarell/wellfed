@@ -1,9 +1,8 @@
 import React from 'react';
 import NavBar from '@/src/common/components/layout/NavBar';
 import Footer from '@/src/common/components/layout/Footer';
-import Link from 'next/link';
 import Image from 'next/image';
-import { useTheme } from '@/src/context/ThemeContext';
+import {useTheme} from '@/src/context/ThemeContext';
 import styles from '@/src/styles/HowItWorks.module.css';
 
 const HowItWorks: React.FC = () => {
@@ -30,11 +29,6 @@ const HowItWorks: React.FC = () => {
                 {step.description.map((text, i) => (
                   <p key={i} className={styles.stepDescription}>{text}</p>
                 ))}
-                {step.link && (
-                  <p className={styles.stepDescription}>
-                    See the <Link href={step.link.href} className={styles.link}>{step.link.text}</Link> page for details.
-                  </p>
-                )}
               </div>
               <div className={styles.imageContainer}>
                 <Image
@@ -71,38 +65,27 @@ const HowItWorks: React.FC = () => {
 // Step data for cleaner JSX
 const steps = [
   {
-    title: "Register under your organization",
+      title: "Register your organization",
     description: [
-      "We only need your full name, work email, and the name of the organization. We [Freefare] will validate your organization later, and reach out with any issues."
+        "We'll need the following info about your Organization: Name, Email, and Address. Wellfed will validate your organization later, and reach out with any issues"
     ]
   },
   {
-    title: "Create your profile",
+      title: "Instantly find nonprofits near you",
     description: [
-      "Make sure to spell your organization's name correctly, and use the right organization type (for-profit / nonprofit)."
+        "Go to the Donation Map to find plenty of nonprofits near you"
     ]
   },
   {
-    title: "Create your first post",
+      title: "Create your first donation",
     description: [
-      "Post any and all donations, or donation needs. Please be sure to be as descriptive as possible."
+        "Two easy ways to post a donation: Either select an organization on the map and click 'Post Donation', or click it in the header. Then fill in the details and click submit!"
     ]
   },
   {
-    title: "Browse Donations and DonateMapComponent",
+      title: "Track the donation status",
     description: [
-      "When donating, be sure to request a receipt for any donation you make, in order to help qualify for the enhanced tax deduction offered by the PATH Act."
-    ],
-    link: {
-      text: "Enhanced Tax Deductions",
-      href: "/enhanced-tax-deductions"
-    }
-  },
-  {
-    title: "Track Donations",
-    description: [
-      'Add all items donated to your organization to the table in "Donations To You". There you can add and edit donations which other organizations have made to yours.',
-      'In "Donations You\'ve Made", you can see the donations which you\'ve made to other organizations. You cannot change these in the app, however we highly recommend contacting the donee organization, or us, if you see any misreporting of donations.'
+        "You can see the status of every donation receipt directly on your profile"
     ]
   }
 ];
