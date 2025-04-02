@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="1743591354-add-is-post-office-to-exempt-org" author="maxmattappillil">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="exempt_organizations"/>
+            <not>
+                <columnExists tableName="exempt_organizations" columnName="is_post_office"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="exempt_organizations">
+            <column name="is_post_office" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

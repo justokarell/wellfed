@@ -4,8 +4,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
-import java.time.LocalDate;
 import org.locationtech.jts.geom.Point;
+
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "exempt_organizations")
@@ -113,6 +114,8 @@ public class ExemptOrgEntity extends AbstractEntity {
 
     @Column
     private String availabilityInfo;
-    
+
+    @Column
+    private boolean isPostOffice;
 
 }
