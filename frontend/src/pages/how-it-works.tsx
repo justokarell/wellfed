@@ -32,7 +32,7 @@ const HowItWorks: React.FC = () => {
               </div>
               <div className={styles.imageContainer}>
                 <Image
-                  src={`/images/how_it_works_step_${index + 1}.png`}
+                    src={`/images/how_it_works_step_${index + 1}.png?v=2`}
                   alt={`Step ${index + 1} - ${step.title}`}
                   width={600}
                   height={300}
