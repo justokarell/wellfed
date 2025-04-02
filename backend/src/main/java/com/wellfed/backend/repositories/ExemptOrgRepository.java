@@ -4,12 +4,11 @@ import com.wellfed.backend.entities.ExemptOrgEntity;
 import com.wellfed.backend.projections.ExemptOrgAutocompleteLookupProjection;
 import com.wellfed.backend.projections.ExemptOrgFrontEndSingleProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import org.springframework.data.jpa.repository.Query;
 import java.util.List;
-
-import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 @Repository
@@ -64,6 +63,7 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
                    e.availability_info AS availabilityInfo
             FROM exempt_organizations e
             WHERE e.coordinates IS NOT NULL
+                  AND e.is_post_office = false
               AND e.deductibility = '1'
                   -- Parent & Teacher Groups (B), Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, (K), Homeless (L), Religious Institutions (X), Fraternities (Y)
                      AND e.ntee_cd in ('B94', 'G12', 'K30', 'K31', 'K35', 'K36', 'L41', 'X19', 'X20', 'X21', 'X22', 'X30', 'X40', 'X50', 'X70', 'X90', 'X99', 'Y40', 'Y41', 'Y42')
@@ -93,6 +93,7 @@ public interface ExemptOrgRepository extends JpaRepository<ExemptOrgEntity, Long
              exempt_organizations e
          WHERE
              e.coordinates IS NOT NULL
+                 AND e.is_post_office = false
              AND e.coordinates && ST_MakeEnvelope(:west, :south, :east, :north, 4326)
              AND e.deductibility = '1'
                  -- Parent & Teacher Groups (B), Food Programs, Food Banks & Pantries, Soup Kitchens, Meals on Wheels, (K), Homeless (L), Religious Institutions (X), Fraternities (Y)
