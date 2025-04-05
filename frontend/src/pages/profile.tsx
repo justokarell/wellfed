@@ -24,7 +24,7 @@ const Profile: React.FC = () => {
                     <div className={styles.loading}></div>
                 </div>
                 <Footer />
-            </div>
+            </div>  
         );
     }
 

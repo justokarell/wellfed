@@ -2,7 +2,8 @@
     width: 240px;
     background: transparent;
     height: 100%;
-    padding: 1rem 0;
+    padding-top: 3rem;
+    border-right: 1px solid var(--border-color);
 }
 
 .nav {
@@ -59,7 +60,7 @@
         overflow-x: auto;
         padding: 0 0.5rem;
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: none; /* Firefox */
+        scrollbar-width: none;
         display: flex;
         justify-content: flex-start;
         gap: 0.5rem;
@@ -67,7 +68,7 @@
     }
 
     .nav::-webkit-scrollbar {
-        display: none; /* Chrome, Safari, Edge */
+        display: none;
     }
 
     .navItem {
