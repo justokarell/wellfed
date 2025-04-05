@@ -4,11 +4,10 @@ import styles from '../../../styles/Profile.module.css';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { downloadDonationHistory } from '../services/DonationHistoryApi';
 import {FaShieldAlt, FaChevronDown, FaTimesCircle, FaUserCheck, FaTrash} from 'react-icons/fa';
-import { RiMailCheckFill, RiUserShared2Line } from "react-icons/ri";
-import { MdEditDocument, MdOutgoingMail } from "react-icons/md";
 import { useAuth } from '@/src/context/AuthContext';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
 import BulkDeleteModal from '@/src/common/components/BulkDeleteModal';
+import { getVerificationIcon } from '../utils/profileUtils';
 
 interface DonationsTabProps {
     donations: DonationHistory[];
@@ -25,27 +24,27 @@ const StatusLegend = () => {
         <div className={styles.desktopLegend}>
             <div className={styles.statusLegend}>
                 <div className={styles.legendItem}>
-                    <FaUserCheck className={styles.verifiedIcon}/>
+                    {getVerificationIcon('VERIFIED_BY_NONPROFIT')}
                     <span>Verified by Nonprofit</span>
                 </div>
                 <div className={styles.legendItem}>
-                    <RiMailCheckFill className={styles.emailVerifiedIcon}/>
+                    {getVerificationIcon('VERIFIED_BY_EMAIL')}
                     <span>Verified by Email</span>
                 </div>
                 <div className={styles.legendItem}>
-                    <MdEditDocument className={styles.selfVerifiedIcon}/>
+                    {getVerificationIcon('SELF_VERIFIED')}
                     <span>Self-Verified</span>
                 </div>
                 <div className={styles.legendItem}>
-                    <MdOutgoingMail className={styles.pendingEmailIcon}/>
+                    {getVerificationIcon('PENDING_EMAIL')}
                     <span>Pending Email</span>
                 </div>
                 <div className={styles.legendItem}>
-                    <RiUserShared2Line className={styles.pendingNonprofitIcon}/>
+                    {getVerificationIcon('PENDING_NONPROFIT')}
                     <span>Pending Nonprofit</span>
                 </div>
                 <div className={styles.legendItem}>
-                    <FaTimesCircle className={styles.unverifiedIcon}/>
+                    {getVerificationIcon('UNVERIFIED')}
                     <span>Unverified</span>
                 </div>
             </div>
@@ -69,27 +68,27 @@ const CollapsibleStatusLegend = () => {
                 <div className={`${styles.legendContent} ${isExpanded ? styles.expanded : ''}`}>
                     <div className={styles.statusLegend}>
                         <div className={styles.legendItem}>
-                            <FaUserCheck className={styles.verifiedIcon} />
+                            {getVerificationIcon('VERIFIED_BY_NONPROFIT')}
                             <span>Verified by Nonprofit</span>
                         </div>
                         <div className={styles.legendItem}>
-                            <RiMailCheckFill className={styles.emailVerifiedIcon} />
+                            {getVerificationIcon('VERIFIED_BY_EMAIL')}
                             <span>Verified by Email</span>
                         </div>
                         <div className={styles.legendItem}>
-                            <MdEditDocument className={styles.selfVerifiedIcon} />
+                            {getVerificationIcon('SELF_VERIFIED')}
                             <span>Self-Verified</span>
                         </div>
                         <div className={styles.legendItem}>
-                            <MdOutgoingMail className={styles.pendingEmailIcon} />
+                            {getVerificationIcon('PENDING_EMAIL')}
                             <span>Pending Email</span>
                         </div>
                         <div className={styles.legendItem}>
-                            <RiUserShared2Line className={styles.pendingNonprofitIcon} />
+                            {getVerificationIcon('PENDING_NONPROFIT')}
                             <span>Pending Nonprofit</span>
                         </div>
                         <div className={styles.legendItem}>
-                            <FaTimesCircle className={styles.unverifiedIcon} />
+                            {getVerificationIcon('UNVERIFIED')}
                             <span>Unverified</span>
                         </div>
                     </div>
@@ -325,23 +324,6 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         );
         setSelectedDonations([]);
     }, []);
-
-    const getVerificationIcon = (status: DonationHistory['verificationStatus']) => {
-        switch (status) {
-            case 'VERIFIED_BY_NONPROFIT':
-                return <FaUserCheck className={styles.verifiedIcon} />;
-            case 'VERIFIED_BY_EMAIL':
-                return <RiMailCheckFill className={styles.emailVerifiedIcon} />;
-            case 'SELF_VERIFIED':
-                return <MdEditDocument className={styles.selfVerifiedIcon} />;
-            case 'PENDING_EMAIL':
-                return <MdOutgoingMail className={styles.pendingEmailIcon} />;
-            case 'PENDING_NONPROFIT':
-                return <RiUserShared2Line className={styles.pendingNonprofitIcon} />;
-            case 'UNVERIFIED':
-                return <FaTimesCircle className={styles.unverifiedIcon} />;
-        }
-    };
 
     const isDeletable = (status: DonationHistory['verificationStatus']) => {
         return status === 'UNVERIFIED' ||

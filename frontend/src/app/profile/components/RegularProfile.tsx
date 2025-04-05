@@ -9,6 +9,8 @@ import { InventoryItem } from '../types/InventoryItemType';
 import { DonationHistory } from '../types/DonationHistoryType';
 import { fetchInventoryItems } from '../services/InventoryItemsApi';
 import { fetchDonationHistory } from '../services/DonationHistoryApi';
+import { getVerificationIcon } from '../utils/profileUtils';
+import { FaShieldAlt, FaChevronDown } from 'react-icons/fa';
 
 /**
  * RegularProfile component for non-nonprofit users
@@ -29,13 +31,8 @@ const RegularProfile: React.FC = () => {
     const [totalDonations, setTotalDonations] = useState(0);
     const [uniqueOrganizations, setUniqueOrganizations] = useState(0);
     const [totalValue, setTotalValue] = useState<string>('0');
-
-    // Dummy data for favorite organizations
-    const favoriteOrgs = [
-        { name: 'Local Food Bank', address: '123 Main St, City, ST', lastDonated: '2024-01-15' },
-        { name: 'Community Kitchen', address: '456 Oak Ave, City, ST', lastDonated: '2024-01-10' },
-        { name: 'Homeless Shelter', address: '789 Pine Rd, City, ST', lastDonated: '2024-01-05' },
-    ];
+    const [expandedRow, setExpandedRow] = useState<string[]>([]);
+    const [selectedDonations, setSelectedDonations] = useState<string[]>([]);
 
     // Load inventory items
     useEffect(() => {
@@ -102,6 +99,26 @@ const RegularProfile: React.FC = () => {
         });
     };
 
+    const handleExpandRow = (extId: string) => {
+        if (expandedRow.includes(extId)) {
+            setExpandedRow(expandedRow.filter(id => id !== extId));
+        } else {
+            setExpandedRow([...expandedRow, extId]);
+        }
+    };
+
+    const handleSelectDonation = (extId: string, checked: boolean) => {
+        if (checked) {
+            setSelectedDonations([...selectedDonations, extId]);
+        } else {
+            setSelectedDonations(selectedDonations.filter(id => id !== extId));
+        }
+    };
+
+    const formatCurrency = (value: string) => {
+        return `$${parseFloat(value).toFixed(2)}`;
+    };
+
     const renderTabContent = () => {
         switch (activeTab) {
             case 'inventory':
@@ -149,27 +166,168 @@ const RegularProfile: React.FC = () => {
             default:
                 return (
                     <>
-                        <div className={styles.favoritesSection}>
-                            <h2 className={styles.sectionTitle}>Favorite Organizations</h2>
-                            <div className={styles.tableContainer}>
-                                <table className={styles.inventoryTable}>
-                                    <thead>
-                                        <tr>
-                                            <th>Organization</th>
-                                            <th>Address</th>
-                                            <th>Last Donated</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {favoriteOrgs.map((org, index) => (
-                                            <tr key={index}>
-                                                <td>{org.name}</td>
-                                                <td>{org.address}</td>
-                                                <td>{new Date(org.lastDonated).toLocaleDateString()}</td>
+                        <div className={styles.statsGrid}>
+                            <div className={styles.statCard}>
+                                <span className={styles.statNumber}>{totalDonations}</span>
+                                <span className={styles.statLabel}>Total Donations Posted</span>
+                            </div>
+                            <div className={styles.statCard}>
+                                <span className={styles.statNumber}>{uniqueOrganizations}</span>
+                                <span className={styles.statLabel}>Organizations Helped</span>
+                            </div>
+                            <div className={styles.statCard}>
+                                <span className={styles.statNumber}>
+                                    ${parseFloat(totalValue || '0').toLocaleString('en-US', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    })}
+                                </span>
+                                <span className={styles.statLabel}>Total Value of Donations</span>
+                            </div>
+                        </div>
+                        
+                        <div className={styles.overviewSection}>
+                            <div className={styles.sectionHeader}>
+                                <div className={styles.titleSection}>
+                                    <h2 className={styles.sectionTitle}>Recent Donations</h2>
+                                </div>
+                                <Link href="#" onClick={(e) => { e.preventDefault(); setActiveTab('donations'); }} className={styles.viewAllLink}>
+                                    View All
+                                </Link>
+                            </div>
+                            
+                            <div className={styles.donationsTableContainer}>
+                                {donationHistoryLoading ? (
+                                    <div className={styles.loading}>Loading recent donations...</div>
+                                ) : donationHistoryError ? (
+                                    <div className={styles.error}>{donationHistoryError}</div>
+                                ) : donations.length === 0 ? (
+                                    <div className={styles.emptyMessage}>No donations found.</div>
+                                ) : (
+                                    <table className={styles.inventoryTable}>
+                                        <thead>
+                                            <tr>
+                                                <th className={styles.checkboxCell}>
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={selectedDonations.length === Math.min(donations.length, 3)}
+                                                        onChange={(e) => {
+                                                            if (e.target.checked) {
+                                                                setSelectedDonations(donations.slice(0, 3).map(d => d.extId));
+                                                            } else {
+                                                                setSelectedDonations([]);
+                                                            }
+                                                        }}
+                                                    />
+                                                </th>
+                                                <th className={styles.expandCell}>
+                                                    <FaChevronDown
+                                                        className={styles.expandIcon}
+                                                        onClick={() => {
+                                                            if (expandedRow.length === Math.min(donations.length, 3)) {
+                                                                setExpandedRow([]);
+                                                            } else {
+                                                                setExpandedRow(donations.slice(0, 3).map(d => d.extId));
+                                                            }
+                                                        }}
+                                                    />
+                                                </th>
+                                                <th>Submission Date</th>
+                                                <th>Organization</th>
+                                                <th>Total Value</th>
+                                                <th>Status</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {donations.slice(0, 3).map((donation) => (
+                                                <React.Fragment key={donation.extId}>
+                                                    <tr className={`${styles.donationRow} ${expandedRow.includes(donation.extId) ? styles.expanded : ''}`}>
+                                                        <td className={styles.checkboxCell}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selectedDonations.includes(donation.extId)}
+                                                                onChange={(e) => handleSelectDonation(donation.extId, e.target.checked)}
+                                                            />
+                                                        </td>
+                                                        <td className={styles.expandCell}>
+                                                            <button
+                                                                onClick={() => handleExpandRow(donation.extId)}
+                                                                className={styles.expandButton}
+                                                            >
+                                                                <svg
+                                                                    className={`${styles.chevron} ${expandedRow.includes(donation.extId) ? styles.chevronUp : ''}`}
+                                                                    width="16"
+                                                                    height="16"
+                                                                    viewBox="0 0 16 16"
+                                                                    fill="currentColor"
+                                                                >
+                                                                    <path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
+                                                                </svg>
+                                                            </button>
+                                                        </td>
+                                                        <td className={styles.dateCell}>
+                                                            {new Date(donation.donationDate).toLocaleDateString('en-US', {
+                                                                year: 'numeric',
+                                                                month: 'long',
+                                                                day: 'numeric'
+                                                            })}
+                                                        </td>
+                                                        <td>{donation.exemptOrgName}</td>
+                                                        <td>${parseFloat(donation.totalValue).toFixed(2)}</td>
+                                                        <td className={styles.verificationCell}>
+                                                            {getVerificationIcon(donation.verificationStatus)}
+                                                        </td>
+                                                    </tr>
+                                                    {expandedRow.includes(donation.extId) && (
+                                                        <tr className={styles.expandedRow}>
+                                                            <td colSpan={6}>
+                                                                <div className={styles.expandedContent}>
+                                                                    <div className={styles.verificationInfo}>
+                                                                        <div className={styles.donationMetadata}>
+                                                                            <div className={styles.einInfo}>
+                                                                                <span className={styles.metadataLabel}>EIN:</span>
+                                                                                <span className={styles.einValue}>{donation.ein}</span>
+                                                                            </div>
+                                                                            <div className={styles.verificationStatus}>
+                                                                                <FaShieldAlt className={styles.verificationIcon} />
+                                                                                <span className={styles.metadataLabel}>Status:</span>
+                                                                                <span>{donation.verificationStatus.replace(/_/g, ' ')}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <table className={styles.nestedTable}>
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Item Name</th>
+                                                                                <th>Quantity</th>
+                                                                                <th>Unit Cost</th>
+                                                                                <th>Total</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            {(donation.donationItems || []).map((item, index) => (
+                                                                                <tr key={index}>
+                                                                                    <td>{item.itemName}</td>
+                                                                                    <td>{item.quantity}</td>
+                                                                                    <td>{formatCurrency(item.unitCostAtDonation)}</td>
+                                                                                    <td>
+                                                                                        {formatCurrency(
+                                                                                            (parseFloat(item.unitCostAtDonation) * item.quantity).toString()
+                                                                                        )}
+                                                                                    </td>
+                                                                                </tr>
+                                                                            ))}
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    )}
+                                                </React.Fragment>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                )}
                             </div>
                         </div>
                     </>
