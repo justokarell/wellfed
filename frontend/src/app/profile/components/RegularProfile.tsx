@@ -19,17 +19,30 @@ import {DonationsTable} from '../utils/profileUtils';
 const RegularProfile: React.FC = () => {
     const { currentUser } = useAuth();
     const [activeTab, setActiveTab] = useState('overview');
+    
+    // Inventory state
     const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
     const [inventoryLoading, setInventoryLoading] = useState(true);
     const [inventoryError, setInventoryError] = useState<string | null>(null);
+    
+    // Donation history tab state
     const [donations, setDonations] = useState<DonationHistory[]>([]);
     const [donationHistoryLoading, setDonationHistoryLoading] = useState(true);
     const [donationHistoryError, setDonationHistoryError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
+    
+    // Overview tab donation state - separate from donation tab
+    const [recentDonations, setRecentDonations] = useState<DonationHistory[]>([]);
+    const [recentDonationsLoading, setRecentDonationsLoading] = useState(true);
+    const [recentDonationsError, setRecentDonationsError] = useState<string | null>(null);
+    
+    // Shared stats
     const [totalDonations, setTotalDonations] = useState(0);
     const [uniqueOrganizations, setUniqueOrganizations] = useState(0);
     const [totalValue, setTotalValue] = useState<string>('0');
+    
+    // UI state
     const [expandedRows, setExpandedRows] = useState<string[]>([]);
     const [selectedDonations, setSelectedDonations] = useState<string[]>([]);
 
@@ -50,26 +63,53 @@ const RegularProfile: React.FC = () => {
         loadInventory();
     }, []);
 
-    // Load donation history
+    // Load most recent donations for overview tab (always page 0, limit 3)
+    useEffect(() => {
+        const loadRecentDonations = async () => {
+            try {
+                setRecentDonationsLoading(true);
+                const response = await fetchDonationHistory(0, 3); // Always page 0, limit 3
+                setRecentDonations(response.donations);
+                
+                // Update shared stats if not already set
+                if (totalDonations === 0) {
+                    setTotalDonations(response.totalItems);
+                    setUniqueOrganizations(response.uniqueOrganizations);
+                    setTotalValue(response.totalValue);
+                }
+            } catch (err) {
+                setRecentDonationsError(err instanceof Error ? err.message : 'Failed to load recent donations');
+            } finally {
+                setRecentDonationsLoading(false);
+            }
+        };
+
+        loadRecentDonations();
+    }, []);
+
+    // Load donation history for donations tab (paginated)
     useEffect(() => {
         const loadDonationHistory = async () => {
-            try {
-                const response = await fetchDonationHistory(0);
-                setDonations(response.donations);
-                setCurrentPage(response.currentPage);
-                setTotalPages(response.totalPages);
-                setTotalDonations(response.totalItems);
-                setUniqueOrganizations(response.uniqueOrganizations);
-                setTotalValue(response.totalValue);
-            } catch (err) {
-                setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
-            } finally {
-                setDonationHistoryLoading(false);
+            if (activeTab === 'donations') {
+                try {
+                    setDonationHistoryLoading(true);
+                    const response = await fetchDonationHistory(currentPage);
+                    setDonations(response.donations);
+                    setCurrentPage(response.currentPage);
+                    setTotalPages(response.totalPages);
+                    setTotalDonations(response.totalItems);
+                    setUniqueOrganizations(response.uniqueOrganizations);
+                    setTotalValue(response.totalValue);
+                } catch (err) {
+                    setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
+                } finally {
+                    setDonationHistoryLoading(false);
+                }
             }
         };
 
         loadDonationHistory();
-    }, []);
+    }, [activeTab, currentPage]);
 
     const handleInventoryUpdate = useCallback((updatedItems: InventoryItem[]) => {
         const sortedItems = [...updatedItems].sort((a, b) => a.name.localeCompare(b.name));
@@ -77,18 +117,7 @@ const RegularProfile: React.FC = () => {
     }, []);
 
     const handlePageChange = useCallback(async (page: number) => {
-        setDonationHistoryLoading(true);
-        try {
-            const response = await fetchDonationHistory(page);
-            setDonations(response.donations);
-            setCurrentPage(response.currentPage);
-            setTotalDonations(response.totalItems);
-            setUniqueOrganizations(response.uniqueOrganizations);
-        } catch (err) {
-            setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donations');
-        } finally {
-            setDonationHistoryLoading(false);
-        }
+        setCurrentPage(page);
     }, []);
 
     const formatMemberSince = (timestamp: number) => {
@@ -98,7 +127,7 @@ const RegularProfile: React.FC = () => {
         });
     };
 
-    // Handler for expanding a row
+    // Handler for expanding a row in overview
     const handleExpandRow = useCallback((extId: string) => {
         setExpandedRows(prev => {
             if (prev.includes(extId)) {
@@ -109,15 +138,15 @@ const RegularProfile: React.FC = () => {
         });
     }, []);
 
-    // Handler for expanding all rows
+    // Handler for expanding all rows in overview
     const handleExpandAll = useCallback(() => {
-        const displayDonations = activeTab === 'overview' ? donations.slice(0, 3) : donations;
-        if (expandedRows.length === displayDonations.length) {
+        const currentDonations = activeTab === 'overview' ? recentDonations : donations;
+        if (expandedRows.length === currentDonations.length) {
             setExpandedRows([]);
         } else {
-            setExpandedRows(displayDonations.map(d => d.extId));
+            setExpandedRows(currentDonations.map(d => d.extId));
         }
-    }, [donations, expandedRows.length, activeTab]);
+    }, [recentDonations, donations, expandedRows.length, activeTab]);
 
     // Handler for selecting a donation
     const handleSelectDonation = useCallback((extId: string, checked: boolean) => {
@@ -132,13 +161,13 @@ const RegularProfile: React.FC = () => {
 
     // Handler for selecting all donations
     const handleSelectAll = useCallback((checked: boolean) => {
-        const displayDonations = activeTab === 'overview' ? donations.slice(0, 3) : donations;
+        const currentDonations = activeTab === 'overview' ? recentDonations : donations;
         if (checked) {
-            setSelectedDonations(displayDonations.map(d => d.extId));
+            setSelectedDonations(currentDonations.filter(d => isDeletable(d.verificationStatus)).map(d => d.extId));
         } else {
             setSelectedDonations([]);
         }
-    }, [donations, activeTab]);
+    }, [recentDonations, donations, activeTab]);
 
     // Check if a donation is deletable based on its status
     const isDeletable = useCallback((status: string) => {
@@ -150,6 +179,50 @@ const RegularProfile: React.FC = () => {
     // Handler for "View All" button in the overview
     const handleViewAll = useCallback(() => {
         setActiveTab('donations');
+    }, []);
+
+    const handleBulkValidationSuccess = useCallback((
+        validatedDonationIds: string[], 
+        status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED'
+    ) => {
+        // Update both data sets (recent donations for overview and regular donations for donation tab)
+        setRecentDonations(prevDonations =>
+            prevDonations.map(donation =>
+                validatedDonationIds.includes(donation.extId)
+                    ? { ...donation, verificationStatus: status }
+                    : donation
+            )
+        );
+        
+        setDonations(prevDonations =>
+            prevDonations.map(donation =>
+                validatedDonationIds.includes(donation.extId)
+                    ? { ...donation, verificationStatus: status }
+                    : donation
+            )
+        );
+        
+        setSelectedDonations([]); // Clear selections after successful validation
+    }, []);
+
+    const handleBulkDeleteSuccess = useCallback((deletedDonationIds: string[]) => {
+        // Update both data sets
+        setRecentDonations(prevDonations =>
+            prevDonations.filter(donation => !deletedDonationIds.includes(donation.extId))
+        );
+        
+        setDonations(prevDonations =>
+            prevDonations.filter(donation => !deletedDonationIds.includes(donation.extId))
+        );
+        
+        setSelectedDonations([]);
+        
+        // Refresh the recent donations after deletion
+        fetchDonationHistory(0, 3).then(response => {
+            setRecentDonations(response.donations);
+        }).catch(err => {
+            console.error("Error refreshing recent donations:", err);
+        });
     }, []);
 
     const renderTabContent = () => {
@@ -221,9 +294,9 @@ const RegularProfile: React.FC = () => {
                         
                         <div className={styles.overviewSection}>
                             <DonationsTable
-                                donations={donations}
-                                loading={donationHistoryLoading}
-                                error={donationHistoryError}
+                                donations={recentDonations}
+                                loading={recentDonationsLoading}
+                                error={recentDonationsError}
                                 selectedDonations={selectedDonations}
                                 expandedRows={expandedRows}
                                 limit={3}
@@ -234,6 +307,8 @@ const RegularProfile: React.FC = () => {
                                 isDeletable={isDeletable}
                                 showActions={true}
                                 onViewAll={handleViewAll}
+                                onBulkValidationSuccess={handleBulkValidationSuccess}
+                                onBulkDeleteSuccess={handleBulkDeleteSuccess}
                             />
                         </div>
                     </>

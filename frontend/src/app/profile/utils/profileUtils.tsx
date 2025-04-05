@@ -1,10 +1,12 @@
-import React, {useState} from 'react';
-import {FaChevronDown, FaShieldAlt, FaTimesCircle, FaUserCheck} from 'react-icons/fa';
+import React, {useState, useCallback} from 'react';
+import {FaChevronDown, FaShieldAlt, FaTimesCircle, FaUserCheck, FaTrash} from 'react-icons/fa';
 import {RiMailCheckFill, RiUserShared2Line} from "react-icons/ri";
 import {MdEditDocument, MdOutgoingMail} from "react-icons/md";
 import styles from '@/src/styles/Profile.module.css';
 import {DonationHistory} from '../types/DonationHistoryType';
 import Link from 'next/link';
+import BulkValidationModal from '@/src/common/components/BulkValidationModal';
+import BulkDeleteModal from '@/src/common/components/BulkDeleteModal';
 
 /**
  * Returns the appropriate verification icon based on the donation verification status
@@ -42,31 +44,64 @@ interface DonationsTableProps {
     isDeletable: (status: string) => boolean;
     showActions?: boolean;
     onViewAll?: () => void;
+    onBulkValidationSuccess?: (ids: string[], status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED') => void;
+    onBulkDeleteSuccess?: (ids: string[]) => void;
 }
 
 /**
  * Reusable donations table component that can be used in both overview and donation history tabs
  */
 export const DonationsTable: React.FC<DonationsTableProps> = ({
-                                                                  donations,
-                                                                  loading,
-                                                                  error,
-                                                                  selectedDonations,
-                                                                  expandedRows,
-                                                                  limit,
-                                                                  onSelectDonation,
-                                                                  onExpandRow,
-                                                                  onSelectAll,
-                                                                  onExpandAll,
-                                                                  isDeletable,
-                                                                  showActions = false,
-                                                                  onViewAll
-                                                              }) => {
+    donations,
+    loading,
+    error,
+    selectedDonations,
+    expandedRows,
+    limit,
+    onSelectDonation,
+    onExpandRow,
+    onSelectAll,
+    onExpandAll,
+    isDeletable,
+    showActions = false,
+    onViewAll,
+    onBulkValidationSuccess,
+    onBulkDeleteSuccess
+}) => {
     const displayDonations = limit ? donations.slice(0, limit) : donations;
+    const [showBulkValidationModal, setShowBulkValidationModal] = useState(false);
+    const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
+    const [modalKey, setModalKey] = useState(0);
+    const [deleteModalKey, setDeleteModalKey] = useState(0);
 
     const formatCurrency = (value: string) => {
         return `$${parseFloat(value).toFixed(2)}`;
     };
+
+    const handleBulkValidationSuccess = useCallback((
+        validatedDonationIds: string[],
+        status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED'
+    ) => {
+        if (onBulkValidationSuccess) {
+            onBulkValidationSuccess(validatedDonationIds, status);
+        }
+        setModalKey(prev => prev + 1);
+    }, [onBulkValidationSuccess]);
+
+    const handleBulkDeleteSuccess = useCallback((deletedDonationIds: string[]) => {
+        if (onBulkDeleteSuccess) {
+            onBulkDeleteSuccess(deletedDonationIds);
+        }
+        setDeleteModalKey(prev => prev + 1);
+    }, [onBulkDeleteSuccess]);
+
+    const allSelectedDeletable = useCallback(() => {
+        return selectedDonations.length > 0 &&
+            selectedDonations.every(id => {
+                const donation = donations.find(d => d.extId === id);
+                return donation && isDeletable(donation.verificationStatus);
+            });
+    }, [selectedDonations, donations, isDeletable]);
 
     if (error) {
         return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
@@ -82,21 +117,45 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
 
     return (
         <div className={styles.donationsTableContainer}>
-            {showActions && onViewAll && (
+            {showActions && (
                 <div className={styles.sectionHeader}>
                     <div className={styles.titleSection}>
-                        <h2 className={styles.sectionTitle}>Recent Donations</h2>
+                        <h2 className={styles.sectionTitle}>
+                            {limit ? "Recent Donations" : "Donation History"}
+                        </h2>
+                        <div className={styles.actionButtons}>
+                            {selectedDonations.length > 0 && (
+                                <>
+                                    <button
+                                        className={styles.bulkValidateButton}
+                                        onClick={() => setShowBulkValidationModal(true)}
+                                    >
+                                        Request Validation ({selectedDonations.length})
+                                    </button>
+                                    {allSelectedDeletable() && (
+                                        <button
+                                            className={styles.bulkDeleteButton}
+                                            onClick={() => setShowBulkDeleteModal(true)}
+                                        >
+                                            <FaTrash/> Delete ({selectedDonations.length})
+                                        </button>
+                                    )}
+                                </>
+                            )}
+                        </div>
                     </div>
-                    <Link
-                        href="#"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            onViewAll();
-                        }}
-                        className={styles.viewAllLink}
-                    >
-                        View All
-                    </Link>
+                    {limit && onViewAll && (
+                        <Link
+                            href="#"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                onViewAll();
+                            }}
+                            className={styles.viewAllLink}
+                        >
+                            View All
+                        </Link>
+                    )}
                 </div>
             )}
 
@@ -106,9 +165,10 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                     <th className={styles.checkboxCell}>
                         <input
                             type="checkbox"
-                            checked={selectedDonations.length === displayDonations.length && displayDonations.length > 0}
+                            checked={selectedDonations.length === displayDonations.filter(d => isDeletable(d.verificationStatus)).length && 
+                                displayDonations.filter(d => isDeletable(d.verificationStatus)).length > 0}
                             onChange={(e) => onSelectAll(e.target.checked)}
-                            disabled={displayDonations.length === 0}
+                            disabled={displayDonations.filter(d => isDeletable(d.verificationStatus)).length === 0}
                         />
                     </th>
                     <th className={styles.expandCell}>
@@ -214,6 +274,26 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                 ))}
                 </tbody>
             </table>
+            
+            {showBulkValidationModal && onBulkValidationSuccess && (
+                <BulkValidationModal
+                    key={modalKey}
+                    show={showBulkValidationModal}
+                    onHide={() => setShowBulkValidationModal(false)}
+                    selectedDonations={donations.filter(d => selectedDonations.includes(d.extId))}
+                    onSuccess={(ids, status) => handleBulkValidationSuccess(ids, status)}
+                />
+            )}
+            
+            {showBulkDeleteModal && onBulkDeleteSuccess && (
+                <BulkDeleteModal
+                    key={deleteModalKey}
+                    show={showBulkDeleteModal}
+                    onHide={() => setShowBulkDeleteModal(false)}
+                    selectedDonations={donations.filter(d => selectedDonations.includes(d.extId))}
+                    onSuccess={handleBulkDeleteSuccess}
+                />
+            )}
         </div>
     );
 };
