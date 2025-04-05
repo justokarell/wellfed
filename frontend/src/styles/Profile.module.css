@@ -2044,8 +2044,6 @@
     height: 1px;
     background-color: var(--separator-color);
     position: fixed;
-    top: var(--navbar-height); /* Use the variable */
-    left: 0;
-    right: 0;
+    top: var(--navbar-height);
     z-index: 10;
 }
