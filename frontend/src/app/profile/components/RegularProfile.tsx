@@ -178,39 +178,44 @@ const RegularProfile: React.FC = () => {
     };
 
     return (
-        <div className={styles.layout}>
-            <ProfileSidebar activeTab={activeTab} onTabChange={setActiveTab} />
-            <div className={styles.mainContent}>
-                <div className={styles.profileHeader}>
-                    <div className={styles.profileImage}>
-                        <div className={styles.avatarPlaceholder}>
-                            {currentUser?.displayName?.[0] || currentUser?.email?.[0] || '?'}
+            <>
+            {/* Add navbar separator line */}
+            <div className={styles.navbarSeparator}></div>
+            
+            <div className={styles.layout}>
+                <ProfileSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+                <div className={styles.mainContent}>
+                    <div className={styles.profileHeader}>
+                        <div className={styles.profileImage}>
+                            <div className={styles.avatarPlaceholder}>
+                                {currentUser?.displayName?.[0] || currentUser?.email?.[0] || '?'}
+                            </div>
+                        </div>
+
+                        <div className={styles.profileInfo}>
+                            <div className={styles.nameSection}>
+                                <h1 className={styles.userName}>
+                                    {currentUser?.displayName || currentUser?.email?.split('@')[0]}
+                                </h1>
+                                <p className={styles.userEmail}>{currentUser?.email}</p>
+                                <p className={styles.memberSince}>
+                                    Member since {currentUser?.metadata?.creationTime ?
+                                        formatMemberSince(Date.parse(currentUser.metadata.creationTime)) :
+                                        'Loading...'}
+                                </p>
+                            </div>
+                            <div className={styles.profileActions}>
+                                <Link href="/post-donation" className={styles.donateButton}>
+                                    Post New Donation
+                                </Link>
+                            </div>
                         </div>
                     </div>
 
-                    <div className={styles.profileInfo}>
-                        <div className={styles.nameSection}>
-                            <h1 className={styles.userName}>
-                                {currentUser?.displayName || currentUser?.email?.split('@')[0]}
-                            </h1>
-                            <p className={styles.userEmail}>{currentUser?.email}</p>
-                            <p className={styles.memberSince}>
-                                Member since {currentUser?.metadata?.creationTime ?
-                                    formatMemberSince(Date.parse(currentUser.metadata.creationTime)) :
-                                    'Loading...'}
-                            </p>
-                        </div>
-                        <div className={styles.profileActions}>
-                            <Link href="/post-donation" className={styles.donateButton}>
-                                Post New Donation
-                            </Link>
-                        </div>
-                    </div>
+                    {renderTabContent()}
                 </div>
-
-                {renderTabContent()}
             </div>
-        </div>
+        </>
     );
 };
 

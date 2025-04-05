@@ -2,8 +2,12 @@
     width: 240px;
     background: transparent;
     height: 100%;
-    padding-top: 3rem;
-    border-right: 1px solid var(--border-color);
+    padding-top: 1rem;
+    border-right: 1px solid var(--separator-color);
+    position: relative;
+    box-sizing: border-box;
+    min-height: calc(100vh - var(--navbar-height) - 1px);
+    margin-top: var(--navbar-height);
 }
 
 .nav {
