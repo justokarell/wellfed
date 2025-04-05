@@ -313,36 +313,15 @@ const RegularProfile: React.FC = () => {
                 );
             case 'donations':
                 return (
-                    <>
-                        <div className={styles.statsGrid}>
-                            <div className={styles.statCard}>
-                                <span className={styles.statNumber}>{totalDonations}</span>
-                                <span className={styles.statLabel}>Total Donations Posted</span>
-                            </div>
-                            <div className={styles.statCard}>
-                                <span className={styles.statNumber}>{uniqueOrganizations}</span>
-                                <span className={styles.statLabel}>Organizations Helped</span>
-                            </div>
-                            <div className={styles.statCard}>
-                                <span className={styles.statNumber}>
-                                    ${parseFloat(totalValue || '0').toLocaleString('en-US', {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
-                                </span>
-                                <span className={styles.statLabel}>Total Value of Donations</span>
-                            </div>
-                        </div>
-                        <DonationsTab
-                            donations={donations}
-                            loading={donationHistoryLoading}
-                            error={donationHistoryError}
-                            currentPage={currentPage}
-                            totalPages={totalPages}
-                            onPageChange={handlePageChange}
-                            totalValue={totalValue}
-                        />
-                    </>
+                    <DonationsTab
+                        donations={donations}
+                        loading={donationHistoryLoading}
+                        error={donationHistoryError}
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        onPageChange={handlePageChange}
+                        totalValue={totalValue}
+                    />
                 );
             default:
                 return (
