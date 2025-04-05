@@ -1,8 +1,10 @@
-import React from 'react';
-import { FaUserCheck, FaTimesCircle } from 'react-icons/fa';
-import { RiMailCheckFill, RiUserShared2Line } from 'react-icons/ri';
-import { MdEditDocument, MdOutgoingMail } from 'react-icons/md';
+import React, {useState} from 'react';
+import {FaChevronDown, FaShieldAlt, FaTimesCircle, FaUserCheck} from 'react-icons/fa';
+import {RiMailCheckFill, RiUserShared2Line} from "react-icons/ri";
+import {MdEditDocument, MdOutgoingMail} from "react-icons/md";
 import styles from '@/src/styles/Profile.module.css';
+import {DonationHistory} from '../types/DonationHistoryType';
+import Link from 'next/link';
 
 /**
  * Returns the appropriate verification icon based on the donation verification status
@@ -24,4 +26,339 @@ export const getVerificationIcon = (status: string) => {
         default:
             return <FaTimesCircle className={styles.unverifiedIcon} />;
     }
+};
+
+interface DonationsTableProps {
+    donations: DonationHistory[];
+    loading: boolean;
+    error: string | null;
+    selectedDonations: string[];
+    expandedRows: string[];
+    limit?: number;
+    onSelectDonation: (id: string, checked: boolean) => void;
+    onExpandRow: (id: string) => void;
+    onSelectAll: (checked: boolean) => void;
+    onExpandAll: () => void;
+    isDeletable: (status: string) => boolean;
+    showActions?: boolean;
+    onViewAll?: () => void;
+}
+
+/**
+ * Reusable donations table component that can be used in both overview and donation history tabs
+ */
+export const DonationsTable: React.FC<DonationsTableProps> = ({
+                                                                  donations,
+                                                                  loading,
+                                                                  error,
+                                                                  selectedDonations,
+                                                                  expandedRows,
+                                                                  limit,
+                                                                  onSelectDonation,
+                                                                  onExpandRow,
+                                                                  onSelectAll,
+                                                                  onExpandAll,
+                                                                  isDeletable,
+                                                                  showActions = false,
+                                                                  onViewAll
+                                                              }) => {
+    const displayDonations = limit ? donations.slice(0, limit) : donations;
+
+    const formatCurrency = (value: string) => {
+        return `$${parseFloat(value).toFixed(2)}`;
+    };
+
+    if (error) {
+        return <div className={styles.unavailableMessage}>Data Unavailable...Network Error</div>;
+    }
+
+    if (loading) {
+        return <div className={styles.loading}>Loading donations...</div>;
+    }
+
+    if (donations.length === 0) {
+        return <div className={styles.emptyMessage}>No donations found.</div>;
+    }
+
+    return (
+        <div className={styles.donationsTableContainer}>
+            {showActions && onViewAll && (
+                <div className={styles.sectionHeader}>
+                    <div className={styles.titleSection}>
+                        <h2 className={styles.sectionTitle}>Recent Donations</h2>
+                    </div>
+                    <Link
+                        href="#"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            onViewAll();
+                        }}
+                        className={styles.viewAllLink}
+                    >
+                        View All
+                    </Link>
+                </div>
+            )}
+
+            <table className={styles.inventoryTable}>
+                <thead>
+                <tr>
+                    <th className={styles.checkboxCell}>
+                        <input
+                            type="checkbox"
+                            checked={selectedDonations.length === displayDonations.length && displayDonations.length > 0}
+                            onChange={(e) => onSelectAll(e.target.checked)}
+                            disabled={displayDonations.length === 0}
+                        />
+                    </th>
+                    <th className={styles.expandCell}>
+                        <FaChevronDown
+                            className={`${styles.expandIcon} ${expandedRows.length === displayDonations.length ? styles.expanded : ''}`}
+                            onClick={onExpandAll}
+                        />
+                    </th>
+                    <th style={{width: '250px'}}>Submission Date</th>
+                    <th style={{width: '400px'}}>Organization</th>
+                    <th style={{width: '110px'}}>Total Value</th>
+                    <th style={{width: '100px'}}>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                {displayDonations.map((donation) => (
+                    <React.Fragment key={donation.extId}>
+                        <tr className={`${styles.donationRow} ${expandedRows.includes(donation.extId) ? styles.expanded : ''}`}>
+                            <td className={styles.checkboxCell}>
+                                <input
+                                    type="checkbox"
+                                    checked={selectedDonations.includes(donation.extId)}
+                                    onChange={(e) => onSelectDonation(donation.extId, e.target.checked)}
+                                    disabled={!isDeletable(donation.verificationStatus)}
+                                />
+                            </td>
+                            <td className={styles.expandCell}>
+                                <button
+                                    onClick={() => onExpandRow(donation.extId)}
+                                    className={styles.expandButton}
+                                >
+                                    <svg
+                                        className={`${styles.chevron} ${expandedRows.includes(donation.extId) ? styles.chevronUp : ''}`}
+                                        width="16"
+                                        height="16"
+                                        viewBox="0 0 16 16"
+                                        fill="currentColor"
+                                    >
+                                        <path
+                                            d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>
+                                    </svg>
+                                </button>
+                            </td>
+                            <td className={styles.dateCell}>
+                                {new Date(donation.donationDate).toLocaleDateString('en-US', {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric'
+                                })}
+                            </td>
+                            <td>{donation.exemptOrgName}</td>
+                            <td>${parseFloat(donation.totalValue).toFixed(2)}</td>
+                            <td className={styles.verificationCell}>
+                                {getVerificationIcon(donation.verificationStatus)}
+                            </td>
+                        </tr>
+                        {expandedRows.includes(donation.extId) && (
+                            <tr className={styles.expandedRow}>
+                                <td colSpan={6}>
+                                    <div className={styles.expandedContent}>
+                                        <div className={styles.verificationInfo}>
+                                            <div className={styles.donationMetadata}>
+                                                <div className={styles.einInfo}>
+                                                    <span className={styles.metadataLabel}>EIN:</span>
+                                                    <span className={styles.einValue}>{donation.ein}</span>
+                                                </div>
+                                                <div className={styles.verificationStatus}>
+                                                    <FaShieldAlt className={styles.verificationIcon}/>
+                                                    <span className={styles.metadataLabel}>Status:</span>
+                                                    <span>{donation.verificationStatus.replace(/_/g, ' ')}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <table className={styles.nestedTable}>
+                                            <thead>
+                                            <tr>
+                                                <th>Item Name</th>
+                                                <th>Quantity</th>
+                                                <th>Unit Cost</th>
+                                                <th>Total</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {(donation.donationItems || []).map((item, index) => (
+                                                <tr key={index}>
+                                                    <td>{item.itemName}</td>
+                                                    <td>{item.quantity}</td>
+                                                    <td>{formatCurrency(item.unitCostAtDonation)}</td>
+                                                    <td>
+                                                        {formatCurrency(
+                                                            (parseFloat(item.unitCostAtDonation) * item.quantity).toString()
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        )}
+                    </React.Fragment>
+                ))}
+                </tbody>
+            </table>
+        </div>
+    );
+};
+
+/**
+ * Status legend for the donations table
+ */
+export const StatusLegend: React.FC = () => {
+    return (
+        <div className={styles.desktopLegend}>
+            <div className={styles.statusLegend}>
+                <div className={styles.legendItem}>
+                    {getVerificationIcon('VERIFIED_BY_NONPROFIT')}
+                    <span>Verified by Nonprofit</span>
+                </div>
+                <div className={styles.legendItem}>
+                    {getVerificationIcon('VERIFIED_BY_EMAIL')}
+                    <span>Verified by Email</span>
+                </div>
+                <div className={styles.legendItem}>
+                    {getVerificationIcon('SELF_VERIFIED')}
+                    <span>Self-Verified</span>
+                </div>
+                <div className={styles.legendItem}>
+                    {getVerificationIcon('PENDING_EMAIL')}
+                    <span>Pending Email</span>
+                </div>
+                <div className={styles.legendItem}>
+                    {getVerificationIcon('PENDING_NONPROFIT')}
+                    <span>Pending Nonprofit</span>
+                </div>
+                <div className={styles.legendItem}>
+                    {getVerificationIcon('UNVERIFIED')}
+                    <span>Unverified</span>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+/**
+ * Collapsible status legend for mobile
+ */
+export const CollapsibleStatusLegend: React.FC = () => {
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    return (
+        <div className={styles.mobileLegend}>
+            <div className={styles.collapsibleLegend}>
+                <div
+                    className={styles.legendHeader}
+                    onClick={() => setIsExpanded(!isExpanded)}
+                >
+                    <span className={styles.legendTitle}>Status Legend</span>
+                    <FaChevronDown className={`${styles.legendToggle} ${isExpanded ? styles.expanded : ''}`}/>
+                </div>
+                <div className={`${styles.legendContent} ${isExpanded ? styles.expanded : ''}`}>
+                    <div className={styles.statusLegend}>
+                        <div className={styles.legendItem}>
+                            {getVerificationIcon('VERIFIED_BY_NONPROFIT')}
+                            <span>Verified by Nonprofit</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            {getVerificationIcon('VERIFIED_BY_EMAIL')}
+                            <span>Verified by Email</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            {getVerificationIcon('SELF_VERIFIED')}
+                            <span>Self-Verified</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            {getVerificationIcon('PENDING_EMAIL')}
+                            <span>Pending Email</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            {getVerificationIcon('PENDING_NONPROFIT')}
+                            <span>Pending Nonprofit</span>
+                        </div>
+                        <div className={styles.legendItem}>
+                            {getVerificationIcon('UNVERIFIED')}
+                            <span>Unverified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export const renderDonationHistoryPagination = (
+    currentPage: number,
+    totalPages: number,
+    onPageChange: (page: number) => void,
+    styles: any
+) => {
+    const pages = [];
+    const maxVisiblePages = 5;
+    let startPage = Math.max(0, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages - 1, startPage + maxVisiblePages - 1);
+
+    // Adjust startPage if we're near the end
+    if (endPage - startPage + 1 < maxVisiblePages) {
+        startPage = Math.max(0, endPage - maxVisiblePages + 1);
+    }
+
+    // Add first page
+    if (startPage > 0) {
+        pages.push(
+            <button
+                key="0"
+                onClick={() => onPageChange(0)}
+                className={styles.paginationButton}
+            >
+                1
+            </button>
+        );
+        if (startPage > 1) pages.push(<span key="ellipsis1">...</span>);
+    }
+
+    // Add visible pages
+    for (let i = startPage; i <= endPage; i++) {
+        pages.push(
+            <button
+                key={i}
+                onClick={() => onPageChange(i)}
+                className={`${styles.paginationButton} ${currentPage === i ? styles.active : ''}`}
+            >
+                {i + 1}
+            </button>
+        );
+    }
+
+    // Add last page
+    if (endPage < totalPages - 1) {
+        if (endPage < totalPages - 2) pages.push(<span key="ellipsis2">...</span>);
+        pages.push(
+            <button
+                key={totalPages - 1}
+                onClick={() => onPageChange(totalPages - 1)}
+                className={styles.paginationButton}
+            >
+                {totalPages}
+            </button>
+        );
+    }
+
+    return pages;
 }; 

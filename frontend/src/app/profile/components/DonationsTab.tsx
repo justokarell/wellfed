@@ -1,13 +1,18 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import DonationVerificationModal from '@/src/common/components/DonationVerificationModal';
 import styles from '../../../styles/Profile.module.css';
-import { DonationHistory } from '../types/DonationHistoryType';
-import { downloadDonationHistory } from '../services/DonationHistoryApi';
-import {FaShieldAlt, FaChevronDown, FaTimesCircle, FaUserCheck, FaTrash} from 'react-icons/fa';
-import { useAuth } from '@/src/context/AuthContext';
+import {DonationHistory} from '../types/DonationHistoryType';
+import {downloadDonationHistory} from '../services/DonationHistoryApi';
+import {FaChevronDown, FaShieldAlt, FaTrash} from 'react-icons/fa';
+import {useAuth} from '@/src/context/AuthContext';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
 import BulkDeleteModal from '@/src/common/components/BulkDeleteModal';
-import { getVerificationIcon } from '../utils/profileUtils';
+import {
+    CollapsibleStatusLegend,
+    getVerificationIcon,
+    renderDonationHistoryPagination,
+    StatusLegend
+} from '../utils/profileUtils';
 
 interface DonationsTabProps {
     donations: DonationHistory[];
@@ -19,85 +24,6 @@ interface DonationsTabProps {
     totalValue: string;
 }
 
-const StatusLegend = () => {
-    return (
-        <div className={styles.desktopLegend}>
-            <div className={styles.statusLegend}>
-                <div className={styles.legendItem}>
-                    {getVerificationIcon('VERIFIED_BY_NONPROFIT')}
-                    <span>Verified by Nonprofit</span>
-                </div>
-                <div className={styles.legendItem}>
-                    {getVerificationIcon('VERIFIED_BY_EMAIL')}
-                    <span>Verified by Email</span>
-                </div>
-                <div className={styles.legendItem}>
-                    {getVerificationIcon('SELF_VERIFIED')}
-                    <span>Self-Verified</span>
-                </div>
-                <div className={styles.legendItem}>
-                    {getVerificationIcon('PENDING_EMAIL')}
-                    <span>Pending Email</span>
-                </div>
-                <div className={styles.legendItem}>
-                    {getVerificationIcon('PENDING_NONPROFIT')}
-                    <span>Pending Nonprofit</span>
-                </div>
-                <div className={styles.legendItem}>
-                    {getVerificationIcon('UNVERIFIED')}
-                    <span>Unverified</span>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const CollapsibleStatusLegend = () => {
-    const [isExpanded, setIsExpanded] = useState(false);
-    
-    return (
-        <div className={styles.mobileLegend}>
-            <div className={styles.collapsibleLegend}>
-                <div 
-                    className={styles.legendHeader} 
-                    onClick={() => setIsExpanded(!isExpanded)}
-                >
-                    <span className={styles.legendTitle}>Status Legend</span>
-                    <FaChevronDown className={`${styles.legendToggle} ${isExpanded ? styles.expanded : ''}`} />
-                </div>
-                <div className={`${styles.legendContent} ${isExpanded ? styles.expanded : ''}`}>
-                    <div className={styles.statusLegend}>
-                        <div className={styles.legendItem}>
-                            {getVerificationIcon('VERIFIED_BY_NONPROFIT')}
-                            <span>Verified by Nonprofit</span>
-                        </div>
-                        <div className={styles.legendItem}>
-                            {getVerificationIcon('VERIFIED_BY_EMAIL')}
-                            <span>Verified by Email</span>
-                        </div>
-                        <div className={styles.legendItem}>
-                            {getVerificationIcon('SELF_VERIFIED')}
-                            <span>Self-Verified</span>
-                        </div>
-                        <div className={styles.legendItem}>
-                            {getVerificationIcon('PENDING_EMAIL')}
-                            <span>Pending Email</span>
-                        </div>
-                        <div className={styles.legendItem}>
-                            {getVerificationIcon('PENDING_NONPROFIT')}
-                            <span>Pending Nonprofit</span>
-                        </div>
-                        <div className={styles.legendItem}>
-                            {getVerificationIcon('UNVERIFIED')}
-                            <span>Unverified</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
 const DonationsTab: React.FC<DonationsTabProps> = ({
     donations = [],
     loading = false,
@@ -107,7 +33,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     onPageChange,
     totalValue = '0'
 }) => {
-    const [expandedRow, setExpandedRow] = useState<string[]>([]);
+    const [expandedRows, setExpandedRows] = useState<string[]>([]);
     const [exporting, setExporting] = useState(false);
     const [startDate, setStartDate] = useState<string>('');
     const [endDate, setEndDate] = useState<string>('');
@@ -125,7 +51,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
 
     // Reset expansion state when page changes
     useEffect(() => {
-        setExpandedRow([]);
+        setExpandedRows([]);
     }, [currentPage]);
 
     // Update localDonations when props donations change
@@ -206,88 +132,21 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         }
     };
 
-    const handleExpandAll = () => {
-        if (expandedRow.length === donations.length) {
-            setExpandedRow([]);
-        } else {
-            setExpandedRow(donations.map(d => d.extId));
-        }
-    };
-
     const handleExpandRow = (extId: string) => {
-        const scrollPosition = window.scrollY;
-        if (expandedRow.includes(extId)) {
-            setExpandedRow(expandedRow.filter(id => id !== extId));
+        setExpandedRows(prev => {
+            if (prev.includes(extId)) {
+                return prev.filter(id => id !== extId);
+            } else {
+                return [...prev, extId];
+            }
+        });
+    };
+
+    const handleExpandAll = () => {
+        if (expandedRows.length === localDonations.length) {
+            setExpandedRows([]);
         } else {
-            setExpandedRow([...expandedRow, extId]);
-        }
-        setTimeout(() => window.scrollTo(0, scrollPosition), 0);
-    };
-
-    const renderPagination = () => {
-        const pages = [];
-        const maxVisiblePages = 5;
-        let startPage = Math.max(0, currentPage - Math.floor(maxVisiblePages / 2));
-        let endPage = Math.min(totalPages - 1, startPage + maxVisiblePages - 1);
-
-        // Adjust startPage if we're near the end
-        if (endPage - startPage + 1 < maxVisiblePages) {
-            startPage = Math.max(0, endPage - maxVisiblePages + 1);
-        }
-
-        // Add first page
-        if (startPage > 0) {
-            pages.push(
-                <button
-                    key="0"
-                    onClick={() => onPageChange(0)}
-                    className={styles.paginationButton}
-                >
-                    1
-                </button>
-            );
-            if (startPage > 1) pages.push(<span key="ellipsis1">...</span>);
-        }
-
-        // Add visible pages
-        for (let i = startPage; i <= endPage; i++) {
-            pages.push(
-                <button
-                    key={i}
-                    onClick={() => onPageChange(i)}
-                    className={`${styles.paginationButton} ${currentPage === i ? styles.active : ''}`}
-                >
-                    {i + 1}
-                </button>
-            );
-        }
-
-        // Add last page
-        if (endPage < totalPages - 1) {
-            if (endPage < totalPages - 2) pages.push(<span key="ellipsis2">...</span>);
-            pages.push(
-                <button
-                    key={totalPages - 1}
-                    onClick={() => onPageChange(totalPages - 1)}
-                    className={styles.paginationButton}
-                >
-                    {totalPages}
-                </button>
-            );
-        }
-
-        return pages;
-    };
-
-    const handleValidateClick = (donation: DonationHistory) => {
-        setSelectedDonation(donation);
-    };
-
-    const handleSelectAll = (checked: boolean) => {
-        if (checked) {
-            setSelectedDonations(donations.filter(d => isDeletable(d.verificationStatus)).map(d => d.extId));
-        } else {
-            setSelectedDonations([]);
+            setExpandedRows(localDonations.map(d => d.extId));
         }
     };
 
@@ -296,6 +155,14 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             setSelectedDonations([...selectedDonations, extId]);
         } else {
             setSelectedDonations(selectedDonations.filter(id => id !== extId));
+        }
+    };
+
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            setSelectedDonations(localDonations.filter(d => isDeletable(d.verificationStatus)).map(d => d.extId));
+        } else {
+            setSelectedDonations([]);
         }
     };
 
@@ -325,7 +192,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         setSelectedDonations([]);
     }, []);
 
-    const isDeletable = (status: DonationHistory['verificationStatus']) => {
+    const isDeletable = (status: string) => {
         return status === 'UNVERIFIED' ||
             status === 'PENDING_EMAIL' ||
             status === 'PENDING_NONPROFIT';
@@ -428,7 +295,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             </th>
                             <th className={styles.expandCell}>
                                 <FaChevronDown
-                                    className={`${styles.expandIcon} ${expandedRow.length === donations.length ? styles.expanded : ''}`}
+                                    className={`${styles.expandIcon} ${expandedRows.length === donations.length ? styles.expanded : ''}`}
                                     onClick={handleExpandAll}
                                 />
                             </th>
@@ -443,7 +310,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                             return (
                                 <React.Fragment key={donation.extId}>
                                     <tr
-                                        className={`${styles.donationRow} ${expandedRow.includes(donation.extId) ? styles.expanded : ''}`}
+                                        className={`${styles.donationRow} ${expandedRows.includes(donation.extId) ? styles.expanded : ''}`}
                                     >
                                         <td className={styles.checkboxCell}>
                                             <input
@@ -459,7 +326,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                                 className={styles.expandButton}
                                             >
                                                 <svg
-                                                    className={`${styles.chevron} ${expandedRow.includes(donation.extId) ? styles.chevronUp : ''}`}
+                                                    className={`${styles.chevron} ${expandedRows.includes(donation.extId) ? styles.chevronUp : ''}`}
                                                     width="16"
                                                     height="16"
                                                     viewBox="0 0 16 16"
@@ -476,7 +343,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                                             {getVerificationIcon(donation.verificationStatus)}
                                         </td>
                                     </tr>
-                                    {expandedRow.includes(donation.extId) && (
+                                    {expandedRows.includes(donation.extId) && (
                                         <tr className={styles.expandedRow}>
                                             <td colSpan={5}>
                                                 <div className={styles.expandedContent}>
@@ -527,27 +394,25 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     </tbody>
                 </table>
             </div>
-            {
-                totalPages > 1 && (
-                    <div className={styles.pagination}>
-                        <button
-                            onClick={() => onPageChange(Math.max(0, currentPage - 1))}
-                            disabled={currentPage === 0}
-                            className={styles.paginationButton}
-                        >
-                            Previous
-                        </button>
-                        {renderPagination()}
-                        <button
-                            onClick={() => onPageChange(Math.min(totalPages - 1, currentPage + 1))}
-                            disabled={currentPage === totalPages - 1}
-                            className={styles.paginationButton}
-                        >
-                            Next
-                        </button>
-                    </div>
-                )
-            }
+            {totalPages > 1 && (
+                <div className={styles.pagination}>
+                    <button
+                        onClick={() => onPageChange(Math.max(0, currentPage - 1))}
+                        disabled={currentPage === 0}
+                        className={styles.paginationButton}
+                    >
+                        Previous
+                    </button>
+                    {renderDonationHistoryPagination(currentPage, totalPages, onPageChange, styles)}
+                    <button
+                        onClick={() => onPageChange(Math.min(totalPages - 1, currentPage + 1))}
+                        disabled={currentPage === totalPages - 1}
+                        className={styles.paginationButton}
+                    >
+                        Next
+                    </button>
+                </div>
+            )}
             {selectedDonation && (
                 <DonationVerificationModal
                     show={!!selectedDonation}
