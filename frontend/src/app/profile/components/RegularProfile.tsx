@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState, useRef} from 'react';
 import {useAuth} from '@/src/context/AuthContext';
 import styles from '@/src/styles/Profile.module.css';
 import Link from 'next/link';
@@ -25,7 +25,8 @@ const RegularProfile: React.FC = () => {
     const [inventoryLoading, setInventoryLoading] = useState(true);
     const [inventoryError, setInventoryError] = useState<string | null>(null);
     
-    // Donation history tab state
+    // Donation history cache and state
+    const donationCache = useRef<Record<number, DonationHistory[]>>({});
     const [donations, setDonations] = useState<DonationHistory[]>([]);
     const [donationHistoryLoading, setDonationHistoryLoading] = useState(true);
     const [donationHistoryError, setDonationHistoryError] = useState<string | null>(null);
@@ -45,6 +46,9 @@ const RegularProfile: React.FC = () => {
     // UI state
     const [expandedRows, setExpandedRows] = useState<string[]>([]);
     const [selectedDonations, setSelectedDonations] = useState<string[]>([]);
+
+    // Add this at the top of the component
+    const CACHE_PAGE_LIMIT = 15;
 
     // Load inventory items
     useEffect(() => {
@@ -87,29 +91,69 @@ const RegularProfile: React.FC = () => {
         loadRecentDonations();
     }, []);
 
-    // Load donation history for donations tab (paginated)
+    // Add the manageCacheSize function before it's used
+    const manageCacheSize = useCallback(() => {
+        const cacheKeys = Object.keys(donationCache.current).map(key => parseInt(key));
+        
+        if (cacheKeys.length > CACHE_PAGE_LIMIT) {
+            // Sort keys by distance from current page
+            const sortedKeys = cacheKeys.sort((a, b) => {
+                return Math.abs(a - currentPage) - Math.abs(b - currentPage);
+            });
+            
+            // Keep the current page and the closest pages up to the limit
+            const keysToKeep = sortedKeys.slice(0, CACHE_PAGE_LIMIT);
+            const newCache: Record<number, DonationHistory[]> = {};
+            
+            keysToKeep.forEach(key => {
+                newCache[key] = donationCache.current[key];
+            });
+            
+            donationCache.current = newCache;
+        }
+    }, [currentPage]);
+
+    // Load donation history for donations tab (paginated) - with caching
     useEffect(() => {
         const loadDonationHistory = async () => {
+            // Only fetch if we're on the donations tab
             if (activeTab === 'donations') {
-                try {
-                    setDonationHistoryLoading(true);
-                    const response = await fetchDonationHistory(currentPage);
-                    setDonations(response.donations);
-                    setCurrentPage(response.currentPage);
-                    setTotalPages(response.totalPages);
-                    setTotalDonations(response.totalItems);
-                    setUniqueOrganizations(response.uniqueOrganizations);
-                    setTotalValue(response.totalValue);
-                } catch (err) {
-                    setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
-                } finally {
+                // Check if we have this page cached
+                if (donationCache.current[currentPage]) {
+                    // Use cached data
+                    setDonations(donationCache.current[currentPage]);
                     setDonationHistoryLoading(false);
+                    
+                    // Make sure cache doesn't exceed size limit after page change
+                    manageCacheSize();
+                } else {
+                    // Fetch new data
+                    try {
+                        setDonationHistoryLoading(true);
+                        const response = await fetchDonationHistory(currentPage);
+                        
+                        // Update cache and state
+                        donationCache.current[currentPage] = response.donations;
+                        setDonations(response.donations);
+                        setCurrentPage(response.currentPage);
+                        setTotalPages(response.totalPages);
+                        setTotalDonations(response.totalItems);
+                        setUniqueOrganizations(response.uniqueOrganizations);
+                        setTotalValue(response.totalValue);
+                        
+                        // Make sure cache doesn't exceed size limit after adding a new page
+                        manageCacheSize();
+                    } catch (err) {
+                        setDonationHistoryError(err instanceof Error ? err.message : 'Failed to load donation history');
+                    } finally {
+                        setDonationHistoryLoading(false);
+                    }
                 }
             }
         };
 
         loadDonationHistory();
-    }, [activeTab, currentPage]);
+    }, [activeTab, currentPage, manageCacheSize]);
 
     const handleInventoryUpdate = useCallback((updatedItems: InventoryItem[]) => {
         const sortedItems = [...updatedItems].sort((a, b) => a.name.localeCompare(b.name));
@@ -185,7 +229,7 @@ const RegularProfile: React.FC = () => {
         validatedDonationIds: string[], 
         status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED'
     ) => {
-        // Update both data sets (recent donations for overview and regular donations for donation tab)
+        // Update recent donations for overview
         setRecentDonations(prevDonations =>
             prevDonations.map(donation =>
                 validatedDonationIds.includes(donation.extId)
@@ -194,6 +238,7 @@ const RegularProfile: React.FC = () => {
             )
         );
         
+        // Update current donations for the current page
         setDonations(prevDonations =>
             prevDonations.map(donation =>
                 validatedDonationIds.includes(donation.extId)
@@ -201,19 +246,46 @@ const RegularProfile: React.FC = () => {
                     : donation
             )
         );
+        
+        // Update cached data for all pages
+        Object.keys(donationCache.current).forEach(pageKey => {
+            const page = parseInt(pageKey);
+            donationCache.current[page] = donationCache.current[page].map(donation =>
+                validatedDonationIds.includes(donation.extId)
+                    ? { ...donation, verificationStatus: status }
+                    : donation
+            );
+        });
         
         setSelectedDonations([]); // Clear selections after successful validation
     }, []);
 
     const handleBulkDeleteSuccess = useCallback((deletedDonationIds: string[]) => {
-        // Update both data sets
+        // Update recent donations for overview
         setRecentDonations(prevDonations =>
             prevDonations.filter(donation => !deletedDonationIds.includes(donation.extId))
         );
         
+        // Update current donations for the current page
         setDonations(prevDonations =>
             prevDonations.filter(donation => !deletedDonationIds.includes(donation.extId))
         );
+        
+        // Update cached data for all pages
+        Object.keys(donationCache.current).forEach(pageKey => {
+            const page = parseInt(pageKey);
+            donationCache.current[page] = donationCache.current[page].filter(
+                donation => !deletedDonationIds.includes(donation.extId)
+            );
+        });
+        
+        // Invalidate cache to force a refresh on next page change
+        if (deletedDonationIds.length > 0) {
+            // Only retain the current page in the cache
+            const currentCache = donationCache.current[currentPage];
+            donationCache.current = {};
+            donationCache.current[currentPage] = currentCache;
+        }
         
         setSelectedDonations([]);
         
@@ -223,7 +295,10 @@ const RegularProfile: React.FC = () => {
         }).catch(err => {
             console.error("Error refreshing recent donations:", err);
         });
-    }, []);
+        
+        // After deletion, make sure the cache doesn't exceed the limit
+        manageCacheSize();
+    }, [currentPage, manageCacheSize]);
 
     const renderTabContent = () => {
         switch (activeTab) {
