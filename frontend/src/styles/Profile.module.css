@@ -1,9 +1,18 @@
+/* Base container styling */
 .container {
     position: relative;
     background: var(--page-background);
     min-height: 100vh;
     width: 100%;
     overflow: hidden;
+}
+
+/* Theme variants */
+.lightTheme, .darkTheme {
+    --card-shadow: rgba(0, 0, 0, 0.1);
+    --card-shadow-hover: rgba(0, 0, 0, 0.18);
+    --card-transform: translateY(-4px);
+    --navbar-height: 64px;
 }
 
 .lightTheme {
@@ -21,10 +30,6 @@
     --noise-opacity: 0;
     --donate-button-bg: #1e8449;
     --donate-button-hover: #196f3d;
-    --card-shadow: rgba(0, 0, 0, 0.1);
-    --card-shadow-hover: rgba(0, 0, 0, 0.18);
-    --card-transform: translateY(-4px);
-    --navbar-height: 64px; /* Define navbar height */
 }
 
 .darkTheme {
@@ -42,12 +47,9 @@
     --noise-opacity: 0.1;
     --donate-button-bg: #2ecc71;
     --donate-button-hover: #1e8449;
-    --card-shadow: rgba(0, 0, 0, 0.25);
-    --card-shadow-hover: rgba(0, 0, 0, 0.4);
-    --card-transform: translateY(-4px);
-    --navbar-height: 64px; /* Define navbar height */
 }
 
+/* Background effects */
 .container::before {
     content: '';
     position: absolute;
@@ -77,6 +79,7 @@
     z-index: 1;
 }
 
+/* Layout styling */
 .content {
     width: 100%;
     position: relative;
@@ -85,6 +88,32 @@
     margin: 0;
 }
 
+.layout {
+    display: flex;
+    width: 100%;
+    min-height: calc(100vh - var(--navbar-height));
+    margin-top: 0;
+    position: relative;
+    border-top: 1px solid var(--separator-color);
+}
+
+.mainContent {
+    flex: 1;
+    padding: 2rem 2rem 2rem 3rem;
+    max-width: calc(100% - 240px);
+    padding-top: 3rem;
+}
+
+.navbarSeparator {
+    width: 100%;
+    height: 1px;
+    background-color: var(--separator-color);
+    position: fixed;
+    top: var(--navbar-height);
+    z-index: 10;
+}
+
+/* Profile header section */
 .profileHeader {
     display: flex;
     align-items: center;
@@ -128,6 +157,12 @@
     min-width: 200px;
 }
 
+.nameAndBadge {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
 .userName {
     font-size: 2.5rem;
     font-weight: 600;
@@ -135,26 +170,59 @@
     margin: 0;
 }
 
-.userEmail {
+.userEmail, .memberSince {
     color: var(--text-secondary);
     font-size: 0.875rem;
 }
 
 .memberSince {
-    color: var(--text-secondary);
     font-style: italic;
-    font-size: 0.875rem;
     margin-top: -0.5rem;
 }
 
+.userBadge {
+    display: inline-block;
+    background: rgba(var(--text-primary-rgb), 0.1);
+    color: var(--text-primary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-top: 0.5rem;
+}
+
+.userMetadata {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+}
+
+.profileActions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+}
+
+/* Button styles */
+.editButton, .cancelButton, .submitButton, .addButton, 
+.bulkValidateButton, .bulkDeleteButton, .exportButton, .donateButton,
+.verifyButton, .loadMoreButton, .paginationButton {
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+/* Button variants */
 .editButton {
     padding: 0.5rem 1.5rem;
-    border-radius: 6px;
     background: transparent;
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
-    font-weight: 500;
-    cursor: pointer;
 }
 
 .editButton:hover {
@@ -162,6 +230,31 @@
     color: var(--text-primary);
 }
 
+.donateButton {
+    padding: 0.5rem 1.5rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.donateButton:hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Disabled button state */
+.editButton:disabled, .cancelButton:disabled, .submitButton:disabled, 
+.addButton:disabled, .bulkValidateButton:disabled, .bulkDeleteButton:disabled, 
+.exportButton:disabled, .donateButton:disabled, .verifyButton:disabled, 
+.loadMoreButton:disabled, .paginationButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Stats section */
 .statsGrid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -200,11 +293,47 @@
     font-size: 0.875rem;
 }
 
-.favoritesSection {
-    margin-bottom: 3rem;
-    overflow-x: auto;
+/* Overview section styling */
+.overviewSection {
+    margin-bottom: 2rem;
 }
 
+/* View All button in overview section */
+.overviewSection .viewAllLink {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
+    display: inline-block;
+    margin-right: 1rem;
+}
+
+.overviewSection .viewAllLink:hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    text-decoration: none;
+    color: white;
+}
+
+/* Header styling in overview section */
+.overviewSection .sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    margin-left: 1rem;
+    margin-top: 1rem;
+}
+
+/* Section headers */
 .sectionHeader {
     display: flex;
     justify-content: space-between;
@@ -223,6 +352,11 @@
     font-weight: 600;
     margin: 0;
     color: var(--text-primary);
+}
+
+.favoritesSection {
+    margin-bottom: 3rem;
+    overflow-x: auto;
 }
 
 .activityList {
@@ -268,6 +402,7 @@
     font-weight: 500;
 }
 
+/* Status indicators */
 .claimed {
     background: rgba(34, 197, 94, 0.1);
     color: #22c55e;
@@ -283,467 +418,19 @@
     color: #ef4444;
 }
 
-.layout {
-    display: flex;
-    width: 100%;
-    min-height: calc(100vh - var(--navbar-height)); /* Use the variable */
-    margin-top: 0;
-    position: relative;
-    border-top: 1px solid var(--separator-color);
-}
-
-.mainContent {
-    flex: 1;
-    padding: 2rem 2rem 2rem 3rem;
-    max-width: calc(100% - 240px);
-    padding-top: 3rem;
-}
-
-@media (max-width: 1024px) {
-    .statsGrid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 768px) {
-    .layout {
-        flex-direction: column;
-    }
-
-    .mainContent {
-        padding: 1rem;
-        max-width: 100%;
-    }
-
-    .profileHeader {
-        flex-direction: column;
-        text-align: center;
-        gap: 1rem;
-    }
-
-    .profileInfo {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-    }
-
-    .profileActions {
-        justify-content: center;
-        width: 100%;
-        margin-top: 1rem;
-    }
-
-    .statsGrid {
-        grid-template-columns: 1fr;
-    }
-
-    .tabActions {
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .exportSection {
-        flex-direction: column;
-        width: 100%;
-        gap: 0.5rem;
-    }
-
-    .dateRangeInputs {
-        width: 100%;
-    }
-
-    .dateInput {
-        flex: 1;
-    }
-
-    .exportButton {
-        width: 100%;
-    }
-
-    /* Make status legend more mobile-friendly */
-    .statusLegend {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        padding: 1rem;
-    }
-
-    .legendItem {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-size: 0.875rem;
-        padding: 0.25rem 0;
-        border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.05);
-    }
-
-    .legendItem:last-child {
-        border-bottom: none;
-    }
-
-    .legendItem svg {
-        font-size: 1.125rem;
-        min-width: 1.125rem;
-    }
-
-    /* Adjust pagination for mobile */
-    .pagination {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    /* Ensure the donation table is scrollable horizontally */
-    .donationsTableContainer {
-        min-width: 0;
-        overflow-x: auto;
-    }
-    
-    /* Set a minimum width for the table to ensure all columns are visible */
-    .donationsTableContainer .inventoryTable {
-        min-width: 600px;
-    }
-    
-    /* Adjust expanded content for mobile */
-    .expandedContent {
-        padding: 0.75rem;
-    }
-    
-    .donationMetadata {
-        flex-direction: column;
-        gap: 0.75rem;
-        align-items: flex-start;
-    }
-    
-    .nestedTable {
-        min-width: 450px;
-        table-layout: fixed;
-    }
-    
-    /* Adjust column widths for better distribution */
-    .nestedTable th:nth-child(1), /* Item Name */
-    .nestedTable td:nth-child(1) {
-        width: 40%;
-        padding-right: 0.5rem;
-    }
-    
-    .nestedTable th:nth-child(2), /* Quantity */
-    .nestedTable td:nth-child(2) {
-        width: 15%;
-        padding-left: 0.25rem;
-        padding-right: 0.25rem;
-        text-align: center;
-    }
-    
-    .nestedTable th:nth-child(3), /* Unit Cost */
-    .nestedTable td:nth-child(3) {
-        width: 20%;
-        padding-left: 0.25rem;
-        padding-right: 0.25rem;
-        text-align: right;
-    }
-    
-    .nestedTable th:nth-child(4), /* Total */
-    .nestedTable td:nth-child(4) {
-        width: 25%;
-        padding-left: 0.25rem;
-        text-align: right;
-    }
-    
-    /* Remove any extra spacing */
-    .nestedTable {
-        border-spacing: 0;
-        border-collapse: collapse;
-    }
-    
-    /* Ensure consistent cell padding */
-    .nestedTable th,
-    .nestedTable td {
-        padding-top: 0.5rem;
-        padding-bottom: 0.5rem;
-    }
-
-    /* Fix for the overview page table */
-    .favoritesSection {
-        margin: 0 -1rem;
-        padding: 0 1rem;
-        width: calc(100% + 2rem);
-    }
-    
-    .favoritesSection .tableContainer {
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-    }
-    
-    /* Adjust the section title for mobile */
-    .sectionTitle {
-        padding: 0 1rem;
-    }
-    
-    /* Make the Last Donated column narrower on mobile */
-    .favoritesSection .inventoryTable th:last-child,
-    .favoritesSection .inventoryTable td:last-child {
-        width: 100px;
-    }
-
-    /* Fix for the inventory page table */
-    .inventoryContainer {
-        margin: 0 -1rem;
-        padding: 0 1rem;
-        width: calc(100% + 2rem);
-    }
-    
-    .inventoryContainer .tableContainer {
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-    }
-    
-    /* Adjust action buttons for mobile */
-    .actionButtons {
-        display: flex;
-        gap: 0.5rem;
-    }
-    
-    .editButton, .addButton, .cancelButton, .submitButton {
-        padding: 0.5rem 0.75rem;
-        font-size: 0.875rem;
-    }
-
-    /* Hide desktop legend, show mobile legend */
-    .desktopLegend {
-        display: none;
-    }
-    
-    .mobileLegend {
-        display: block;
-    }
-
-    /* Adjust column widths for better mobile display */
-    .donationsTableContainer .inventoryTable th:nth-child(1), /* Checkbox */
-    .donationsTableContainer .inventoryTable td:nth-child(1) {
-        width: 30px;
-        padding-left: 0.5rem;
-        padding-right: 0.25rem;
-    }
-    
-    .donationsTableContainer .inventoryTable th:nth-child(2), /* Expand icon */
-    .donationsTableContainer .inventoryTable td:nth-child(2) {
-        width: 30px;
-        padding-left: 0.25rem;
-        padding-right: 0.25rem;
-    }
-    
-    /* Make date column narrower */
-    .donationsTableContainer .inventoryTable th:nth-child(3),
-    .donationsTableContainer .inventoryTable td:nth-child(3) {
-        width: 100px;
-    }
-    
-    /* Make value column narrower */
-    .donationsTableContainer .inventoryTable th:nth-child(5),
-    .donationsTableContainer .inventoryTable td:nth-child(5) {
-        width: 80px;
-    }
-    
-    /* Make status column narrower */
-    .donationsTableContainer .inventoryTable th:nth-child(6),
-    .donationsTableContainer .inventoryTable td:nth-child(6) {
-        width: 40px;
-        padding-left: 0.25rem;
-        padding-right: 0.5rem;
-    }
-    
-    /* Hide text in status column, just show icon */
-    .donationsTableContainer .inventoryTable th:nth-child(6) span,
-    .donationsTableContainer .inventoryTable td:nth-child(6) span {
-        display: none;
-    }
-    
-    /* Make the expanded content more compact */
-    .expandedContent {
-        padding: 0.75rem 0.5rem;
-    }
-    
-    /* Adjust the nested table for better mobile display */
-    .nestedTable th,
-    .nestedTable td {
-        padding: 0.5rem 0.25rem;
-        font-size: 0.8125rem;
-    }
-    
-    /* Make the date format more compact */
-    .donationsTableContainer .dateCell {
-        font-size: 0.8125rem;
-    }
-
-    /* Update the donationsTableContainer to be more responsive */
-    .donationsTableContainer {
-        max-height: 500px;
-    }
-}
-
-@media (max-width: 480px) {
-    .statsGrid {
-        grid-template-columns: 1fr;
-    }
-
-    .content {
-        padding: 6rem 1rem 1rem;
-    }
-
-    .statusLegend {
-        grid-template-columns: 1fr;
-    }
-
-    .inventoryHeader {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.75rem;
-    }
-
-    .actionButtons {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    /* Make table cells more compact on very small screens */
-    .inventoryTable th,
-    .inventoryTable td {
-        padding: 0.5rem;
-        font-size: 0.8125rem;
-    }
-
-    /* Further adjustments for very small screens */
-    .favoritesSection .inventoryTable {
-        min-width: 400px;
-    }
-
-    /* Further adjustments for very small screens */
-    .inventoryContainer .inventoryTable {
-        min-width: 400px;
-    }
-    
-    /* Stack action buttons on very small screens */
-    .actionButtons {
-        flex-wrap: wrap;
-    }
-
-    /* Further optimize the table for very small screens */
-    .donationsTableContainer .inventoryTable {
-        min-width: 480px; /* Slightly smaller minimum width */
-    }
-    
-    /* Make all cells more compact */
-    .donationsTableContainer .inventoryTable th,
-    .donationsTableContainer .inventoryTable td {
-        padding: 0.5rem 0.25rem;
-        font-size: 0.75rem;
-    }
-    
-    /* Truncate organization names with ellipsis */
-    .donationsTableContainer .inventoryTable td:nth-child(4) {
-        max-width: 120px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    /* Further optimize for very small screens */
-    .nestedTable {
-        min-width: 400px;
-    }
-    
-    /* Make all cells more compact */
-    .nestedTable th,
-    .nestedTable td {
-        padding: 0.375rem 0.25rem;
-        font-size: 0.75rem;
-    }
-
-    /* Update the donationsTableContainer to be more responsive */
-    .donationsTableContainer {
-        max-height: 400px;
-    }
-}
-
-.comingSoonMessage {
-    color: var(--text-primary);
-    font-size: 1.1rem;
+/* Messages */
+.comingSoonMessage, .emptyMessage, .unavailableMessage {
     text-align: center;
+    color: var(--text-secondary);
     padding: 2rem;
 }
 
-.profileActions {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: 0.5rem;
-}
-
-.donateButton {
-    padding: 0.5rem 1.5rem;
-    border-radius: 6px;
-    background: var(--donate-button-bg);
-    color: white;
-    font-weight: 500;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.donateButton:hover {
-    background: var(--donate-button-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-}
-
-.loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: calc(100vh - 200px);
-    color: var(--text-primary);
-}
-
-.inventoryContainer {
-    padding: 1rem;
-    overflow-x: auto;
-}
-
-.inventoryGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.inventoryCard {
-    background: var(--card-background);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 1rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.itemName {
+.comingSoonMessage {
     font-size: 1.1rem;
-    font-weight: 500;
-    color: var(--text-primary);
-    margin-bottom: 0.5rem;
 }
 
-.itemCost {
-    color: var(--text-secondary);
-    font-size: 1rem;
-}
-
-.emptyMessage {
-    text-align: center;
-    color: var(--text-secondary);
-    margin-top: 2rem;
+.unavailableMessage {
+    font-size: 1.1rem;
 }
 
 .error {
@@ -752,7 +439,51 @@
     margin-top: 2rem;
 }
 
-.tableContainer {
+/* Loading states */
+.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 200px);
+    color: var(--text-primary);
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top-color: var(--text-primary);
+    border-right-color: var(--text-primary);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+.headerSpinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    border-top-color: var(--donate-button-bg);
+    animation: spin 1s linear infinite;
+}
+
+.spinnerContainer {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    margin-right: 1rem;
+}
+
+/* Spinner animation */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Table containers */
+.tableContainer, .donationsTableContainer {
     position: relative;
     background: var(--card-background);
     border-radius: 8px;
@@ -762,7 +493,7 @@
     box-shadow: 0 8px 20px var(--card-shadow);
 }
 
-.tableContainer:hover {
+.tableContainer:hover, .donationsTableContainer:hover {
     box-shadow: 0 12px 28px var(--card-shadow-hover);
     border-color: rgba(var(--text-primary-rgb), 0.15);
     background: var(--card-hover-background);
@@ -778,21 +509,15 @@
     overflow-x: auto;
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
-    position: relative;
-    background: var(--card-background);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    box-shadow: 0 4px 12px var(--card-shadow);
-    transition: all 0.2s ease;
 }
 
-.donationsTableContainer:hover {
-    box-shadow: 0 12px 28px var(--card-shadow-hover);
-    border-color: rgba(var(--text-primary-rgb), 0.15);
-    background: var(--card-hover-background);
+/* Remove scrollbars for Overview and Inventory tables */
+.tableContainer:not(.donationsTableContainer) {
+    height: auto;
+    overflow: visible;
 }
 
-/* Style scrollbars for donation history table */
+/* Scrollbar styling */
 .donationsTableContainer::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -807,7 +532,7 @@
     border-radius: 4px;
 }
 
-/* Responsive styles for tables */
+/* Table styling */
 .inventoryTable {
     width: 100%;
     min-width: 600px; /* Minimum width to ensure readability */
@@ -817,7 +542,6 @@
     table-layout: fixed;
 }
 
-/* Adjust column widths for better mobile display */
 .inventoryTable th,
 .inventoryTable td {
     padding: 0.75rem;
@@ -825,6 +549,49 @@
     white-space: normal;
 }
 
+/* Table header styling */
+.inventoryTable th {
+    background: var(--border-color);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 1px 0 0 var(--border-color);
+    background-clip: padding-box;
+}
+
+.inventoryTable thead::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 1px;
+    background: var(--border-color);
+    z-index: 2;
+}
+
+/* Table cell styling */
+.inventoryTable td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.inventoryTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.inventoryTable tbody tr:hover {
+    background: rgba(var(--text-primary-rgb), 0.02);
+}
+
+/* Table rounded corners */
 .inventoryTable thead tr:first-child th:first-child {
     border-top-left-radius: 8px;
 }
@@ -841,163 +608,26 @@
     border-bottom-right-radius: 8px;
 }
 
-.inventoryTable td {
-    padding: 1rem;
-    border-bottom: 1px solid var(--border-color);
-    color: var(--text-primary);
-    font-size: 0.875rem;
-    white-space: nowrap;
-}
-
-.inventoryTable tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.inventoryTable th {
-    background: var(--border-color);
-    color: var(--text-primary);
-    font-weight: 600;
-    font-size: 0.875rem;
-    padding: 1rem;
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    box-shadow: 0 1px 0 0 var(--border-color);
-    background: var(--border-color);
-    background-clip: padding-box;
-}
-
-.inventoryTable thead::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 1px;
-    background: var(--border-color);
-    z-index: 2;
-}
-
-.inventoryTable tbody tr:hover {
-    background: rgba(var(--text-primary-rgb), 0.02);
-}
-
-/* Remove the old grid styles */
-.inventoryGrid,
-.inventoryCard,
-.itemName,
-.itemCost {
-    display: none;
-}
-
-.inventoryHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.5rem;
-}
-
-.actionButtons {
-    display: flex;
-    gap: 10px;
-}
-
-.editButton {
-    padding: 0.5rem 1rem;
-    background: var(--card-background);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 500;
-}
-
-.editButton:hover {
-    background: var(--border-color);
-}
-
-.cancelButton {
-    padding: 0.5rem 1rem;
-    background: #ef4444;
-    border: none;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 500;
-}
-
-.cancelButton:hover {
-    background: #dc2626;
-}
-
-.submitButton {
-    padding: 0.5rem 1rem;
-    background: var(--donate-button-bg);
-    border: none;
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 500;
-}
-
-.submitButton:hover {
-    background: var(--donate-button-hover);
-}
-
-.editInput {
-    width: 100%;
-    padding: 0.5rem;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    background: var(--card-background);
-    color: var(--text-primary);
-    font-size: 1rem;
+/* Table content alignment */
+/* Center align data for overview and inventory tables */
+.tableContainer:not(.donationsTableContainer) .inventoryTable td,
+.tableContainer:not(.donationsTableContainer) .inventoryTable th {
     text-align: center;
 }
 
-.editInput:focus {
-    outline: none;
-    border-color: var(--donate-button-bg);
-    box-shadow: 0 0 0 1px var(--donate-button-bg);
+/* Keep donation table headers left-aligned */
+.donationsTableContainer .inventoryTable td,
+.donationsTableContainer .inventoryTable th {
+    text-align: left;
 }
 
-/* Make table cells with inputs have less padding */
-.inventoryTable td .editInput {
-    margin: -0.5rem 0;
-    text-align: center;
+/* Remove any bottom margin/padding from the table */
+.donationsTableContainer table {
+    margin-bottom: 0;
+    border-spacing: 0;
 }
 
-.toast {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    padding: 1rem 2rem;
-    border-radius: 8px;
-    color: white;
-    z-index: 1000;
-    animation: slideIn 0.3s ease-out;
-}
-
-.success {
-    background-color: #10b981;
-}
-
-.error {
-    background-color: #ef4444;
-}
-
-@keyframes slideIn {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
+/* Sortable headers */
 .sortableHeader {
     cursor: pointer;
     user-select: none;
@@ -1028,72 +658,41 @@
     background: none;
 }
 
-.addButton {
-    padding: 0.5rem 1rem;
-    background: var(--card-background);
-    border: 1px solid var(--donate-button-bg);
-    color: var(--donate-button-bg);
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 500;
+/* Inventory section specific */
+.inventoryContainer {
+    padding: 1rem;
+    overflow-x: auto;
 }
 
-.addButton:hover {
-    background: rgba(var(--text-primary-rgb), 0.05);
-}
-
-.submitWrapper {
+.inventoryHeader {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    margin-bottom: 1.5rem;
 }
 
-.spinner {
-    width: 20px;
-    height: 20px;
-    border: 2px solid transparent;
-    border-top-color: var(--text-primary);
-    border-right-color: var(--text-primary);
-    border-radius: 50%;
-    animation: spin 0.6s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.submitButton:disabled,
-.cancelButton:disabled,
-.addButton:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-.deleteCell {
-    width: 50px;
-    text-align: center;
-    padding: 0 !important;
-}
-
-.deleteButton {
+/* Form inputs */
+.editInput {
+    width: 100%;
     padding: 0.5rem;
-    background: none;
-    border: none;
-    color: #ef4444;
-    cursor: pointer;
-    opacity: 0.7;
-    transition: opacity 0.2s;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    font-size: 1rem;
+    text-align: center;
 }
 
-.deleteButton:hover {
-    opacity: 1;
+.editInput:focus {
+    outline: none;
+    border-color: var(--donate-button-bg);
+    box-shadow: 0 0 0 1px var(--donate-button-bg);
 }
 
-.deleteButton:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
+/* Make table cells with inputs have less padding */
+.inventoryTable td .editInput {
+    margin: -0.5rem 0;
+    text-align: center;
 }
 
 .invalidInput {
@@ -1105,6 +704,43 @@
     box-shadow: 0 0 0 1px #ef4444 !important;
 }
 
+/* Date inputs */
+.dateRangeInputs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dateInputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dateInput {
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.dateInput:focus {
+    outline: none;
+    border-color: var(--donate-button-bg);
+}
+
+.dateInputError {
+    border-color: #ef4444;
+}
+
+.dateErrorMessage {
+    color: #ef4444;
+    font-size: 0.75rem;
+    margin-top: -0.25rem;
+}
+
+/* Expanded row styling */
 .donationRow {
     transition: background-color 0.2s ease;
 }
@@ -1131,192 +767,73 @@
     width: 100%;
 }
 
-.nestedTable {
+.expandedRow>td {
+    padding: 0;
+}
+
+.expandedRow>td[colspan] {
+    padding: 1rem;
     width: 100%;
-    border-collapse: collapse;
-    margin-top: 1rem;
 }
 
-.nestedTable th,
-.nestedTable td {
-    padding: 0.75rem;
-    text-align: left;
-    border-bottom: 1px solid var(--border-color);
+/* Cell types */
+.expandCell {
+    width: 40px;
+    padding: 0;
 }
 
-.nestedTable th {
-    font-weight: 600;
-    color: var(--text-secondary);
-    background: transparent;
+.checkboxCell {
+    width: 40px;
+    text-align: center;
 }
 
-.pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border-color);
-}
-
-.paginationButton {
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--border-color);
-    background: var(--card-background);
-    color: var(--text-primary);
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.875rem;
-}
-
-.paginationButton:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.paginationButton:not(:disabled):hover {
-    background: rgba(var(--text-primary-rgb), 0.05);
-}
-
-.paginationButton.active {
-    background: var(--donate-button-bg);
-    color: white;
-    border-color: var(--donate-button-bg);
-}
-
-.paginationButton.active:hover {
-    background: var(--donate-button-hover);
-}
-
-.pageInfo {
-    color: var(--text-secondary);
-    font-size: 0.875rem;
-}
-
-.loadMoreContainer {
-    display: flex;
-    justify-content: center;
-    margin-top: 2rem;
-}
-
-.loadMoreButton {
-    padding: 0.75rem 2rem;
-    background: var(--card-background);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 500;
-    transition: all 0.2s ease;
-}
-
-.loadMoreButton:hover:not(:disabled) {
-    background: rgba(var(--text-primary-rgb), 0.05);
-}
-
-.loadMoreButton:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.tableActions {
-    display: flex;
-    gap: 1rem;
-}
-
-.exportButton {
-    padding: 0.5rem 1rem;
-    background: var(--donate-button-bg);
-    border: none;
-    border-radius: 4px;
-    color: white;
-    cursor: pointer;
-    font-size: 0.875rem;
-    white-space: nowrap;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.exportButton:hover:not(:disabled) {
-    background: var(--donate-button-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-}
-
-.exportButton:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    background: var(--donate-button-bg);
-}
-
-.dateRangeInputs {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.dateInputGroup {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.dateInput {
-    padding: 0.5rem;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    background: var(--card-background);
-    color: var(--text-primary);
-    font-size: 0.875rem;
-}
-
-.dateInputError {
-    border-color: #ef4444;
-}
-
-.dateErrorMessage {
-    color: #ef4444;
-    font-size: 0.75rem;
-    margin-top: -0.25rem;
-}
-
-.dateInput:focus {
-    outline: none;
-    border-color: var(--donate-button-bg);
-}
-
-.headerSpinner {
-    display: inline-block;
+.checkboxCell input[type="checkbox"] {
     width: 16px;
     height: 16px;
-    border: 2px solid var(--border-color);
-    border-radius: 50%;
-    border-top-color: var(--donate-button-bg);
-    animation: spin 1s linear infinite;
+    accent-color: #3b82f6;  /* Blue color for checked state */
+    cursor: pointer;
 }
 
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
+.checkboxCell input[type="checkbox"]:disabled {
+    accent-color: #9ca3af;  /* Grey color for disabled state */
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
-.tableHeader {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 0.5rem;
-    position: absolute;
-    right: 0;
-    top: -2rem;
+.deleteCell {
+    width: 50px;
+    text-align: center;
+    padding: 0 !important;
 }
 
-.spinnerContainer {
-    height: 24px;
-    display: flex;
-    align-items: center;
-    margin-right: 1rem;
+.verificationCell {
+    text-align: center;
 }
 
+/* Max width for text overflow in columns */
+.donationRow td {
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Reset max-width for cells that shouldn't be truncated */
+.checkboxCell,
+.expandCell {
+    max-width: none !important;
+}
+
+/* Add text overflow for organization column */
+.inventoryTable td:nth-child(3) {
+    /* Organization is the third column */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 0;
+}
+
+/* Button styles for rows/cells */
 .expandButton {
     width: 24px;
     height: 24px;
@@ -1340,6 +857,53 @@
     color: var(--donate-button-bg);
 }
 
+.chevron {
+    transition: transform 0.2s ease;
+}
+
+.chevronUp {
+    transform: rotate(180deg);
+}
+
+.deleteButton {
+    padding: 0.5rem;
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.deleteButton:hover {
+    opacity: 1;
+}
+
+.deleteButton:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Table action button containers */
+.actionButtons {
+    display: flex;
+    gap: 10px;
+}
+
+.tableActions {
+    display: flex;
+    gap: 1rem;
+}
+
+.tableHeader {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+    position: absolute;
+    right: 0;
+    top: -2rem;
+}
+
 .headerWithButton {
     display: flex;
     align-items: center;
@@ -1358,356 +922,60 @@
     background: rgba(var(--text-primary-rgb), 0.1);
 }
 
-/* Add text overflow for organization column */
-.inventoryTable td:nth-child(3) {
-    /* Organization is the third column */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 0;
-    /* Required for text-overflow to work with table cells */
-}
-
-/* Remove any bottom margin/padding from the table */
-.donationsTableContainer table {
-    margin-bottom: 0;
-    border-spacing: 0;
-}
-
-/* Center align data for overview and inventory tables */
-.tableContainer:not(.donationsTableContainer) .inventoryTable td,
-.tableContainer:not(.donationsTableContainer) .inventoryTable th {
-    text-align: center;
-}
-
-/* Keep donation table headers left-aligned */
-.donationsTableContainer .inventoryTable td,
-.donationsTableContainer .inventoryTable th {
-    text-align: left;
-}
-
-.unavailableMessage {
-    text-align: center;
-    padding: 2rem;
-    color: var(--text-secondary);
-    font-size: 1.1rem;
-}
-
-.chevron {
-    transition: transform 0.2s ease;
-}
-
-.chevronUp {
-    transform: rotate(180deg);
-}
-
-.expandButton {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 4px;
+/* Button variations for specific actions */
+.bulkDeleteButton {
     display: flex;
     align-items: center;
-    justify-content: center;
-    color: var(--text-primary);
-}
-
-.verificationCell {
-    text-align: center;
-}
-
-.verifiedIcon {
-    color: #22c55e;  /* Keep nonprofit verification green */
-    font-size: 1.2rem;
-}
-
-.emailVerifiedIcon {
-    color: #06b6d4;  /* Cyan for email verification */
-    font-size: 1.2rem;
-}
-
-.selfVerifiedIcon {
-    color: #ec4899;  /* Pink instead of rose red */
-    font-size: 1.2rem;
-}
-
-.pendingIcon {
-    color: #f59e0b;  /* Orange for pending */
-    font-size: 1.2rem;
-}
-
-.unverifiedIcon {
-    color: #ef4444;  /* Red for unverified */
-    font-size: 1.2rem;
-}
-
-/* Dark mode variants */
-:global([data-bs-theme='dark']) .verifiedIcon {
-    color: #4ade80;
-}
-
-:global([data-bs-theme='dark']) .emailVerifiedIcon {
-    color: #22d3ee;  /* Lighter cyan for dark mode */
-}
-
-:global([data-bs-theme='dark']) .selfVerifiedIcon {
-    color: #f472b6;  /* Lighter pink for dark mode */
-}
-
-:global([data-bs-theme='dark']) .pendingIcon {
-    color: #fbbf24;
-}
-
-:global([data-bs-theme='dark']) .unverifiedIcon {
-    color: #f87171;
-}
-
-.verificationInfo {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 1rem;
-    background: var(--card-background);
-    border-radius: 4px;
-    margin-bottom: 1rem;
-    border: 1px solid var(--border-color);
-    box-shadow: 0 6px 16px var(--card-shadow);
-    transition: all 0.3s ease;
-}
-
-.verificationInfo:hover {
-    box-shadow: 0 10px 24px var(--card-shadow-hover);
-    border-color: rgba(var(--text-primary-rgb), 0.15);
-    background: var(--card-hover-background);
-}
-
-.verificationStatus {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--text-primary);
-}
-
-.verificationIcon {
-    color: var(--text-secondary);
-}
-
-.verifyButton {
-    padding: 0.5rem 1rem;
-    background: var(--donate-button-bg);
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: #ef4444;
     color: white;
     border: none;
     border-radius: 4px;
-    cursor: pointer;
     font-size: 0.875rem;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: background-color 0.2s;
 }
 
-.verifyButton:hover {
-    background: var(--donate-button-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+.bulkDeleteButton:hover {
+    background-color: #dc2626;
 }
 
-.expandedRow>td {
-    padding: 0;
-}
-
-.expandedRow>td[colspan] {
-    padding: 1rem;
-    width: 100%;
-}
-
-/* Remove scrollbars for Overview and Inventory tables */
-.tableContainer:not(.donationsTableContainer) {
-    height: auto;
-    overflow: visible;
-}
-
-.verificationInfo {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-}
-
-.donationMetadata {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-}
-
-.einInfo,
-.verificationStatus {
+.submitWrapper {
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.metadataLabel {
-    font-weight: 500;
-    color: var(--text-secondary);
-}
-
-.einValue {
-    font-family: monospace;
-    font-size: 1.1em;
-}
-
-.verificationIcon {
-    color: var(--text-secondary);
-}
-
-.bulkValidateButton {
-    font-size: 0.875rem;
-    padding: 0.75rem 1.5rem;
-    background: var(--donate-button-bg);
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.bulkValidateButton:hover {
-    background: var(--donate-button-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-}
-
-.checkboxCell {
-    width: 40px;
-    text-align: center;
-}
-
-.checkboxCell input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: #3b82f6;  /* Blue color for checked state */
-    cursor: pointer;
-}
-
-.checkboxCell input[type="checkbox"]:disabled {
-    accent-color: #9ca3af;  /* Grey color for disabled state */
-    cursor: not-allowed;
-    opacity: 0.6;
-}
-
-.expandCell {
-    width: 40px;
-    padding: 0;
-}
-
-.donationRow td {
-    max-width: 0;
-    /* Required for text-overflow to work */
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Reset max-width for cells that shouldn't be truncated */
-.checkboxCell,
-.expandCell {
-    max-width: none !important;
-}
-
-.welcomeHeading {
-    color: var(--text-primary);
-    margin-bottom: 1rem;
-}
-
-.welcomeText {
-    color: var(--text-primary);
-    line-height: 1.6;
-}
-
-.userType {
-    color: var(--text-secondary);
-    font-size: 0.8em;
-    font-weight: normal;
-}
-
-.userMetadata {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-top: 0.5rem;
-}
-
-.userBadge {
-    display: inline-block;
-    background: rgba(var(--text-primary-rgb), 0.1);
-    color: var(--text-primary);
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    margin-top: 0.5rem;
-}
-
-/* Keep email styling consistent */
-.userEmail {
-    color: var(--text-secondary);
-    font-size: 0.875rem;
-    line-height: 1.5;
-}
-
-.memberSince {
-    color: var(--text-secondary);
-    font-style: italic;
-    font-size: 0.875rem;
-    margin-top: -0.5rem;
-}
-
-.userBadge {
-    display: inline-block;
-    background: rgba(var(--text-primary-rgb), 0.1);
-    color: var(--text-primary);
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-}
-
-.nameAndBadge {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.userBadge {
-    display: inline-block;
-    background: rgba(var(--text-primary-rgb), 0.1);
-    color: var(--text-primary);
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    margin-top: 0.5rem;
-}
-
-.selfVerifiedIcon::after {
-    content: '*';
-    position: absolute;
-    top: -4px;
-    right: -6px;
-    font-size: 1rem;
-    color: #f59e0b;  /* Orange asterisk */
-    font-weight: bold;
+.deleteIcon {
+    color: #ef4444;
+    margin-right: 4px;
 }
 
 /* Dark mode variant */
-:global([data-bs-theme='dark']) .selfVerifiedIcon::after {
-    color: #fbbf24;  /* Lighter orange for dark mode */
+:global([data-bs-theme='dark']) .inventoryTable tbody tr:nth-child(odd) {
+    background-color: rgba(255, 255, 255, 0.03);
 }
 
+:global([data-bs-theme='dark']) .inventoryTable tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .actionButtons {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .bulkDeleteButton,
+    .bulkValidateButton {
+        font-size: 0.8rem;
+        padding: 4px 8px;
+    }
+}
+
+/* Status Legend */
 .statusLegend {
     display: grid;
     grid-template-columns: repeat(3, minmax(200px, auto));
@@ -1737,7 +1005,7 @@
     gap: 0.75rem;
     font-size: 0.875rem;
     color: var(--text-secondary);
-    max-width: 220px;  /* Slightly increased max-width */
+    max-width: 220px;
     margin: 0 auto;
 }
 
@@ -1748,86 +1016,7 @@
 
 .legendItem span {
     white-space: nowrap;
-    justify-self: start;  /* Align text to start of its space */
-}
-
-.tabActions {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1rem;
-}
-
-.exportSection {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.dateRangeInputs {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.dateInput {
-    padding: 0.5rem;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    background: var(--card-background);
-    color: var(--text-primary);
-    font-size: 0.875rem;
-}
-
-.exportButton {
-    padding: 0.5rem 1rem;
-    background: var(--donate-button-bg);
-    border: none;
-    border-radius: 4px;
-    color: white;
-    cursor: pointer;
-    font-size: 0.875rem;
-    white-space: nowrap;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.exportButton:hover:not(:disabled) {
-    background: var(--donate-button-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-}
-
-.exportButton:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    background: var(--donate-button-bg);
-}
-
-/* Style for the header checkbox */
-.donationsTable thead th input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: #3b82f6;  /* Blue color for checked state */
-    cursor: pointer;
-}
-
-.pendingEmailIcon {
-    color: #f59e0b;  /* Same orange/yellow as before */
-    font-size: 1.2rem;
-}
-
-.pendingNonprofitIcon {
-    color: #f59e0b;  /* Same orange/yellow as before */
-    font-size: 1.2rem;
-}
-
-/* Dark mode variants */
-:global([data-bs-theme='dark']) .pendingEmailIcon {
-    color: #fbbf24;
-}
-
-:global([data-bs-theme='dark']) .pendingNonprofitIcon {
-    color: #fbbf24;
+    justify-self: start;
 }
 
 /* Collapsible legend for mobile */
@@ -1883,122 +1072,268 @@
 }
 
 .legendContent.expanded {
-    max-height: 500px; /* Increase this value to ensure all items are visible */
+    max-height: 500px;
+    padding-bottom: 0.5rem;
 }
 
-/* Keep desktop legend visible, hide mobile legend */
+.desktopLegend {
+    display: block;
+}
+
 .mobileLegend {
     display: none;
 }
 
-@media (max-width: 768px) {
-    /* Hide desktop legend, show mobile legend */
-    .desktopLegend {
-        display: none;
-    }
-    
-    .mobileLegend {
-        display: block;
-    }
+/* Export section styling */
+.exportSection {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
 }
 
-/* Make the status legend more compact on mobile */
-@media (max-width: 768px) {
-    .statusLegend {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        padding: 1rem;
-    }
-    
-    .legendItem {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-size: 0.875rem;
-        padding: 0.25rem 0;
-        border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.05);
-    }
-    
-    .legendItem:last-child {
-        border-bottom: none;
-    }
-    
-    .legendItem svg {
-        font-size: 1.125rem;
-        min-width: 1.125rem;
-    }
-    
-    /* Ensure the legend content has enough space */
-    .legendContent.expanded {
-        max-height: 500px;
-        padding-bottom: 0.5rem;
-    }
-    
-    /* Style the legend header better */
-    .legendHeader {
-        padding: 0.875rem 1rem;
-        background: rgba(var(--text-primary-rgb), 0.02);
-    }
-    
-    .legendTitle {
-        font-weight: 500;
-        font-size: 1rem;
-    }
+.dateRangeInputs {
+    display: flex;
+    gap: 0.5rem;
 }
 
-/* Update the legend header background */
-.legendHeader {
+.dateInput {
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.exportButton {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.exportButton:hover:not(:disabled) {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.exportButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--donate-button-bg);
+}
+
+/* Pagination styling */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.paginationButton {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color);
+    background: var(--card-background);
+    color: var(--text-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+}
+
+.paginationButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.paginationButton:not(:disabled):hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.paginationButton.active {
+    background: var(--donate-button-bg);
+    color: white;
+    border-color: var(--donate-button-bg);
+}
+
+.paginationButton.active:hover {
+    background: var(--donate-button-hover);
+}
+
+.pageInfo {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+/* Verification status icons */
+.verifiedIcon {
+    color: #22c55e;
+    font-size: 1.2rem;
+}
+
+.emailVerifiedIcon {
+    color: #06b6d4;
+    font-size: 1.2rem;
+}
+
+.selfVerifiedIcon {
+    color: #ec4899;
+    font-size: 1.2rem;
+}
+
+.pendingIcon, .pendingEmailIcon, .pendingNonprofitIcon {
+    color: #f59e0b;
+    font-size: 1.2rem;
+}
+
+.unverifiedIcon {
+    color: #ef4444;
+    font-size: 1.2rem;
+}
+
+/* Self-verified icon asterisk */
+.selfVerifiedIcon::after {
+    content: '*';
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    font-size: 1rem;
+    color: #f59e0b;
+    font-weight: bold;
+}
+
+/* Dark mode variants for verification icons */
+:global([data-bs-theme='dark']) .verifiedIcon {
+    color: #4ade80;
+}
+
+:global([data-bs-theme='dark']) .emailVerifiedIcon {
+    color: #22d3ee;
+}
+
+:global([data-bs-theme='dark']) .selfVerifiedIcon {
+    color: #f472b6;
+}
+
+:global([data-bs-theme='dark']) .pendingIcon,
+:global([data-bs-theme='dark']) .pendingEmailIcon,
+:global([data-bs-theme='dark']) .pendingNonprofitIcon {
+    color: #fbbf24;
+}
+
+:global([data-bs-theme='dark']) .unverifiedIcon {
+    color: #f87171;
+}
+
+:global([data-bs-theme='dark']) .selfVerifiedIcon::after {
+    color: #fbbf24;
+}
+
+/* Tab actions */
+.tabActions {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+/* Verification info section */
+.verificationInfo {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 1rem;
     background: var(--card-background);
-    cursor: pointer;
-    border-bottom: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 16px var(--card-shadow);
+    transition: all 0.3s ease;
 }
 
-.legendHeader:hover {
+.verificationInfo:hover {
+    box-shadow: 0 10px 24px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
     background: var(--card-hover-background);
 }
 
-/* Update table rows to have alternating colors in dark mode */
-.darkTheme .inventoryTable tbody tr:nth-child(odd) {
-    background-color: rgba(255, 255, 255, 0.03);
-}
-
-.darkTheme .inventoryTable tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.07);
-}
-
-.actionButtons {
-    display: flex;
-    gap: 10px;
-}
-
-.bulkDeleteButton {
+.donationMetadata {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    background-color: #ef4444;
+    gap: 2rem;
+}
+
+.einInfo,
+.verificationStatus {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.metadataLabel {
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.einValue {
+    font-family: monospace;
+    font-size: 1.1em;
+}
+
+.verificationIcon {
+    color: var(--text-secondary);
+}
+
+/* Restore additional button styles */
+.bulkValidateButton {
+    font-size: 0.875rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--donate-button-bg);
     color: white;
     border: none;
     border-radius: 4px;
-    font-size: 0.875rem;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.bulkDeleteButton:hover {
-    background-color: #dc2626;
+.bulkValidateButton:hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
-.deleteIcon {
-    color: #ef4444;
-    margin-right: 4px;
+.verifyButton {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+.verifyButton:hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Legend info */
 .legendInfo {
     display: flex;
     align-items: center;
@@ -2009,31 +1344,7 @@
     background-color: rgba(239, 68, 68, 0.1);
 }
 
-/* Dark mode variant */
 :global([data-bs-theme='dark']) .legendInfo {
     background-color: rgba(239, 68, 68, 0.05);
 }
 
-/* Mobile responsiveness */
-@media (max-width: 768px) {
-    .actionButtons {
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .bulkDeleteButton,
-    .bulkValidateButton {
-        font-size: 0.8rem;
-        padding: 4px 8px;
-    }
-}
-
-/* Add this class for the navbar separator line */
-.navbarSeparator {
-    width: 100%;
-    height: 1px;
-    background-color: var(--separator-color);
-    position: fixed;
-    top: var(--navbar-height);
-    z-index: 10;
-}
