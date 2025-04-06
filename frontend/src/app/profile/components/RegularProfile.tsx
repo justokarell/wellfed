@@ -355,6 +355,10 @@ const RegularProfile: React.FC = () => {
                                 <div className={styles.loading}>
                                     <div className={styles.spinner}></div>
                                 </div>
+                            ) : recentDonations.length === 0 ? (
+                                <div className={styles.emptyMessage}>
+                                    No recent donations found. When you post donations, they will appear here!
+                                </div>
                             ) : (
                                 <DonationsTable
                                     donations={recentDonations || []}

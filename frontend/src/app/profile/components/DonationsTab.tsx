@@ -210,7 +210,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         return (
             <div>
                 <h2 className={styles.sectionTitle}>Donation History</h2>
-                <p className={styles.emptyMessage}>No donations found.</p>
+                <p className={styles.emptyMessage}>No donations found. Create a donation to track it here!</p>
             </div>
         );
     }
