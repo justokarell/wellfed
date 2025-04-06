@@ -784,7 +784,6 @@
 }
 
 .checkboxCell {
-    width: 40px;
     text-align: center;
 }
 
@@ -815,7 +814,6 @@
 .donationRow td {
     max-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
@@ -826,8 +824,8 @@
 }
 
 /* Add text overflow for organization column */
-.profileTable td:nth-child(3) {
-    /* Organization is the third column */
+.profileTable td:nth-child(4) {
+    /* Organization is the fourth column */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1379,7 +1377,7 @@
 /* Donation table column widths */
 .checkboxColumn {
     width: 3%;
-    /* min-width: 30px; */
+    min-width: 30px;
 }
 
 .expandColumn {

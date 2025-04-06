@@ -101,6 +101,7 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
     const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
     const [modalKey, setModalKey] = useState(0);
     const [deleteModalKey, setDeleteModalKey] = useState(0);
+    const [allExpanded, setAllExpanded] = useState(false);
 
     const formatCurrency = (value: string) => {
         return `$${parseFloat(value).toFixed(2)}`;
@@ -201,15 +202,16 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                         </div>
                     </th>
                     <th className={styles.expandColumn}>
-                        <div className={styles.headerWithButton}>
-                            <button
-                                onClick={onExpandAll}
-                                className={styles.headerExpandButton}
-                                title={expandedRows.length === displayDonations.length ? 'Collapse All' : 'Expand All'}
-                            >
-                                <FaChevronDown className={expandedRows.length === displayDonations.length ? styles.chevronUp : ''} />
-                            </button>
-                        </div>
+                        <button
+                            onClick={() => {
+                                onExpandAll();
+                                setAllExpanded(!allExpanded);
+                            }}
+                            className={styles.expandButton}
+                            title={allExpanded ? 'Collapse All' : 'Expand All'}
+                        >
+                            <FaChevronDown className={`${styles.chevron} ${allExpanded ? styles.chevronUp : ''}`} />
+                        </button>
                     </th>
                     <th className={styles.dateColumn}>Submission Date</th>
                     <th className={styles.orgColumn}>Organization</th>
@@ -232,19 +234,15 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                             </td>
                             <td className={styles.expandCell}>
                                 <button
-                                    onClick={() => onExpandRow(donation.extId)}
+                                    onClick={() => {
+                                        onExpandRow(donation.extId);
+                                    }}
                                     className={styles.expandButton}
+                                    title={expandedRows.includes(donation.extId) ? 'Collapse' : 'Expand'}
                                 >
-                                    <svg
-                                        className={`${styles.chevron} ${expandedRows.includes(donation.extId) ? styles.chevronUp : ''}`}
-                                        width="16"
-                                        height="16"
-                                        viewBox="0 0 16 16"
-                                        fill="currentColor"
-                                    >
-                                        <path
-                                            d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>
-                                    </svg>
+                                    <FaChevronDown 
+                                        className={`${styles.chevron} ${expandedRows.includes(donation.extId) ? styles.chevronUp : ''}`} 
+                                    />
                                 </button>
                             </td>
                             <td className={styles.dateCell}>
