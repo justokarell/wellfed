@@ -245,8 +245,11 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                 </button>
             </div>
             
-            <StatusLegend />
-            <CollapsibleStatusLegend />
+            {/* Only show on mobile */}
+            <div className={styles.mobileOnlyLegend}>
+                <StatusLegend />
+                <CollapsibleStatusLegend />
+            </div>
 
             {loading ? (
                 <div className={styles.loading}>

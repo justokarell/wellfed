@@ -1,5 +1,5 @@
 import React, {useState, useCallback} from 'react';
-import {FaChevronDown, FaShieldAlt, FaTimesCircle, FaUserCheck, FaTrash} from 'react-icons/fa';
+import {FaChevronDown, FaShieldAlt, FaTimesCircle, FaUserCheck, FaTrash, FaEnvelope, FaClock, FaExclamationCircle} from 'react-icons/fa';
 import {RiMailCheckFill, RiUserShared2Line} from "react-icons/ri";
 import {MdEditDocument, MdOutgoingMail} from "react-icons/md";
 import styles from '@/src/styles/Profile.module.css';
@@ -11,22 +11,50 @@ import BulkDeleteModal from '@/src/common/components/BulkDeleteModal';
 /**
  * Returns the appropriate verification icon based on the donation verification status
  */
-export const getVerificationIcon = (status: string) => {
+export const getVerificationIcon = (status: string, showText: boolean = false) => {
     switch (status) {
         case 'VERIFIED_BY_NONPROFIT':
-            return <FaUserCheck className={styles.verifiedIcon} />;
+            return (
+                <span className={styles.statusWithText}>
+                    <span className={styles.verifiedIcon}><FaUserCheck /></span>
+                    {showText && <span className={styles.statusText}>Verified By Non Profit</span>}
+                </span>
+            );
         case 'VERIFIED_BY_EMAIL':
-            return <RiMailCheckFill className={styles.emailVerifiedIcon} />;
+            return (
+                <span className={styles.statusWithText}>
+                    <span className={styles.emailVerifiedIcon}><RiMailCheckFill /></span>
+                    {showText && <span className={styles.statusText}>Verified By Email</span>}
+                </span>
+            );
         case 'SELF_VERIFIED':
-            return <MdEditDocument className={styles.selfVerifiedIcon} />;
+            return (
+                <span className={styles.statusWithText}>
+                    <span className={styles.selfVerifiedIcon}><MdEditDocument /></span>
+                    {showText && <span className={styles.statusText}>Self Verified</span>}
+                </span>
+            );
         case 'PENDING_EMAIL':
-            return <MdOutgoingMail className={styles.pendingEmailIcon} />;
+            return (
+                <span className={styles.statusWithText}>
+                    <span className={styles.pendingEmailIcon}><MdOutgoingMail /></span>
+                    {showText && <span className={styles.statusText}>Pending Email</span>}
+                </span>
+            );
         case 'PENDING_NONPROFIT':
-            return <RiUserShared2Line className={styles.pendingNonprofitIcon} />;
-        case 'UNVERIFIED':
-            return <FaTimesCircle className={styles.unverifiedIcon} />;
+            return (
+                <span className={styles.statusWithText}>
+                    <span className={styles.pendingNonprofitIcon}><RiUserShared2Line /></span>
+                    {showText && <span className={styles.statusText}>Pending Non Profit</span>}
+                </span>
+            );
         default:
-            return <FaTimesCircle className={styles.unverifiedIcon} />;
+            return (
+                <span className={styles.statusWithText}>
+                    <span className={styles.unverifiedIcon}><FaExclamationCircle /></span>
+                    {showText && <span className={styles.statusText}>Unverified</span>}
+                </span>
+            );
     }
 };
 
@@ -222,7 +250,7 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                             <td>{donation.exemptOrgName}</td>
                             <td>${parseFloat(donation.totalValue).toFixed(2)}</td>
                             <td className={styles.verificationCell}>
-                                {getVerificationIcon(donation.verificationStatus)}
+                                {getVerificationIcon(donation.verificationStatus, true)}
                             </td>
                         </tr>
                         {expandedRows.includes(donation.extId) && (
@@ -306,28 +334,22 @@ export const StatusLegend: React.FC = () => {
         <div className={styles.desktopLegend}>
             <div className={styles.statusLegend}>
                 <div className={styles.legendItem}>
-                    {getVerificationIcon('VERIFIED_BY_NONPROFIT')}
-                    <span>Verified by Nonprofit</span>
+                    {getVerificationIcon('VERIFIED', true)}
                 </div>
                 <div className={styles.legendItem}>
-                    {getVerificationIcon('VERIFIED_BY_EMAIL')}
-                    <span>Verified by Email</span>
+                    {getVerificationIcon('EMAIL_VERIFIED', true)}
                 </div>
                 <div className={styles.legendItem}>
-                    {getVerificationIcon('SELF_VERIFIED')}
-                    <span>Self-Verified</span>
+                    {getVerificationIcon('SELF_VERIFIED', true)}
                 </div>
                 <div className={styles.legendItem}>
-                    {getVerificationIcon('PENDING_EMAIL')}
-                    <span>Pending Email</span>
+                    {getVerificationIcon('PENDING_EMAIL', true)}
                 </div>
                 <div className={styles.legendItem}>
-                    {getVerificationIcon('PENDING_NONPROFIT')}
-                    <span>Pending Nonprofit</span>
+                    {getVerificationIcon('PENDING_NONPROFIT', true)}
                 </div>
                 <div className={styles.legendItem}>
-                    {getVerificationIcon('UNVERIFIED')}
-                    <span>Unverified</span>
+                    {getVerificationIcon('UNVERIFIED', true)}
                 </div>
             </div>
         </div>
@@ -353,28 +375,22 @@ export const CollapsibleStatusLegend: React.FC = () => {
                 <div className={`${styles.legendContent} ${isExpanded ? styles.expanded : ''}`}>
                     <div className={styles.statusLegend}>
                         <div className={styles.legendItem}>
-                            {getVerificationIcon('VERIFIED_BY_NONPROFIT')}
-                            <span>Verified by Nonprofit</span>
+                            {getVerificationIcon('VERIFIED', true)}
                         </div>
                         <div className={styles.legendItem}>
-                            {getVerificationIcon('VERIFIED_BY_EMAIL')}
-                            <span>Verified by Email</span>
+                            {getVerificationIcon('EMAIL_VERIFIED', true)}
                         </div>
                         <div className={styles.legendItem}>
-                            {getVerificationIcon('SELF_VERIFIED')}
-                            <span>Self-Verified</span>
+                            {getVerificationIcon('SELF_VERIFIED', true)}
                         </div>
                         <div className={styles.legendItem}>
-                            {getVerificationIcon('PENDING_EMAIL')}
-                            <span>Pending Email</span>
+                            {getVerificationIcon('PENDING_EMAIL', true)}
                         </div>
                         <div className={styles.legendItem}>
-                            {getVerificationIcon('PENDING_NONPROFIT')}
-                            <span>Pending Nonprofit</span>
+                            {getVerificationIcon('PENDING_NONPROFIT', true)}
                         </div>
                         <div className={styles.legendItem}>
-                            {getVerificationIcon('UNVERIFIED')}
-                            <span>Unverified</span>
+                            {getVerificationIcon('UNVERIFIED', true)}
                         </div>
                     </div>
                 </div>

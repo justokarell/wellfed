@@ -1349,3 +1349,30 @@
     background-color: rgba(239, 68, 68, 0.05);
 }
 
+.statusWithText {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.statusText {
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+    .statusText {
+        display: none;
+    }
+}
+
+.mobileOnlyLegend {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobileOnlyLegend {
+        display: block;
+    }
+}
+
