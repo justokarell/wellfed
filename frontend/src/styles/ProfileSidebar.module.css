@@ -61,6 +61,21 @@
     line-height: 1.2;
 }
 
+.icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+}
+
+.navItem:hover .icon,
+.navItem.active .icon {
+    color: var(--text-primary);
+}
+
 @media (max-width: 768px) {
     .sidebar {
         width: 100%;
