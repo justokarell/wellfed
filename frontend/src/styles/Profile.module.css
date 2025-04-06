@@ -534,7 +534,7 @@
 }
 
 /* Table styling */
-.inventoryTable {
+.profileTable {
     width: 100%;
     min-width: 600px; /* Minimum width to ensure readability */
     border-collapse: collapse;
@@ -543,15 +543,15 @@
     table-layout: fixed;
 }
 
-.inventoryTable th,
-.inventoryTable td {
+.profileTable th,
+.profileTable td {
     padding: 0.75rem;
     word-break: break-word;
     white-space: normal;
 }
 
 /* Table header styling */
-.inventoryTable th {
+.profileTable th {
     background: var(--border-color);
     color: var(--text-primary);
     font-weight: 600;
@@ -564,7 +564,7 @@
     background-clip: padding-box;
 }
 
-.inventoryTable thead::after {
+.profileTable thead::after {
     content: '';
     position: absolute;
     left: 0;
@@ -576,7 +576,7 @@
 }
 
 /* Table cell styling */
-.inventoryTable td {
+.profileTable td {
     padding: 1rem;
     border-bottom: 1px solid var(--border-color);
     color: var(--text-primary);
@@ -584,41 +584,41 @@
     white-space: nowrap;
 }
 
-.inventoryTable tbody tr:last-child td {
+.profileTable tbody tr:last-child td {
     border-bottom: none;
 }
 
-.inventoryTable tbody tr:hover {
+.profileTable tbody tr:hover {
     background: rgba(var(--text-primary-rgb), 0.02);
 }
 
 /* Table rounded corners */
-.inventoryTable thead tr:first-child th:first-child {
+.profileTable thead tr:first-child th:first-child {
     border-top-left-radius: 8px;
 }
 
-.inventoryTable thead tr:first-child th:last-child {
+.profileTable thead tr:first-child th:last-child {
     border-top-right-radius: 8px;
 }
 
-.inventoryTable tbody tr:last-child td:first-child {
+.profileTable tbody tr:last-child td:first-child {
     border-bottom-left-radius: 8px;
 }
 
-.inventoryTable tbody tr:last-child td:last-child {
+.profileTable tbody tr:last-child td:last-child {
     border-bottom-right-radius: 8px;
 }
 
 /* Table content alignment */
 /* Center align data for overview and inventory tables */
-.tableContainer:not(.donationsTableContainer) .inventoryTable td,
-.tableContainer:not(.donationsTableContainer) .inventoryTable th {
+.tableContainer:not(.donationsTableContainer) .profileTable td,
+.tableContainer:not(.donationsTableContainer) .profileTable th {
     text-align: center;
 }
 
 /* Keep donation table headers left-aligned */
-.donationsTableContainer .inventoryTable td,
-.donationsTableContainer .inventoryTable th {
+.donationsTableContainer .profileTable td,
+.donationsTableContainer .profileTable th {
     text-align: left;
 }
 
@@ -691,7 +691,7 @@
 }
 
 /* Make table cells with inputs have less padding */
-.inventoryTable td .editInput {
+.profileTable td .editInput {
     margin: -0.5rem 0;
     text-align: center;
 }
@@ -826,7 +826,7 @@
 }
 
 /* Add text overflow for organization column */
-.inventoryTable td:nth-child(3) {
+.profileTable td:nth-child(3) {
     /* Organization is the third column */
     white-space: nowrap;
     overflow: hidden;
@@ -954,11 +954,11 @@
 }
 
 /* Dark mode variant */
-:global([data-bs-theme='dark']) .inventoryTable tbody tr:nth-child(odd) {
+:global([data-bs-theme='dark']) .profileTable tbody tr:nth-child(odd) {
     background-color: rgba(255, 255, 255, 0.03);
 }
 
-:global([data-bs-theme='dark']) .inventoryTable tbody tr:hover {
+:global([data-bs-theme='dark']) .profileTable tbody tr:hover {
     background-color: rgba(255, 255, 255, 0.07);
 }
 

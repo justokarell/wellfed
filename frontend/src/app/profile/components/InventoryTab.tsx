@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { fetchInventoryItems, updateInventoryItems } from '../services/InventoryItemsApi';
+import {useState} from 'react';
+import {updateInventoryItems} from '../services/InventoryItemsApi';
 import styles from '@/src/styles/Profile.module.css';
-import { InventoryItem } from '@/src/app/profile/types/InventoryItemType';
+import {InventoryItem} from '@/src/app/profile/types/InventoryItemType';
 
 interface InventoryTabProps {
     items: InventoryItem[];
@@ -249,7 +249,7 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
                 <p className={styles.emptyMessage}>No inventory items found.</p>
             ) : (
                 <div className={styles.tableContainer}>
-                    <table className={styles.inventoryTable}>
+                    <table className={styles.profileTable}>
                         <thead>
                             <tr>
                                 <th

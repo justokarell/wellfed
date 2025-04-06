@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { PaginatedPendingReceipts } from '../services/fetchPendingReceiptsApi';
+import React, {useEffect, useState} from 'react';
+import {PaginatedPendingReceipts} from '../services/fetchPendingReceiptsApi';
 import styles from '@/src/styles/NonProfitProfile.module.css';
 import Pagination from 'react-bootstrap/Pagination';
 import {downloadDonationHistory} from '@/src/app/profile/services/DonationHistoryApi';
@@ -145,7 +145,7 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
 
             {/* Desktop table view */}
             <div className={styles.donationsTableContainer} style={{ display: isMobile ? 'none' : 'block' }}>
-                <table className={styles.inventoryTable}>
+                <table className={styles.profileTable}>
                     <thead>
                         <tr>
                             <th>Donor</th>

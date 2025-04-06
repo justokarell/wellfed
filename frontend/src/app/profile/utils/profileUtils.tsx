@@ -1,5 +1,5 @@
-import React, {useState, useCallback} from 'react';
-import {FaChevronDown, FaShieldAlt, FaTimesCircle, FaUserCheck, FaTrash, FaEnvelope, FaClock, FaExclamationCircle} from 'react-icons/fa';
+import React, {useCallback, useState} from 'react';
+import {FaChevronDown, FaExclamationCircle, FaShieldAlt, FaTrash, FaUserCheck} from 'react-icons/fa';
 import {RiMailCheckFill, RiUserShared2Line} from "react-icons/ri";
 import {MdEditDocument, MdOutgoingMail} from "react-icons/md";
 import styles from '@/src/styles/Profile.module.css';
@@ -187,7 +187,7 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                 </div>
             )}
 
-            <table className={styles.inventoryTable}>
+            <table className={styles.profileTable}>
                 <thead>
                 <tr>
                     <th className={styles.checkboxCell}>

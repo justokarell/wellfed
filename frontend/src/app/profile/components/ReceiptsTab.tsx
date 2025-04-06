@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import styles from '@/src/styles/NonProfitProfile.module.css';
-import { useAuth } from '@/src/context/AuthContext';
-import { BusinessStatus } from '@/src/types/BusinessStatus';
-import { fetchPendingReceipts, PaginatedPendingReceipts } from '@/src/app/nonprofit-profile/services/fetchPendingReceiptsApi';
+import {useAuth} from '@/src/context/AuthContext';
+import {BusinessStatus} from '@/src/types/BusinessStatus';
+import {
+    fetchPendingReceipts,
+    PaginatedPendingReceipts
+} from '@/src/app/nonprofit-profile/services/fetchPendingReceiptsApi';
 
 const ReceiptsTab: React.FC = () => {
     const { businessStatus } = useAuth();
@@ -124,7 +127,7 @@ const ReceiptsTab: React.FC = () => {
             </div>
             <div className={styles.donationsTableContainer}>
                 {paginatedData && (
-                    <table className={styles.inventoryTable}>
+                    <table className={styles.profileTable}>
                         <thead>
                             <tr>
                                 <th>Date</th>
