@@ -205,15 +205,6 @@
     overflow-x: auto;
 }
 
-.favoritesSection .tableContainer {
-    min-width: 0;
-    overflow-x: auto;
-}
-
-.favoritesSection .inventoryTable {
-    min-width: 500px;
-}
-
 .sectionHeader {
     display: flex;
     justify-content: space-between;
@@ -780,7 +771,6 @@
 .donationsTableContainer {
     margin-top: 1rem;
     width: 100%;
-    max-width: 1200px;
     height: auto;
     max-height: 650px;
     min-height: 200px;
