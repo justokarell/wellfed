@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState, useRef} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useAuth} from '@/src/context/AuthContext';
 import styles from '@/src/styles/Profile.module.css';
 import Link from 'next/link';
@@ -312,10 +312,14 @@ const RegularProfile: React.FC = () => {
                     />
                 );
             case 'donations':
-                return (
+                return donationHistoryLoading ? (
+                    <div className={styles.loading}>
+                        <div className={styles.spinner}></div>
+                    </div>
+                ) : (
                     <DonationsTab
                         donations={donations}
-                        loading={donationHistoryLoading}
+                        loading={false}
                         error={donationHistoryError}
                         currentPage={currentPage}
                         totalPages={totalPages}
@@ -347,23 +351,29 @@ const RegularProfile: React.FC = () => {
                         </div>
                         
                         <div className={styles.overviewSection}>
-                            <DonationsTable
-                                donations={recentDonations}
-                                loading={recentDonationsLoading}
-                                error={recentDonationsError}
-                                selectedDonations={selectedDonations}
-                                expandedRows={expandedRows}
-                                limit={3}
-                                onSelectDonation={handleSelectDonation}
-                                onExpandRow={handleExpandRow}
-                                onSelectAll={handleSelectAll}
-                                onExpandAll={handleExpandAll}
-                                isDeletable={isDeletable}
-                                showActions={true}
-                                onViewAll={handleViewAll}
-                                onBulkValidationSuccess={handleBulkValidationSuccess}
-                                onBulkDeleteSuccess={handleBulkDeleteSuccess}
-                            />
+                            {recentDonationsLoading ? (
+                                <div className={styles.loading}>
+                                    <div className={styles.spinner}></div>
+                                </div>
+                            ) : (
+                                <DonationsTable
+                                    donations={recentDonations || []}
+                                    loading={false}
+                                    error={recentDonationsError}
+                                    selectedDonations={selectedDonations}
+                                    expandedRows={expandedRows}
+                                    limit={3}
+                                    onSelectDonation={handleSelectDonation}
+                                    onExpandRow={handleExpandRow}
+                                    onSelectAll={handleSelectAll}
+                                    onExpandAll={handleExpandAll}
+                                    isDeletable={isDeletable}
+                                    showActions={true}
+                                    onViewAll={handleViewAll}
+                                    onBulkValidationSuccess={handleBulkValidationSuccess}
+                                    onBulkDeleteSuccess={handleBulkDeleteSuccess}
+                                />
+                            )}
                         </div>
                     </>
                 );

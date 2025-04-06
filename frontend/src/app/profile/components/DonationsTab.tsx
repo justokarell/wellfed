@@ -1,18 +1,13 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import DonationVerificationModal from '@/src/common/components/DonationVerificationModal';
 import styles from '../../../styles/Profile.module.css';
 import {DonationHistory} from '../types/DonationHistoryType';
 import {downloadDonationHistory} from '../services/DonationHistoryApi';
-import {FaChevronDown, FaShieldAlt, FaTrash} from 'react-icons/fa';
 import {useAuth} from '@/src/context/AuthContext';
-import BulkValidationModal from '@/src/common/components/BulkValidationModal';
-import BulkDeleteModal from '@/src/common/components/BulkDeleteModal';
 import {
     CollapsibleStatusLegend,
-    getVerificationIcon,
+    DonationsTable,
     renderDonationHistoryPagination,
-    StatusLegend,
-    DonationsTable
+    StatusLegend
 } from '../utils/profileUtils';
 
 interface DonationsTabProps {
@@ -252,22 +247,28 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             
             <StatusLegend />
             <CollapsibleStatusLegend />
-            
-            <DonationsTable
-                donations={localDonations}
-                loading={loading}
-                error={error}
-                selectedDonations={selectedDonations}
-                expandedRows={expandedRows}
-                onSelectDonation={handleSelectDonation}
-                onExpandRow={handleExpandRow}
-                onSelectAll={handleSelectAll}
-                onExpandAll={handleExpandAll}
-                isDeletable={isDeletable}
-                showActions={true}
-                onBulkValidationSuccess={handleBulkValidationSuccess}
-                onBulkDeleteSuccess={handleBulkDeleteSuccess}
-            />
+
+            {loading ? (
+                <div className={styles.loading}>
+                    <div className={styles.spinner}></div>
+                </div>
+            ) : (
+                <DonationsTable
+                    donations={localDonations}
+                    loading={false}
+                    error={error}
+                    selectedDonations={selectedDonations}
+                    expandedRows={expandedRows}
+                    onSelectDonation={handleSelectDonation}
+                    onExpandRow={handleExpandRow}
+                    onSelectAll={handleSelectAll}
+                    onExpandAll={handleExpandAll}
+                    isDeletable={isDeletable}
+                    showActions={true}
+                    onBulkValidationSuccess={handleBulkValidationSuccess}
+                    onBulkDeleteSuccess={handleBulkDeleteSuccess}
+                />
+            )}
             
             {totalPages > 1 && (
                 <div className={styles.pagination}>
