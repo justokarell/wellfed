@@ -1376,3 +1376,40 @@
     }
 }
 
+/* Donation table column widths */
+.checkboxColumn {
+    width: 3%;
+    /* min-width: 30px; */
+}
+
+.expandColumn {
+    width: 3%;
+    min-width: 30px;
+}
+
+.dateColumn {
+    width: 18%;
+    min-width: 120px;
+}
+
+.orgColumn {
+    width: 40%;
+    min-width: 150px;
+}
+
+.valueColumn {
+    width: 16%;
+    min-width: 80px;
+}
+
+.statusColumn {
+    width: 20%;
+    min-width: 100px;
+}
+
+/* Optional delete button column */
+.deleteColumn {
+    width: 4%;
+    min-width: 40px;
+}
+

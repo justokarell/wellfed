@@ -190,25 +190,32 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
             <table className={styles.profileTable}>
                 <thead>
                 <tr>
-                    <th className={styles.checkboxCell}>
-                        <input
-                            type="checkbox"
-                            checked={selectedDonations.length === displayDonations.filter(d => isDeletable(d.verificationStatus)).length && 
-                                displayDonations.filter(d => isDeletable(d.verificationStatus)).length > 0}
-                            onChange={(e) => onSelectAll(e.target.checked)}
-                            disabled={displayDonations.filter(d => isDeletable(d.verificationStatus)).length === 0}
-                        />
+                    <th className={styles.checkboxColumn}>
+                        <div className={styles.checkboxCell}>
+                            <input
+                                type="checkbox"
+                                onChange={(e) => onSelectAll(e.target.checked)}
+                                checked={selectedDonations.length === displayDonations.filter(d => isDeletable(d.verificationStatus)).length && 
+                                    displayDonations.filter(d => isDeletable(d.verificationStatus)).length > 0}
+                            />
+                        </div>
                     </th>
-                    <th className={styles.expandCell}>
-                        <FaChevronDown
-                            className={`${styles.expandIcon} ${expandedRows.length === displayDonations.length ? styles.expanded : ''}`}
-                            onClick={onExpandAll}
-                        />
+                    <th className={styles.expandColumn}>
+                        <div className={styles.headerWithButton}>
+                            <button
+                                onClick={onExpandAll}
+                                className={styles.headerExpandButton}
+                                title={expandedRows.length === displayDonations.length ? 'Collapse All' : 'Expand All'}
+                            >
+                                <FaChevronDown className={expandedRows.length === displayDonations.length ? styles.chevronUp : ''} />
+                            </button>
+                        </div>
                     </th>
-                    <th style={{width: '250px'}}>Submission Date</th>
-                    <th style={{width: '400px'}}>Organization</th>
-                    <th style={{width: '110px'}}>Total Value</th>
-                    <th style={{width: '100px'}}>Status</th>
+                    <th className={styles.dateColumn}>Submission Date</th>
+                    <th className={styles.orgColumn}>Organization</th>
+                    <th className={styles.valueColumn}>Total Value</th>
+                    <th className={styles.statusColumn}>Status</th>
+                    {showActions && <th className={styles.deleteColumn}></th>}
                 </tr>
                 </thead>
                 <tbody>
