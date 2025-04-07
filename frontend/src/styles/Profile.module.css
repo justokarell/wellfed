@@ -1120,9 +1120,10 @@
 /* Export section styling */
 .exportSection {
     display: flex;
-    align-items: center;
     gap: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    justify-content: flex-end;
+    align-items: center;
 }
 
 .dateRangeInputs {
