@@ -375,6 +375,7 @@ const NonProfitProfile: React.FC = () => {
                 type={toastType}
                 isVisible={isToastVisible}
             />
+            <div className={nonprofitStyles.navbarSeparator}></div>
             <NonProfitProfileSidebar activeTab={activeTab} onTabChange={setActiveTab} />
             <div className={nonprofitStyles.mainContent}>
                 <div className={nonprofitStyles.profileHeader}>
