@@ -1304,3 +1304,34 @@
     background-color: var(--separator-color);
     z-index: 999;
 }
+
+/* Add these styles for the icons */
+.icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+}
+
+.tab:hover .icon,
+.tab.active .icon {
+    color: var(--text-primary);
+}
+
+.label {
+    font-size: 0.9375rem;
+    text-align: left;
+    white-space: normal;
+    line-height: 1.2;
+}
+
+/* Update mobile styles for icons */
+@media (max-width: 768px) {
+    .icon {
+        margin-right: 0.5rem;
+        font-size: 0.9375rem;
+    }
+}
