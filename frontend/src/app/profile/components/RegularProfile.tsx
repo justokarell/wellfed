@@ -410,11 +410,15 @@ const RegularProfile: React.FC = () => {
                                         formatMemberSince(Date.parse(currentUser.metadata.creationTime)) :
                                         'Loading...'}
                                 </p>
-                            </div>
-                            <div className={styles.profileActions}>
-                                <Link href="/post-donation" className={styles.donateButton}>
-                                    Post New Donation
-                                </Link>
+                                
+                                <div className={styles.profileActions}>
+                                    <Link href="/post-donation" className={styles.donateButton}>
+                                        Post New Donation
+                                    </Link>
+                                    <Link href="/donation-map" className={styles.mapButton}>
+                                        Donation Map
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </div>

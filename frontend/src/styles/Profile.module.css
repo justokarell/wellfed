@@ -145,16 +145,17 @@
 }
 
 .profileInfo {
-    flex-grow: 1;
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.5rem;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.25rem;
+    padding: 0.5rem 0;
 }
 
 .nameSection {
-    flex: 1;
-    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
 }
 
 .nameAndBadge {
@@ -203,8 +204,23 @@
     display: flex;
     gap: 1rem;
     align-items: center;
-    justify-content: flex-end;
-    margin-top: 0.5rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+    .profileActions {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        margin-top: 1rem;
+    }
+
+    .donateButton, .mapButton {
+        text-align: center;
+        justify-content: center;
+        display: flex;
+        padding: 0.75rem 1rem;
+    }
 }
 
 /* Button styles */
@@ -245,11 +261,29 @@
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
+.mapButton {
+    padding: 0.5rem 1.5rem;
+    background: var(--map-button-bg, #2c7fb8);
+    color: white;
+    border: none;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.mapButton:hover {
+    background: var(--map-button-hover, #1b6698);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
 /* Disabled button state */
 .editButton:disabled, .cancelButton:disabled, .submitButton:disabled, 
 .addButton:disabled, .bulkValidateButton:disabled, .bulkDeleteButton:disabled, 
 .exportButton:disabled, .donateButton:disabled, .verifyButton:disabled, 
-.loadMoreButton:disabled, .paginationButton:disabled {
+.loadMoreButton:disabled, .paginationButton:disabled, .mapButton:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
