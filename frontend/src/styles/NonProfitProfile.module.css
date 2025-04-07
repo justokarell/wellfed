@@ -139,21 +139,48 @@
 }
 
 .sidebar {
-    width: 200px;
-    padding: 2rem 0;
+    width: 240px;
+    background: transparent;
+    padding-top: 1rem;
+    position: relative;
+    box-sizing: border-box;
+    margin-top: var(--navbar-height);
+}
+
+.sidebar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    background-color: var(--separator-color);
+    height: 200vh;
+    bottom: 0;
+    z-index: 0;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0 1rem;
+    position: relative;
+    z-index: 1;
 }
 
 .tab {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    text-align: left;
-    background: none;
     border: none;
-    color: var(--text-secondary);
-    font-size: 0.9375rem;
+    background: none;
+    width: 100%;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    color: var(--text-secondary);
     transition: all 0.2s ease;
-    border-radius: 6px;
+    font-size: 0.9375rem;
+    justify-content: flex-start;
 }
 
 .tab:hover {
@@ -243,25 +270,37 @@
 
     .sidebar {
         width: 100%;
-        padding: 0.5rem;
-        display: flex;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.5rem 0;
+    }
+    
+    .sidebar::after {
+        display: none;
+    }
+
+    .nav {
+        flex-direction: row;
         overflow-x: auto;
+        padding: 0 0.5rem;
+        -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
+        display: flex;
         justify-content: flex-start;
         gap: 0.5rem;
         min-height: 48px;
     }
 
-    .sidebar::-webkit-scrollbar {
+    .nav::-webkit-scrollbar {
         display: none;
     }
 
     .tab {
+        padding: 0.5rem 0.75rem;
         white-space: nowrap;
         flex-shrink: 0;
-        width: auto;
         min-width: auto;
-        padding: 0.5rem 0.75rem;
+        width: auto;
     }
 
     .mainContent {
@@ -481,6 +520,11 @@
 
     .currentlyAcceptingDonationsLabel {
         font-size: 0.9375rem;
+    }
+
+    .tab {
+        padding: 0.5rem 0.5rem;
+        font-size: 0.8125rem;
     }
 }
 
