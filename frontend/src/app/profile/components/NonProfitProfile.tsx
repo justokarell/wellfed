@@ -10,6 +10,7 @@ import { fetchCompletedReceipts } from '@/src/app/nonprofit-profile/services/fet
 import { BusinessStatus } from '@/src/types/BusinessStatus';
 import { fetchNonprofitOverviewDetails, updateNonprofitOverviewDetails } from '@/src/app/nonprofit-profile/services/nonprofitOverviewDetailsApi';
 import Toast from '@/src/common/components/layout/Toast';
+import NonProfitMainContent from './NonProfitMainContent';
 
 const MAX_CC_EMAILS = 6;
 
@@ -243,7 +244,7 @@ const NonProfitProfile: React.FC = () => {
                         />
                     ))}
                 </div>
-            )}
+            )}       
         </div>
     );
 
@@ -341,33 +342,6 @@ const NonProfitProfile: React.FC = () => {
         </div>
     );
 
-    const renderTabContent = () => {
-        switch (activeTab) {
-            case 'pending':
-                return (
-                    <PendingReceipts
-                        paginatedData={pendingReceipts}
-                        currentPage={pendingPage}
-                        isLoading={pendingLoading}
-                        error={pendingError}
-                        onPageChange={handlePendingPageChange}
-                    />
-                );
-            case 'completed':
-                return (
-                    <CompletedReceipts
-                        paginatedData={completedReceipts}
-                        currentPage={completedPage}
-                        isLoading={completedLoading}
-                        error={completedError}
-                        onPageChange={handleCompletedPageChange}
-                    />
-                );
-            default:
-                return renderOverviewTab();
-        }
-    };
-
     return (
         <div className={`${nonprofitStyles.layout} ${isDarkMode ? nonprofitStyles.darkTheme : nonprofitStyles.lightTheme}`}>
             <Toast 
@@ -376,37 +350,25 @@ const NonProfitProfile: React.FC = () => {
                 isVisible={isToastVisible}
             />
             <div className={nonprofitStyles.navbarSeparator}></div>
-            <NonProfitProfileSidebar activeTab={activeTab} onTabChange={setActiveTab} />
-            <div className={nonprofitStyles.mainContent}>
-                <div className={nonprofitStyles.profileHeader}>
-                    <div className={nonprofitStyles.profileImage}>
-                        <div className={nonprofitStyles.avatarPlaceholder}>
-                            {currentUser?.displayName?.[0] || currentUser?.email?.[0] || '?'}
-                        </div>
-                    </div>
-
-                    <div className={nonprofitStyles.profileInfo}>
-                        <div className={nonprofitStyles.nameSection}>
-                            <div className={nonprofitStyles.nameAndBadge}>
-                                <h1 className={nonprofitStyles.userName}>
-                                    {currentUser?.displayName || currentUser?.email?.split('@')[0]}
-                                </h1>
-                                <span className={nonprofitStyles.userBadge}>Non-Profit Organization</span>
-                            </div>
-                            <div className={nonprofitStyles.userMetadata}>
-                                <span className={nonprofitStyles.userEmail}>{currentUser?.email}</span>
-                                <span className={nonprofitStyles.memberSince}>
-                                    Member since {currentUser?.metadata?.creationTime ?
-                                        formatMemberSince(Date.parse(currentUser.metadata.creationTime)) :
-                                        'Loading...'}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {renderTabContent()}
+            
+            <div className={nonprofitStyles.fixedSidebarContainer}>
+                <NonProfitProfileSidebar activeTab={activeTab} onTabChange={setActiveTab} />
             </div>
+
+            <NonProfitMainContent
+                activeTab={activeTab}
+                pendingReceipts={pendingReceipts}
+                completedReceipts={completedReceipts}
+                pendingPage={pendingPage}
+                completedPage={completedPage}
+                pendingLoading={pendingLoading}
+                completedLoading={completedLoading}
+                pendingError={pendingError}
+                completedError={completedError}
+                onPendingPageChange={handlePendingPageChange}
+                onCompletedPageChange={handleCompletedPageChange}
+                renderOverviewTab={renderOverviewTab}
+            />
         </div>
     );
 };

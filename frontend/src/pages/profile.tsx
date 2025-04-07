@@ -38,15 +38,17 @@ const Profile: React.FC = () => {
     const profileContent = (
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
             <NavBar />
-            <div className={styles.content}>
-                {businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
-                    businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED ? (
-                    <NonProfitProfile />
-                ) : (
-                    <RegularProfile />
-                )}
+            <div className={styles.pageWrapper}>
+                <div className={styles.content}>
+                    {businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
+                        businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED ? (
+                        <NonProfitProfile />
+                    ) : (
+                        <RegularProfile />
+                    )}
+                </div>
+                <Footer />
             </div>
-            <Footer />
         </div>
     );
 

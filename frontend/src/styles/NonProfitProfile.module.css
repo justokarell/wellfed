@@ -76,7 +76,7 @@
     align-items: center;
     gap: 2rem;
     margin-bottom: 3rem;
-    margin-top: 0;
+    margin-top: 2rem;
 }
 
 .profileImage {
@@ -130,14 +130,34 @@
 
 .layout {
     display: flex;
-    gap: 2rem;
-    min-height: calc(100vh - 200px);
-    padding-top: var(--navbar-height);
+    position: fixed;
+    top: var(--navbar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--page-background);
 }
 
-.mainContent {
+.fixedSidebarContainer {
+    position: fixed;
+    top: var(--navbar-height);
+    left: 0;
+    bottom: 0;
+    width: 240px;
+    background: var(--page-background);
+    z-index: 10;
+}
+
+.mainContentWrapper {
+    margin-left: 240px; /* Match sidebar width */
     flex: 1;
-    padding: 2rem 1rem 2rem 3rem;
+    height: 100%;
+    overflow-y: auto;
+    position: relative;
+}
+
+.mainContentScroll {
+    /* padding: 2rem 1rem 2rem 3rem; */
 }
 
 .sidebar {
@@ -267,8 +287,25 @@
 
 @media (max-width: 768px) {
     .layout {
+        position: relative;
+        top: var(--navbar-height);
         flex-direction: column;
-        padding-top: 0;
+    }
+
+    .fixedSidebarContainer {
+        position: sticky;
+        top: var(--navbar-height);
+        width: 100%;
+        height: auto;
+    }
+
+    .mainContentWrapper {
+        margin-left: 0;
+        padding: 1rem;
+    }
+
+    .mainContentScroll {
+        padding: 1rem;
     }
 
     .sidebar {
@@ -305,10 +342,6 @@
         flex-shrink: 0;
         min-width: auto;
         width: auto;
-    }
-
-    .mainContent {
-        padding: 1rem;
     }
 
     .profileHeader {
