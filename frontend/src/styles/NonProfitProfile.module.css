@@ -76,6 +76,7 @@
     align-items: center;
     gap: 2rem;
     margin-bottom: 3rem;
+    margin-top: 0;
 }
 
 .profileImage {
@@ -131,6 +132,7 @@
     display: flex;
     gap: 2rem;
     min-height: calc(100vh - 200px);
+    padding-top: var(--navbar-height);
 }
 
 .mainContent {
@@ -144,7 +146,7 @@
     padding-top: 1rem;
     position: relative;
     box-sizing: border-box;
-    margin-top: var(--navbar-height);
+    margin-top: 0;
 }
 
 .sidebar::after {
@@ -266,6 +268,7 @@
 @media (max-width: 768px) {
     .layout {
         flex-direction: column;
+        padding-top: 0;
     }
 
     .sidebar {
@@ -273,6 +276,7 @@
         border-right: none;
         border-bottom: 1px solid var(--border-color);
         padding: 0.5rem 0;
+        margin-top: var(--navbar-height);
     }
     
     .sidebar::after {
