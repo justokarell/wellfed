@@ -268,11 +268,11 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                                                     <span className={styles.metadataLabel}>EIN:</span>
                                                     <span className={styles.einValue}>{donation.ein}</span>
                                                 </div>
-                                                <div className={styles.verificationStatus}>
+                                                {/* <div className={styles.verificationStatus}>
                                                     <FaShieldAlt className={styles.verificationIcon}/>
                                                     <span className={styles.metadataLabel}>Status:</span>
                                                     <span>{donation.verificationStatus.replace(/_/g, ' ')}</span>
-                                                </div>
+                                                </div> */}
                                             </div>
                                         </div>
                                         <table className={styles.nestedTable}>
