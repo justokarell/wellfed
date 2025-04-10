@@ -848,9 +848,10 @@
 
 /* Tax Banner Styles */
 .taxBanner {
-    background: #1a5d3a; /* Deep forest green that works in both light and dark modes */
+    background: rgba(26, 93, 58, 0.95); /* Made slightly transparent */
+    backdrop-filter: blur(8px);
     color: white;
-    padding: 0.75rem 2rem; /* Reduced padding for less vertical space */
+    padding: 0.75rem 2rem;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -858,7 +859,7 @@
     position: relative;
     z-index: 5;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    min-height: 50px; /* Reduced min-height for a thinner banner */
+    min-height: 50px;
 }
 
 /* Add dark mode specific style for the tax banner */

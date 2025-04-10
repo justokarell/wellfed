@@ -3,11 +3,40 @@
   top: 0;
   left: 0;
   right: 0;
-  background: transparent;
-  backdrop-filter: none;
+  background: #1e2736;
   border-bottom: none;
   z-index: 1000;
   padding: 1rem 0;
+}
+
+/* Light mode styles */
+.navbar:global(.light-mode) {
+  background: #F0F2F5;
+}
+
+.navbar:global(.light-mode).scrolled {
+  background: #F0F2F5;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.navbar:global(.light-mode) .logo {
+  color: #0f172a;
+}
+
+.navbar:global(.light-mode) .link {
+  color: #475569;
+}
+
+.navbar:global(.light-mode) .link:hover {
+  color: #0f172a;
+}
+
+
+/* Add a class for scrolled state */
+.scrolled {
+  background: #1e2736;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
 }
 
 .container {
@@ -491,25 +520,6 @@
   color: #0f172a;
 }
 
-/* Add a class for the home page navbar */
-.homeNavbar {
-  background: transparent;
-}
-
-/* Add a class for scrolled state */
-.scrolled {
-  background: rgba(10, 15, 26, 0.8); /* Semi-transparent dark background */
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Light mode version of scrolled state */
-:global(.light-mode).scrolled {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-}
-
 /* For global dark mode class if needed */
 :global(.dark-mode) .dropdownMenu {
   background: #1e2736;
@@ -526,4 +536,9 @@
   .mobileMenu {
     display: none !important;
   }
+}
+
+/* Light mode styles */
+:global(.light-mode) .navbar {
+  background: #ffffff;
 }
