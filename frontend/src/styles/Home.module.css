@@ -848,7 +848,7 @@
 
 /* Tax Banner Styles - Increase text size and spacing */
 .taxBanner {
-    background: #2c518e;
+    background: #1a5d3a; /* Deep forest green that works in both light and dark modes */
     color: white;
     padding: 0.75rem 2rem; /* Reduced padding for less vertical space */
     display: flex;
@@ -877,7 +877,7 @@
 
 .taxBannerIcon {
     font-size: 2.5rem; /* Increased icon size */
-    color: var(--feature-icon-color);
+    color: #4ade80; /* Bright green for the icon */
     display: flex;
     align-items: center;
 }
@@ -892,7 +892,7 @@
 }
 
 .taxHighlight {
-    color: var(--feature-icon-color);
+    color: #4ade80; /* Bright green for the highlight */
     font-weight: 700;
     font-size: 1.65rem; /* Increased highlight size */
     margin: 0 0.3rem; /* Added margin around the highlight for better spacing */
