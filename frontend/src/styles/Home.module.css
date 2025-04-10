@@ -456,7 +456,6 @@
     color: var(--typewriter-color);
     margin-bottom: 0.5rem;
     background: var(--cta-gradient);
-    -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -849,10 +848,9 @@
 
 /* Tax Banner Styles - Increase text size and spacing */
 .taxBanner {
-    background: linear-gradient(90deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
     background: #2c518e;
     color: white;
-    padding: 1.25rem 2rem; /* Increased padding for more vertical space */
+    padding: 0.75rem 2rem; /* Reduced padding for less vertical space */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -860,12 +858,11 @@
     position: relative;
     z-index: 5;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    min-height: 70px; /* Increased min-height for more space */
+    min-height: 50px; /* Reduced min-height for a thinner banner */
 }
 
 /* Add dark mode specific style for the tax banner */
 .darkTheme .taxBanner {
-    background: #2c518e;
     border-bottom: 1px solid #2a3545;
 }
 
