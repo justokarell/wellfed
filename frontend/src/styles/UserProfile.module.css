@@ -1,0 +1,1874 @@
+/* Common Base Styles */
+
+/* Theme Styles */
+/* Theme variants */
+.lightTheme {
+    --page-background: #f0f2f5;
+    --card-background: #ffffff;
+    --card-hover-background: #ffffff;
+    --card-shadow: rgba(0, 0, 0, 0.1);
+    --card-shadow-hover: rgba(0, 0, 0, 0.18);
+    --card-transform: translateY(-4px);
+    --text-primary: #2c3e50;
+    --text-primary-rgb: 44, 62, 80;
+    --text-secondary: #4a5568;
+    --border-color: rgba(226, 232, 240, 0.8);
+    --separator-color: rgba(0, 0, 0, 0.15);
+    --gradient-start: transparent;
+    --gradient-mid: transparent;
+    --gradient-end: transparent;
+    --noise-opacity: 0;
+    --donate-button-bg: #1e8449;
+    --donate-button-hover: #196f3d;
+    --navbar-height: 64px;
+}
+
+.darkTheme {
+    --page-background: #1e2736;
+    --card-background: #283447;
+    --card-hover-background: #2d3a4f;
+    --card-shadow: rgba(0, 0, 0, 0.1);
+    --card-shadow-hover: rgba(0, 0, 0, 0.18);
+    --card-transform: translateY(-4px);
+    --text-primary: #ffffff;
+    --text-primary-rgb: 255, 255, 255;
+    --text-secondary: #e0e0e0;
+    --border-color: rgba(40, 55, 75, 0.5);
+    --separator-color: rgba(255, 255, 255, 0.15);
+    --gradient-start: transparent;
+    --gradient-mid: transparent;
+    --gradient-end: transparent;
+    --noise-opacity: 0.1;
+    --donate-button-bg: #2ecc71;
+    --donate-button-hover: #1e8449;
+    --navbar-height: 64px;
+}
+
+/* Layout styling */
+.content {
+    width: 100%;
+    position: relative;
+    z-index: 2;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+    margin-bottom: 60px; /* Add space for footer */
+}
+
+.pageWrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    position: relative;
+    background: var(--page-background);
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Background effects */
+.container::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center,
+    var(--gradient-start),
+    var(--gradient-mid) 70%,
+    var(--gradient-end));
+    transform: rotate(-12deg);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    opacity: var(--noise-opacity);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.layout {
+    display: flex;
+    width: 100%;
+    min-height: calc(100vh - var(--navbar-height));
+    margin-top: 0;
+    position: relative;
+    border-top: 1px solid var(--separator-color);
+}
+
+.mainContent {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+    height: calc(100vh - var(--navbar-height));
+}
+
+.navbarSeparator {
+    position: fixed;
+    top: var(--navbar-height);
+    left: 0;
+    right: 0;
+    height: 1px;
+    background-color: var(--separator-color);
+    z-index: 999;
+}
+
+/* Common Profile Header Styles */
+.profileHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-top: 4rem;
+}
+
+.profileImage {
+    flex-shrink: 0;
+}
+
+.avatar {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.avatarPlaceholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-mid));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--text-primary);
+    font-weight: 600;
+    border: 2px solid var(--border-color);
+    box-shadow: 0 0 0 4px rgba(var(--text-primary-rgb), 0.1);
+}
+
+.sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.sectionTitle {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-left: 1rem;
+    margin-top: 1rem;
+    color: var(--text-primary);
+}
+
+.titleSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.profileInfo {
+    flex: 1;
+}
+
+.nameSection {
+    margin-bottom: 1.5rem;
+}
+
+.userName {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.userEmail, .memberSince {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.memberSince {
+    font-style: italic;
+    margin-top: -0.5rem;
+}
+
+.exportSection {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.dateRangeInputs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.dateInput {
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.dateInputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dateInput:focus {
+    outline: none;
+    border-color: var(--donate-button-bg);
+}
+
+.dateInputError {
+    border-color: #ef4444;
+}
+
+.dateErrorMessage {
+    color: #ef4444;
+    font-size: 0.75rem;
+    margin-top: -0.25rem;
+}
+
+/* Form inputs */
+.editInput {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    font-size: 1rem;
+    text-align: center;
+}
+
+.editInput:focus {
+    outline: none;
+    border-color: var(--donate-button-bg);
+    box-shadow: 0 0 0 1px var(--donate-button-bg);
+}
+
+.deleteCell {
+    width: 50px;
+    text-align: center;
+    padding: 0 !important;
+}
+
+.sortIcon {
+    margin-left: 0.5rem;
+    opacity: 0.5;
+    vertical-align: middle;
+}
+
+.sortableHeader {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    padding-right: 1rem;
+}
+
+.sortableHeader:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+
+.sortableHeader:hover .sortIcon {
+    opacity: 0.8;
+}
+
+.sortableHeader.disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.sortableHeader.disabled:hover {
+    background: none;
+}
+
+.deleteButton {
+    padding: 0.5rem;
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.deleteButton:hover {
+    opacity: 1;
+}
+
+.deleteButton:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.invalidInput {
+    border-color: #ef4444 !important;
+    background-color: rgba(239, 68, 68, 0.05) !important;
+}
+
+.invalidInput:focus {
+    box-shadow: 0 0 0 1px #ef4444 !important;
+}
+
+.exportButton {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Common Loading and Error States */
+.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+    color: var(--text-primary);
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--background-secondary);
+    border-top-color: var(--accent-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.error {
+    color: var(--error-color);
+    text-align: center;
+    padding: 1rem;
+}
+
+/* Messages */
+.comingSoonMessage, .emptyMessage, .unavailableMessage {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 2rem;
+}
+
+.comingSoonMessage {
+    font-size: 1.1rem;
+}
+
+.unavailableMessage {
+    font-size: 1.2rem;
+}
+
+/* For-Profit Specific Styles */
+
+.forProfitActionButtons {
+    display: flex;
+    gap: 10px;
+}
+
+.forProfitStatsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.forProfitStatCard {
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    min-width: 0;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px var(--card-shadow);
+}
+
+.forProfitStatCard:hover {
+    transform: var(--card-transform);
+    box-shadow: 0 12px 28px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
+}
+
+.forProfitStatNumber {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.forProfitStatLabel {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.forProfitInventoryContainer {
+    padding: 1rem;
+    overflow-x: auto;
+}
+
+.forProfitInventoryHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.forProfitDonateButton {
+    background: var(--donate-button-bg);
+    padding: 0.5rem 1.5rem;
+    color: white;
+    border: none;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    font-weight: 500;
+    margin-right: 1rem;
+    transition: all 0.2s ease;
+}
+
+.forProfitDonateButton:hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.forProfitMapButton {
+    background: var(--map-button-bg, #2c7fb8);
+    padding: 0.5rem 1.5rem;
+    color: white;
+    border: none;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.forProfitMapButton:hover {
+    background: var(--map-button-hover, #1b6698);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.forProfitAddButton {
+    margin-left: 1rem;
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.775rem;
+}
+
+.forProfitCancelButton {
+    padding: 0.5rem 1rem;
+    background-color: #c62828;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.775rem;
+}
+
+.forProfitSubmitButton {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.775rem;
+}
+
+/* Button styles */
+.forProfitEditButton, .forProfitCancelButton, .forProfitSubmitButton, .forProfitAddButton,
+.forProfitBulkValidateButton, .forProfitBulkDeleteButton, .forProfitExportButton,
+.forProfitVerifyButton, .forProfitLoadMoreButton, .paginationButton {
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+/* Button variants */
+.forProfitEditButton {
+    padding: 0.5rem 1.5rem;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.forProfitEditButton:hover {
+    background: var(--border-color);
+    color: var(--text-primary);
+}
+
+/* Disabled button state */
+.forProfitEditButton:disabled, .forProfitCancelButton:disabled, .forProfitSubmitButton:disabled,
+.forProfitAddButton:disabled, .forProfitBulkValidateButton:disabled, .forProfitBulkDeleteButton:disabled,
+.forProfitExportButton:disabled, .forProfitDonateButton:disabled, .forProfitVerifyButton:disabled,
+.forProfitLoadMoreButton:disabled, .paginationButton:disabled, .forProfitMapButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.forProfitBulkValidateButton {
+    font-size: 0.875rem;
+    padding: 0.75rem 1.5rem;
+    margin-left: 1rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.forProfitBulkValidateButton:hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.forProfitBulkDeleteButton {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.forProfitBulkDeleteButton:hover {
+    background-color: #dc2626;
+}
+
+.forProfitOverviewSection {
+    margin-top: 2rem;
+}
+
+.forProfitViewAllLink {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    margin-top: 1rem;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
+    display: inline-block;
+    margin-right: 1rem;
+}
+
+.forProfitViewAllLink:hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    text-decoration: none;
+    color: white;
+}
+
+
+.forProfitProfileTable {
+    width: 100%;
+    min-width: 600px; /* Minimum width to ensure readability */
+    border-collapse: collapse;
+    background: var(--card-background);
+    margin-top: 0;
+    table-layout: fixed;
+}
+
+.forProfitProfileTable th,
+.forProfitProfileTable td {
+    padding: 0.75rem;
+    word-break: break-word;
+    white-space: normal;
+}
+
+/* Table header styling */
+.forProfitProfileTable th {
+    background: var(--border-color);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 1px 0 0 var(--border-color);
+    background-clip: padding-box;
+}
+
+.forProfitProfileTable thead::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 1px;
+    background: var(--border-color);
+    z-index: 2;
+}
+
+/* Table cell styling */
+.forProfitProfileTable td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.forProfitProfileTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.forProfitProfileTable tbody tr:hover {
+    background: rgba(var(--text-primary-rgb), 0.02);
+}
+
+/* Table rounded corners */
+.forProfitProfileTable thead tr:first-child th:first-child {
+    border-top-left-radius: 8px;
+}
+
+.forProfitProfileTable thead tr:first-child th:last-child {
+    border-top-right-radius: 8px;
+}
+
+.forProfitProfileTable tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 8px;
+}
+
+.forProfitProfileTable tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 8px;
+}
+
+.forProfitProfileActions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+/* Table content alignment */
+/* Center align data for overview and inventory tables */
+.tableContainer:not(.donationsTableContainer) .forProfitProfileTable td,
+.tableContainer:not(.donationsTableContainer) .forProfitProfileTable th {
+    text-align: center;
+}
+
+/* Keep donation table headers left-aligned */
+.donationsTableContainer .forProfitProfileTable td,
+.donationsTableContainer .forProfitProfileTable th {
+    text-align: left;
+}
+
+
+/* Non-Profit Specific Styles */
+
+.nonProfitOverviewTab {
+    padding: 1.5rem;
+    margin-top: -3rem;
+}
+
+.nonProfitOverviewContent {
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.nonProfitWelcomeBox {
+    background: var(--background-secondary);
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+.nonProfitWelcomeHeader {
+    padding: 2rem 2.5rem;
+    background: linear-gradient(to right, rgba(var(--text-primary-rgb), 0.02), rgba(var(--text-primary-rgb), 0.001));
+}
+
+.nonProfitWelcomeHeaderTop {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 0.75rem;
+    justify-content: space-between;
+}
+
+.nonProfitWelcomeHeading {
+    color: var(--text-primary);
+}
+
+.nonProfitWelcomeHeaderContent {
+    flex: 1;
+    margin-right: 2rem;
+}
+
+.nonProfitHeaderControls {
+    min-width: auto;
+    padding: 0;
+    margin-left: auto;
+    margin-right: -2rem;
+}
+
+.nonProfitSettingsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.nonProfitDonationInstructionsSection {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+    max-width: none;
+}
+
+.nonProfitDonationInstructionsTitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+}
+
+.nonProfitDonationInstructionsDescription {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.nonProfitUpdateButtonContainer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 70px;
+    padding: 0 2.5rem;
+    border-bottom: 1px solid rgba(var(--text-primary-rgb), 0.06);
+}
+
+.nonProfitUpdateProfileButton {
+    padding: 0.75rem 1.5rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.nonProfitUpdateProfileButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.nonProfitUpdateProfileButton:not(:disabled):hover {
+    background: var(--donate-button-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+.nonProfitCurrentlyAcceptingDonationsContainer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nonProfitCurrentlyAcceptingDonationsToggle {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.nonProfitCurrentlyAcceptingDonationsCheckbox {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.nonProfitCurrentlyAcceptingDonationsLabel {
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.nonProfitWelcomeSubheading {
+    color: var(--text-secondary);
+}
+
+.nonProfitCurrentlyAcceptingDonationsSlider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+
+}
+
+.nonProfitCurrentlyAcceptingDonationsSlider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+.nonProfitCurrentlyAcceptingDonationsCheckbox:checked + .nonProfitCurrentlyAcceptingDonationsSlider {
+    background-color: var(--donate-button-bg);
+}
+
+.nonProfitCurrentlyAcceptingDonationsCheckbox:checked + .nonProfitCurrentlyAcceptingDonationsSlider:before {
+    transform: translateX(24px);
+}
+
+.nonProfitVerificationMessage {
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.nonProfitVerificationIcon {
+    font-size: 1.75rem;
+    opacity: 0.8;
+}
+
+.nonProfitSettingsBox {
+    background: var(--card-background);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.08);
+}
+
+.nonProfitSettingsBox:hover {
+    border-color: rgba(var(--text-primary-rgb), 0.12);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.nonProfitNoDataMessage {
+    color: var(--text-primary);
+    text-align: center;
+    padding: 1rem;
+    font-size: 1rem;
+    background: var(--card-background);
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+.nonProfitDateRangeInputs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Animation */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Table Styles - Used by both profiles */
+.tableContainer {
+    position: relative;
+    background: var(--card-background);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+    overflow-y: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px var(--card-shadow);
+}
+
+.donationsTableContainer {
+    margin-top: 1rem;
+    width: 100%;
+    height: auto;
+    max-height: 650px;
+    min-height: 200px;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+    margin-top: 1rem;
+    width: 100%;
+    position: relative;
+    background: var(--card-background);
+    border-radius: 8px;
+}
+
+/* Remove any bottom margin/padding from the table */
+.donationsTableContainer table {
+    margin-bottom: 0;
+    border-spacing: 0;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.table th,
+.table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.table th {
+    background: var(--background-secondary);
+    font-weight: 600;
+}
+
+.table tr:hover {
+    background: var(--background-secondary);
+}
+
+/* For-Profit Specific Table Styles */
+.forProfitDonationsTable {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    margin-top: 1rem;
+}
+
+.forProfitExpandedRow {
+    background-color: var(--background-secondary);
+}
+
+.forProfitExpandedContent {
+    padding: 1.5rem;
+    background-color: var(--card-background-lighter, rgba(var(--text-primary-rgb), 0.02));
+    border-radius: 8px;
+    width: 100%;
+}
+
+.forProfitExpandButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: transform 0.2s;
+}
+
+.forProfitExpandButton.expanded {
+    transform: rotate(180deg);
+}
+
+/* Donation table column widths */
+.forProfitCheckboxColumn {
+    width: 3%;
+    min-width: 30px;
+}
+
+/* Header Checkbox in Donation Table */
+.forProfitCheckboxCell {
+    text-align: center;
+    max-width: none !important;
+}
+
+.forProfitCheckboxCell input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #3b82f6; /* Blue color for checked state */
+    cursor: pointer;
+}
+
+.forProfitCheckboxCell input[type="checkbox"]:disabled {
+    accent-color: #9ca3af; /* Grey color for disabled state */
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.forProfitExpandColumn {
+    width: 3%;
+    min-width: 30px;
+}
+
+.forProfitExpandCell {
+    width: 40px;
+    padding: 0;
+    max-width: none !important;
+}
+
+.forProfitVerificationCell {
+    text-align: center;
+}
+
+/* Verification info section */
+.forProfitVerificationInfo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: var(--card-background);
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 16px var(--card-shadow);
+    transition: all 0.3s ease;
+}
+
+.forProfitVerificationInfo:hover {
+    box-shadow: 0 10px 24px var(--card-shadow-hover);
+    border-color: rgba(var(--text-primary-rgb), 0.15);
+    background: var(--card-hover-background);
+}
+
+.forProfitDonationMetadata {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.forProfitEinInfo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.forProfitMetadataLabel {
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.forProfitEinValue {
+    font-family: monospace;
+    font-size: 1.1em;
+}
+
+.forProfitExpandButton {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--card-background);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0;
+    transition: all 0.2s ease;
+}
+
+.forProfitExpandButton:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+    border-color: var(--donate-button-bg);
+    color: var(--donate-button-bg);
+}
+
+.forProfitChevron {
+    transition: transform 0.2s ease;
+}
+
+.forProfitChevronUp {
+    transform: rotate(180deg);
+}
+
+.forProfitDateColumn {
+    width: 18%;
+    min-width: 120px;
+}
+
+.forProfitOrgColumn {
+    width: 40%;
+    min-width: 150px;
+}
+
+.forProfitValueColumn {
+    width: 16%;
+    min-width: 80px;
+}
+
+.forProfitStatusColumn {
+    width: 20%;
+    min-width: 100px;
+}
+
+.forProfitNestedTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+
+/* Expanded row styling */
+.forProfitDonationRow {
+    transition: background-color 0.2s ease;
+}
+
+.forProfitDonationRow:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.forProfitDonationRow.expanded {
+    background: rgba(var(--text-primary-rgb), 0.05);
+}
+
+.forProfitDonationRow td {
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Removes elipses from the checkboxes */
+.forProfitDonationRow td:nth-child(1) {
+    overflow: hidden;
+    text-overflow: clip;
+}
+
+.forProfitStatusWithText {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Verification status icons */
+.forProfitVerifiedIcon {
+    color: #22c55e;
+    font-size: 1.2rem;
+}
+
+.forProfitEmailVerifiedIcon {
+    color: #06b6d4;
+    font-size: 1.2rem;
+}
+
+.forProfitSelfVerifiedIcon {
+    color: #ec4899;
+    font-size: 1.2rem;
+}
+
+.forProfitPendingIcon, .forProfitPendingEmailIcon, .forProfitPendingNonprofitIcon {
+    color: #f59e0b;
+    font-size: 1.2rem;
+}
+
+.forProfitUnverifiedIcon {
+    color: #ef4444;
+    font-size: 1.2rem;
+}
+
+.forProfitStatusText {
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+.forProfitMobileOnlyLegend {
+    display: none;
+}
+
+.forProfitSubmitWrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Non-Profit Specific Table Styles */
+.nonProfitReceiptsTable {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.nonProfitReceiptRow {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.nonProfitDonationInstructionsInput {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.12);
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    background: var(--card-background);
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.5;
+}
+
+/* Toggle Switch Styles */
+.nonProfitToggleSwitch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.nonProfitToggleInput {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.nonProfitToggleSlider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--text-secondary);
+    transition: 0.4s;
+    border-radius: 34px;
+}
+
+.nonProfitToggleSlider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+.nonProfitToggleInput:checked + .nonProfitToggleSlider {
+    background-color: var(--accent-color);
+}
+
+.nonProfitToggleInput:checked + .nonProfitToggleSlider:before {
+    transform: translateX(26px);
+}
+
+.nonProfitCcSection {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+    max-width: none;
+}
+
+.nonProfitCcTitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+}
+
+.nonProfitCcDescription {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.nonProfitCcInputGroup {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.nonProfitCcInput {
+    flex: 1;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(var(--text-primary-rgb), 0.12);
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    background: var(--card-background);
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+}
+
+.nonProfitCcInput:hover {
+    border-color: rgba(var(--text-primary-rgb), 0.2);
+}
+
+.nonProfitCcInput:focus {
+    outline: none;
+    border-color: var(--donate-button-bg);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+
+.nonProfitCcInput.ccInputError {
+    border-color: #ef4444;
+}
+
+.nonProfitCcAddButton {
+    padding: 0.5rem 1rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.nonProfitCcAddButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.nonProfitCcAddButton:not(:disabled):hover {
+    background: var(--donate-button-hover);
+}
+
+.nonProfitCcError {
+    font-size: 0.813rem;
+    margin: 0.5rem 0;
+    color: #ef4444;
+}
+
+.nonProfitCcList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nonProfitCcItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    background: rgba(var(--text-primary-rgb), 0.05);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+.nonProfitCcRemoveButton {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 1.25rem;
+    padding: 0 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nonProfitCcRemoveButton:hover {
+    color: #ef4444;
+}
+
+.nonProfitCcGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.nonProfitCcSubmitButton {
+    width: auto;
+    min-width: 120px;
+    padding: 0.625rem 1.25rem;
+    margin-top: 0.5rem;
+    background: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: background-color 0.2s ease;
+}
+
+.nonProfitCcSubmitButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.nonProfitCcSubmitButton:not(:disabled):hover {
+    background: var(--donate-button-hover);
+}
+
+/* Pagination Styles - Used by both */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding: 1rem;
+}
+
+.paginationButton {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color);
+    background: var(--background);
+    color: var(--text-primary);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.paginationButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.paginationButton.active {
+    background: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+}
+
+.nonProfitLoadingOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(var(--text-primary-rgb), 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    backdrop-filter: blur(1px);
+}
+
+.nonProfitDateInput {
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.nonProfitDateInputError {
+    border-color: #ef4444;
+}
+
+/* Mobile Styles */
+@media (max-width: 768px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .content {
+        margin-bottom: 40px;
+    }
+
+    .forProfitStatsGrid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .donationsTableContainer {
+        table-layout: auto;
+    }
+
+    .forProfitInventoryContainer {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .forProfitProfileTable {
+        min-width: 600px; /* Ensure table has minimum width to enable scrolling */
+    }
+
+    .forProfitActionButtons {
+        flex-direction: row;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .forProfitCheckboxColumn {
+        width: 50px;
+    }
+
+    .forProfitExpandColumn {
+        width: 50px;
+    }
+
+    .forProfitCheckboxCell input[type="checkbox"] {
+        transform: scale(1.2);
+        margin-right: 1rem;
+    }
+
+    .forProfitExpandButton {
+        transform: scale(1.2);
+    }
+
+    .forProfitChevron {
+        font-size: 1.2rem;
+    }
+
+    .mainContent {
+        padding: 1rem;
+        height: calc(100vh - var(--navbar-height));
+    }
+
+    .mobileOnlyLegend {
+        display: block;
+    }
+
+    .profileHeader {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .table {
+        font-size: 0.875rem;
+    }
+
+    .table th {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .table td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .nonProfitToggleContainer {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .forProfitDonateButton {
+        display: block;
+        width: 150px;
+        margin: 0.5rem 0;
+        text-align: center;
+    }
+
+    .forProfitMapButton {
+        display: block;
+        width: 150px;
+        margin: 0.5rem 0;
+        text-align: center;
+    }
+
+    /* Non-profit mobile styles */
+    .nonProfitWelcomeHeader {
+        width: calc(100vw - 4rem);
+    }
+
+    .nonProfitReceiptCardContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 0.5rem 0;
+    }
+
+    .nonProfitReceiptCard {
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .nonProfitReceiptCardHeader {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        font-weight: 500;
+    }
+
+    .nonProfitReceiptCardDonor {
+        font-size: 1rem;
+        color: var(--text-primary);
+    }
+
+    .nonProfitReceiptCardDate {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .nonProfitReceiptCardAmount {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+
+    .nonProfitReceiptCardAction {
+        display: block;
+        width: 100%;
+        padding: 0.625rem;
+        text-align: center;
+        background: var(--donate-button-bg);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.875rem;
+        text-decoration: none;
+    }
+
+    .nonProfitReceiptCardAction:hover {
+        background: var(--donate-button-hover);
+        text-decoration: none;
+        color: white;
+    }
+
+    .nonProfitDonationsTableContainer {
+        min-width: 0;
+        overflow-x: auto;
+    }
+
+    .nonProfitDonationsTableContainer table {
+        min-width: 600px;
+    }
+
+    .nonProfitDateRangeInputs {
+        width: 100%;
+    }
+
+    .nonProfitDateInput {
+        flex: 1;
+    }
+
+    .nonProfitExportButton {
+        width: 100%;
+    }
+
+    .nonProfitExportSection {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .nonProfitSettingsGrid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .exportSection {
+        display: auto;
+        margin-left: 22rem;
+        align-items: center;
+    }
+
+    .nonProfitWelcomeHeaderTop {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .nonProfitWelcomeHeading {
+        font-size: 1.5rem;
+        white-space: nowrap; /* Ensure text stays on one line */
+    }
+
+    .nonProfitHeaderControls {
+        margin-top: 1rem; /* Add margin to separate from subheading */
+    }
+
+    .nonProfitSettingsBox {
+        background: var(--card-background);
+        border-radius: 16px;
+        padding: 2rem;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(var(--text-primary-rgb), 0.08);
+        width: calc(100vw - 4rem);
+    }
+
+    .nonProfitCcGrid {
+        display: flex;
+        flex-direction: column; /* Change to column layout */
+        gap: 1rem; /* Add spacing between inputs */
+    }
+
+    .tableContainer {
+        margin: 0 -1rem; /* Extend to full width on mobile */
+        border-radius: 0; /* Remove border radius on mobile */
+        border-left: none;
+        border-right: none;
+    }
+
+}
+
+@media (max-width: 480px) {
+    .userName {
+        font-size: 1.5rem;
+    }
+
+    .nonProfitSettingsGrid,
+    .forProfitStatsGrid {
+        margin: 1rem 0;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+    }
+
+    /* Non-profit mobile styles for smaller screens */
+    .nonProfitSectionHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .nonProfitExportSection {
+        padding: 1rem;
+    }
+}
+
+/* Toast Notifications */
+.toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 1rem;
+    border-radius: 4px;
+    color: white;
+    animation: slideIn 0.3s ease-in-out;
+    z-index: 1000;
+}
+
+.toastSuccess {
+    background-color: var(--accent-color);
+}
+
+.toastError {
+    background-color: var(--error-color);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Status Indicators */
+.nonProfitStatusBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.nonProfitStatusBadge.pending {
+    background-color: #ed8936;
+    color: white;
+}
+
+.nonProfitStatusBadge.verified {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+/* Empty States */
+.emptyState {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-secondary);
+}
+
+.emptyStateIcon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+}
+
+/* Shared Button Styles */
+.buttonPrimary {
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+}
+
+.buttonPrimary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.buttonPrimary:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+
+.buttonSecondary {
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    background-color: var(--background-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.buttonSecondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.buttonSecondary:not(:disabled):hover {
+    transform: translateY(-1px);
+} 

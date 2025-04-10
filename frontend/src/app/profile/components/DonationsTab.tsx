@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import styles from '../../../styles/Profile.module.css';
+import styles from '../../../styles/UserProfile.module.css';
 import {DonationHistory} from '../types/DonationHistoryType';
 import {downloadDonationHistory} from '../services/DonationHistoryApi';
 import {useAuth} from '@/src/context/AuthContext';
@@ -216,7 +216,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     }
 
     return (
-        <div className={styles.donationsTab}>
+        <div>
             <div className={styles.exportSection}>
                 <div className={styles.dateRangeInputs}>
                     <input
@@ -246,7 +246,7 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
             </div>
             
             {/* Only show on mobile */}
-            <div className={styles.mobileOnlyLegend}>
+            <div className={styles.forProfitMobileOnlyLegend}>
                 <StatusLegend />
                 <CollapsibleStatusLegend />
             </div>

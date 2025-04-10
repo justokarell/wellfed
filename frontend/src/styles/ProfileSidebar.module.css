@@ -1,10 +1,10 @@
+/* Common styles */
 .sidebar {
     width: 240px;
     background: transparent;
-    padding-top: 1rem;
+    padding-top: 5rem;
     position: relative;
     box-sizing: border-box;
-    margin-top: var(--navbar-height);
 }
 
 .sidebar::after {
@@ -28,7 +28,8 @@
     z-index: 1;
 }
 
-.navItem {
+/* For-profit specific styles */
+.forProfitNavItem {
     border: none;
     background: none;
     width: 100%;
@@ -43,25 +44,25 @@
     justify-content: flex-start;
 }
 
-.navItem:hover {
+.forProfitNavItem:hover {
     background: rgba(var(--text-primary-rgb), 0.05);
     color: var(--text-primary);
 }
 
-.navItem.active {
+.forProfitNavItem.active {
     background: rgba(var(--text-primary-rgb), 0.1);
     color: var(--text-primary);
     font-weight: 500;
 }
 
-.label {
+.forProfitLabel {
     font-size: 0.9375rem;
     text-align: left;
     white-space: normal;
     line-height: 1.2;
 }
 
-.icon {
+.forProfitIcon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -71,11 +72,61 @@
     transition: color 0.2s ease;
 }
 
-.navItem:hover .icon,
-.navItem.active .icon {
+.forProfitNavItem:hover .forProfitIcon,
+.forProfitNavItem.active .forProfitIcon {
     color: var(--text-primary);
 }
 
+/* Non-profit specific styles */
+.nonProfitTab {
+    border: none;
+    background: none;
+    width: 100%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+    font-size: 0.9375rem;
+    justify-content: flex-start;
+}
+
+.nonProfitTab:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
+    color: var(--text-primary);
+}
+
+.nonProfitTab.active {
+    background: rgba(var(--text-primary-rgb), 0.1);
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.nonProfitIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+}
+
+.nonProfitLabel {
+    font-size: 0.9375rem;
+    text-align: left;
+    white-space: normal;
+    line-height: 1.2;
+}
+
+.nonProfitTab:hover .nonProfitIcon,
+.nonProfitTab.active .nonProfitIcon {
+    color: var(--text-primary);
+}
+
+/* Mobile styles */
 @media (max-width: 768px) {
     .sidebar {
         width: 100%;
@@ -91,20 +142,29 @@
     .nav {
         flex-direction: row;
         overflow-x: auto;
-        padding: 0 0.5rem;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
-        display: flex;
-        justify-content: flex-start;
         gap: 0.5rem;
-        min-height: 48px;
+        margin-top: 4rem;
+        justify-content: center;
     }
 
     .nav::-webkit-scrollbar {
         display: none;
     }
 
-    .navItem {
+    /* For-profit mobile styles */
+    .forProfitNavItem {
+        padding: 0.5rem 0.75rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+        min-width: auto;
+        width: auto;
+        align-content: center;
+    }
+
+    /* Non-profit mobile styles */
+    .nonProfitTab {
         padding: 0.5rem 0.75rem;
         white-space: nowrap;
         flex-shrink: 0;
@@ -113,9 +173,17 @@
     }
 }
 
+/* Small mobile styles */
 @media (max-width: 480px) {
-    .navItem {
+    .forProfitNavItem,
+    .nonProfitTab {
         padding: 0.5rem 0.5rem;
         font-size: 0.8125rem;
     }
-}
+
+    .forProfitIcon,
+    .nonProfitIcon {
+        font-size: 0.875rem;
+        margin-right: 0.5rem;
+    }
+} 

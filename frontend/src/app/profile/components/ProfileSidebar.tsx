@@ -1,8 +1,13 @@
 import React from 'react';
-import styles from '../../../styles/ProfileSidebar.module.css';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
-import { FaHome, FaBoxOpen, FaHistory } from 'react-icons/fa';
+import {FaBoxOpen, FaCheckCircle, FaHistory, FaHome, FaHourglassHalf} from 'react-icons/fa';
+import {BusinessStatus} from '@/src/types/BusinessStatus';
+import styles from '@/src/styles/ProfileSidebar.module.css';
+
+interface ProfileSidebar2Props {
+    activeTab: string;
+    onTabChange: (tabId: string) => void;
+    businessStatus: BusinessStatus;
+}
 
 interface NavItem {
     label: string;
@@ -10,18 +15,30 @@ interface NavItem {
     icon: React.ReactNode;
 }
 
-interface ProfileSidebarProps {
-    activeTab: string;
-    onTabChange: (tabId: string) => void;
-}
+const ProfileSidebar: React.FC<ProfileSidebar2Props> = ({activeTab, onTabChange, businessStatus}) => {
+    // Determine if user is a non-profit
+    const isNonProfit = businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
+        businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED;
 
-const navItems: NavItem[] = [
-    { label: 'Overview', id: 'overview', icon: <FaHome /> },
-    { label: 'Inventory', id: 'inventory', icon: <FaBoxOpen /> },
-    { label: 'Donation History', id: 'donations', icon: <FaHistory /> },
-];
+    // Define navigation items based on business status
+    const getNavItems = (): NavItem[] => {
+        if (isNonProfit) {
+            return [
+                {label: 'Overview', id: 'overview', icon: <FaHome/>},
+                {label: 'Pending Receipts', id: 'pending', icon: <FaHourglassHalf/>},
+                {label: 'Completed Receipts', id: 'completed', icon: <FaCheckCircle/>}
+            ];
+        } else {
+            return [
+                {label: 'Overview', id: 'overview', icon: <FaHome/>},
+                {label: 'Inventory', id: 'inventory', icon: <FaBoxOpen/>},
+                {label: 'Donation History', id: 'donations', icon: <FaHistory/>}
+            ];
+        }
+    };
 
-const ProfileSidebar: React.FC<ProfileSidebarProps> = ({ activeTab, onTabChange }) => {
+    const navItems = getNavItems();
+
     return (
         <div className={styles.sidebar}>
             <nav className={styles.nav}>
@@ -29,10 +46,16 @@ const ProfileSidebar: React.FC<ProfileSidebarProps> = ({ activeTab, onTabChange 
                     <button
                         key={item.id}
                         onClick={() => onTabChange(item.id)}
-                        className={`${styles.navItem} ${activeTab === item.id ? styles.active : ''}`}
+                        className={`${isNonProfit ? styles.nonProfitTab : styles.forProfitNavItem} ${
+                            activeTab === item.id ? styles.active : ''
+                        }`}
                     >
-                        <span className={styles.icon}>{item.icon}</span>
-                        <span className={styles.label}>{item.label}</span>
+                        <span className={isNonProfit ? styles.nonProfitIcon : styles.forProfitIcon}>
+                            {item.icon}
+                        </span>
+                        <span className={isNonProfit ? styles.nonProfitLabel : styles.forProfitLabel}>
+                            {item.label}
+                        </span>
                     </button>
                 ))}
             </nav>
@@ -40,4 +63,4 @@ const ProfileSidebar: React.FC<ProfileSidebarProps> = ({ activeTab, onTabChange 
     );
 };
 
-export default ProfileSidebar; 
+export default ProfileSidebar;

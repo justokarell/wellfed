@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {PaginatedPendingReceipts} from '../services/fetchPendingReceiptsApi';
-import styles from '@/src/styles/NonProfitProfile.module.css';
+import styles from '@/src/styles/UserProfile.module.css';
 import Pagination from 'react-bootstrap/Pagination';
 
 interface PendingReceiptsProps {
@@ -36,10 +36,10 @@ export const PendingReceipts: React.FC<PendingReceiptsProps> = ({
         return () => window.removeEventListener('resize', checkIfMobile);
     }, []);
 
-    if (isLoading) return <div className={styles.noDataMessage}>Loading pending receipts...</div>;
+    if (isLoading) return <div className={styles.nonProfitNoDataMessage}>Loading pending receipts...</div>;
     if (error) return <div className="text-danger">{error}</div>;
     if (!paginatedData || paginatedData.receipts.length === 0) {
-        return <div className={styles.noDataMessage}>No pending receipts found.</div>;
+        return <div className={styles.nonProfitNoDataMessage}>No pending receipts found.</div>;
     }
 
     return (
@@ -52,7 +52,7 @@ export const PendingReceipts: React.FC<PendingReceiptsProps> = ({
 
             {/* Desktop table view */}
             <div className={styles.donationsTableContainer} style={{ display: isMobile ? 'none' : 'block' }}>
-                <table className={styles.profileTable}>
+                <table className={styles.forProfitProfileTable}>
                     <thead>
                         <tr>
                             <th>Donor</th>
@@ -64,7 +64,7 @@ export const PendingReceipts: React.FC<PendingReceiptsProps> = ({
                     <tbody>
                         {paginatedData.receipts.map((receipt) => {
                             return (
-                                <tr key={receipt.extId} className={styles.donationRow}>
+                                <tr key={receipt.extId}>
                                     <td>{receipt.donorName}</td>
                                     <td>{new Date(receipt.donationDate).toLocaleDateString()}</td>
                                     <td>${receipt.totalValue.toFixed(2)}</td>
@@ -73,7 +73,7 @@ export const PendingReceipts: React.FC<PendingReceiptsProps> = ({
                                             href={receipt.receiptUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className={styles.donateButton}
+                                            className={styles.forProfitDonateButton}
                                         >
                                             Validate Receipt
                                         </a>
@@ -120,21 +120,21 @@ export const PendingReceipts: React.FC<PendingReceiptsProps> = ({
             </div>
 
             {/* Mobile card view */}
-            <div className={styles.receiptCardContainer} style={{ display: isMobile ? 'flex' : 'none' }}>
+            <div className={styles.nonProfitReceiptCardContainer} style={{display: isMobile ? 'flex' : 'none'}}>
                 {paginatedData.receipts.map((receipt) => (
-                    <div key={`mobile-${receipt.extId}`} className={styles.receiptCard}>
-                        <div className={styles.receiptCardHeader}>
-                            <div className={styles.receiptCardDonor}>{receipt.donorName}</div>
-                            <div className={styles.receiptCardDate}>
+                    <div key={`mobile-${receipt.extId}`} className={styles.nonProfitReceiptCard}>
+                        <div className={styles.nonProfitReceiptCardHeader}>
+                            <div className={styles.nonProfitReceiptCardDonor}>{receipt.donorName}</div>
+                            <div className={styles.nonProfitReceiptCardDate}>
                                 {new Date(receipt.donationDate).toLocaleDateString()}
                             </div>
                         </div>
-                        <div className={styles.receiptCardAmount}>${receipt.totalValue.toFixed(2)}</div>
+                        <div className={styles.nonProfitReceiptCardAmount}>${receipt.totalValue.toFixed(2)}</div>
                         <a
                             href={receipt.receiptUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={styles.receiptCardAction}
+                            className={styles.nonProfitReceiptCardAction}
                         >
                             Validate Receipt
                         </a>

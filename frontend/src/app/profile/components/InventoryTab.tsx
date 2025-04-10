@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {updateInventoryItems} from '../services/InventoryItemsApi';
-import styles from '@/src/styles/Profile.module.css';
+import styles from '@/src/styles/UserProfile.module.css';
 import {InventoryItem} from '@/src/app/profile/types/InventoryItemType';
 
 interface InventoryTabProps {
@@ -200,39 +200,39 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
     }
 
     return (
-        <div className={styles.inventoryContainer}>
+        <div className={styles.forProfitInventoryContainer}>
             {toast.isVisible && (
                 <div className={`${styles.toast} ${styles[toast.type]}`}>
                     {toast.message}
                 </div>
             )}
-            <div className={styles.inventoryHeader}>
+            <div className={styles.forProfitInventoryHeader}>
                 <h2 className={styles.sectionTitle}>Inventory Items</h2>
-                <div className={styles.actionButtons}>
+                <div className={styles.forProfitActionButtons}>
                     {!isEditing ? (
-                        <button onClick={handleEdit} className={styles.editButton}>
+                        <button onClick={handleEdit} className={styles.forProfitEditButton}>
                             Edit
                         </button>
                     ) : (
                         <>
                             <button
                                 onClick={handleAddItem}
-                                className={styles.addButton}
+                                className={styles.forProfitAddButton}
                                 disabled={isProcessing}
                             >
-                                Add Item
+                                Add
                             </button>
                             <button
                                 onClick={handleCancel}
-                                className={styles.cancelButton}
+                                className={styles.forProfitCancelButton}
                                 disabled={isProcessing}
                             >
                                 Cancel
                             </button>
-                            <div className={styles.submitWrapper}>
+                            <div className={styles.forProfitSubmitWrapper}>
                                 <button
                                     onClick={handleSubmit}
-                                    className={styles.submitButton}
+                                    className={styles.forProfitSubmitButton}
                                     disabled={isProcessing}
                                 >
                                     Submit
@@ -249,7 +249,7 @@ const InventoryTab: React.FC<InventoryTabProps> = ({
                 <p className={styles.emptyMessage}>No inventory items found.</p>
             ) : (
                 <div className={styles.tableContainer}>
-                    <table className={styles.profileTable}>
+                    <table className={styles.forProfitProfileTable}>
                         <thead>
                             <tr>
                                 <th

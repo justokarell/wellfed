@@ -841,9 +841,10 @@
 .clearFiltersButton {
     padding: 0.25rem 0.5rem;
     font-size: 0.75rem;
-    color: var(--text-color);
-    background-color: transparent;
+    color: var(--text-primary);
+    background-color: var(--card-background);
     border: 1px solid var(--card-border);
+    border-color: var(--text-secondary);
     border-radius: 4px;
     cursor: pointer;
 }
@@ -1224,30 +1225,6 @@
     background: var(--button-background);
     color: white;
     border-color: var(--button-background);
-}
-
-.findMeButton {
-    margin-left: auto;
-    padding: 0.5rem 1rem;
-    background: var(--card-background);
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.875rem;
-    color: var(--text-primary);
-}
-
-.findMeButton:hover {
-    background: var(--card-hover-background);
-}
-
-.wellFedFilterLabel {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    color: var(--text-primary);
-    cursor: pointer;
 }
 
 /* Desktop-only styles */

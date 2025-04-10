@@ -411,35 +411,6 @@
   stroke-width: 1.5px !important;
 }
 
-/* Light mode Footer styles */
-:global(.light-mode) .footer {
-  /* Remove this if it exists */
-}
-
-:global(.light-mode) .footerContent {
-  /* Remove this if it exists */
-}
-
-:global(.light-mode) .footerLogo {
-  /* Remove this if it exists */
-}
-
-:global(.light-mode) .footerLinks a {
-  /* Remove this if it exists */
-}
-
-:global(.light-mode) .footerLinks a:hover {
-  /* Remove this if it exists */
-}
-
-:global(.light-mode) .footerBottom {
-  /* Remove this if it exists */
-}
-
-:global(.light-mode) .footerSocialLinks img {
-  /* Remove this if it exists */
-}
-
 /* Dark mode icon styles */
 .themeToggleContainer.active .darkModeIcon {
   filter: none;

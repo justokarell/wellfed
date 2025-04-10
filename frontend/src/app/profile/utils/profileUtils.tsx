@@ -1,8 +1,8 @@
 import React, {useCallback, useState} from 'react';
-import {FaChevronDown, FaExclamationCircle, FaShieldAlt, FaTrash, FaUserCheck} from 'react-icons/fa';
+import {FaChevronDown, FaExclamationCircle, FaTrash, FaUserCheck} from 'react-icons/fa';
 import {RiMailCheckFill, RiUserShared2Line} from "react-icons/ri";
 import {MdEditDocument, MdOutgoingMail} from "react-icons/md";
-import styles from '@/src/styles/Profile.module.css';
+import styles from '@/src/styles/UserProfile.module.css';
 import {DonationHistory} from '../types/DonationHistoryType';
 import Link from 'next/link';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
@@ -15,44 +15,44 @@ export const getVerificationIcon = (status: string, showText: boolean = false) =
     switch (status) {
         case 'VERIFIED_BY_NONPROFIT':
             return (
-                <span className={styles.statusWithText}>
-                    <span className={styles.verifiedIcon}><FaUserCheck /></span>
-                    {showText && <span className={styles.statusText}>Verified By Non Profit</span>}
+                <span className={styles.forProfitStatusWithText}>
+                    <span className={styles.forProfitVerifiedIcon}><FaUserCheck/></span>
+                    {showText && <span className={styles.forProfitStatusText}>Verified By Non Profit</span>}
                 </span>
             );
         case 'VERIFIED_BY_EMAIL':
             return (
-                <span className={styles.statusWithText}>
-                    <span className={styles.emailVerifiedIcon}><RiMailCheckFill /></span>
-                    {showText && <span className={styles.statusText}>Verified By Email</span>}
+                <span className={styles.forProfitStatusWithText}>
+                    <span className={styles.forProfitEmailVerifiedIcon}><RiMailCheckFill/></span>
+                    {showText && <span className={styles.forProfitStatusText}>Verified By Email</span>}
                 </span>
             );
         case 'SELF_VERIFIED':
             return (
-                <span className={styles.statusWithText}>
-                    <span className={styles.selfVerifiedIcon}><MdEditDocument /></span>
-                    {showText && <span className={styles.statusText}>Self Verified</span>}
+                <span className={styles.forProfitStatusWithText}>
+                    <span className={styles.forProfitSelfVerifiedIcon}><MdEditDocument/></span>
+                    {showText && <span className={styles.forProfitStatusText}>Self Verified</span>}
                 </span>
             );
         case 'PENDING_EMAIL':
             return (
-                <span className={styles.statusWithText}>
-                    <span className={styles.pendingEmailIcon}><MdOutgoingMail /></span>
-                    {showText && <span className={styles.statusText}>Pending Email</span>}
+                <span className={styles.forProfitStatusWithText}>
+                    <span className={styles.forProfitPendingEmailIcon}><MdOutgoingMail/></span>
+                    {showText && <span className={styles.forProfitStatusText}>Pending Email</span>}
                 </span>
             );
         case 'PENDING_NONPROFIT':
             return (
-                <span className={styles.statusWithText}>
-                    <span className={styles.pendingNonprofitIcon}><RiUserShared2Line /></span>
-                    {showText && <span className={styles.statusText}>Pending Non Profit</span>}
+                <span className={styles.forProfitStatusWithText}>
+                    <span className={styles.forProfitPendingNonprofitIcon}><RiUserShared2Line/></span>
+                    {showText && <span className={styles.forProfitStatusText}>Pending Non Profit</span>}
                 </span>
             );
         default:
             return (
-                <span className={styles.statusWithText}>
-                    <span className={styles.unverifiedIcon}><FaExclamationCircle /></span>
-                    {showText && <span className={styles.statusText}>Unverified</span>}
+                <span className={styles.forProfitStatusWithText}>
+                    <span className={styles.forProfitUnverifiedIcon}><FaExclamationCircle/></span>
+                    {showText && <span className={styles.forProfitStatusText}>Unverified</span>}
                 </span>
             );
     }
@@ -80,22 +80,22 @@ interface DonationsTableProps {
  * Reusable donations table component that can be used in both overview and donation history tabs
  */
 export const DonationsTable: React.FC<DonationsTableProps> = ({
-    donations,
-    loading,
-    error,
-    selectedDonations,
-    expandedRows,
-    limit,
-    onSelectDonation,
-    onExpandRow,
-    onSelectAll,
-    onExpandAll,
-    isDeletable,
-    showActions = false,
-    onViewAll,
-    onBulkValidationSuccess,
-    onBulkDeleteSuccess
-}) => {
+                                                                  donations,
+                                                                  loading,
+                                                                  error,
+                                                                  selectedDonations,
+                                                                  expandedRows,
+                                                                  limit,
+                                                                  onSelectDonation,
+                                                                  onExpandRow,
+                                                                  onSelectAll,
+                                                                  onExpandAll,
+                                                                  isDeletable,
+                                                                  showActions = false,
+                                                                  onViewAll,
+                                                                  onBulkValidationSuccess,
+                                                                  onBulkDeleteSuccess
+                                                              }) => {
     const displayDonations = limit ? donations.slice(0, limit) : donations;
     const [showBulkValidationModal, setShowBulkValidationModal] = useState(false);
     const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
@@ -152,18 +152,18 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                         <h2 className={styles.sectionTitle}>
                             {limit ? "Recent Donations" : "Donation History"}
                         </h2>
-                        <div className={styles.actionButtons}>
+                        <div className={styles.forProfitActionButtons}>
                             {selectedDonations.length > 0 && (
                                 <>
                                     <button
-                                        className={styles.bulkValidateButton}
+                                        className={styles.forProfitBulkValidateButton}
                                         onClick={() => setShowBulkValidationModal(true)}
                                     >
                                         Request Validation ({selectedDonations.length})
                                     </button>
                                     {allSelectedDeletable() && (
                                         <button
-                                            className={styles.bulkDeleteButton}
+                                            className={styles.forProfitBulkDeleteButton}
                                             onClick={() => setShowBulkDeleteModal(true)}
                                         >
                                             <FaTrash/> Delete ({selectedDonations.length})
@@ -180,7 +180,7 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                                 e.preventDefault();
                                 onViewAll();
                             }}
-                            className={styles.viewAllLink}
+                            className={styles.forProfitViewAllLink}
                         >
                             View All
                         </Link>
@@ -188,43 +188,44 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                 </div>
             )}
 
-            <table className={styles.profileTable}>
+            <table className={styles.forProfitProfileTable}>
                 <thead>
                 <tr>
-                    <th className={styles.checkboxColumn}>
-                        <div className={styles.checkboxCell}>
+                    <th className={styles.forProfitCheckboxColumn}>
+                        <div className={styles.forProfitCheckboxCell}>
                             <input
                                 type="checkbox"
                                 onChange={(e) => onSelectAll(e.target.checked)}
-                                checked={selectedDonations.length === displayDonations.filter(d => isDeletable(d.verificationStatus)).length && 
+                                checked={selectedDonations.length === displayDonations.filter(d => isDeletable(d.verificationStatus)).length &&
                                     displayDonations.filter(d => isDeletable(d.verificationStatus)).length > 0}
                             />
                         </div>
                     </th>
-                    <th className={styles.expandColumn}>
+                    <th className={styles.forProfitExpandColumn}>
                         <button
                             onClick={() => {
                                 onExpandAll();
                                 setAllExpanded(!allExpanded);
                             }}
-                            className={styles.expandButton}
+                            className={styles.forProfitExpandButton}
                             title={allExpanded ? 'Collapse All' : 'Expand All'}
                         >
-                            <FaChevronDown className={`${styles.chevron} ${allExpanded ? styles.chevronUp : ''}`} />
+                            <FaChevronDown
+                                className={`${styles.forProfitChevron} ${allExpanded ? styles.forProfitChevronUp : ''}`}/>
                         </button>
                     </th>
-                    <th className={styles.dateColumn}>Submission Date</th>
-                    <th className={styles.orgColumn}>Organization</th>
-                    <th className={styles.valueColumn}>Total Value</th>
-                    <th className={styles.statusColumn}>Status</th>
-                    {showActions && <th className={styles.deleteColumn}></th>}
+                    <th className={styles.forProfitDateColumn}>Submission Date</th>
+                    <th className={styles.forProfitOrgColumn}>Organization</th>
+                    <th className={styles.forProfitValueColumn}>Total Value</th>
+                    <th className={styles.forProfitStatusColumn}>Status</th>
+                    {/* {showActions && <th className={styles.forProfitDeleteColumn}></th>} */}
                 </tr>
                 </thead>
                 <tbody>
                 {displayDonations.map((donation) => (
                     <React.Fragment key={donation.extId}>
-                        <tr className={`${styles.donationRow} ${expandedRows.includes(donation.extId) ? styles.expanded : ''}`}>
-                            <td className={styles.checkboxCell}>
+                        <tr className={`${styles.forProfitDonationRow} ${expandedRows.includes(donation.extId) ? styles.expanded : ''}`}>
+                            <td className={styles.forProfitCheckboxCell}>
                                 <input
                                     type="checkbox"
                                     checked={selectedDonations.includes(donation.extId)}
@@ -232,16 +233,16 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                                     disabled={!isDeletable(donation.verificationStatus)}
                                 />
                             </td>
-                            <td className={styles.expandCell}>
+                            <td className={styles.forProfitExpandCell}>
                                 <button
                                     onClick={() => {
                                         onExpandRow(donation.extId);
                                     }}
-                                    className={styles.expandButton}
+                                    className={styles.forProfitExpandButton}
                                     title={expandedRows.includes(donation.extId) ? 'Collapse' : 'Expand'}
                                 >
-                                    <FaChevronDown 
-                                        className={`${styles.chevron} ${expandedRows.includes(donation.extId) ? styles.chevronUp : ''}`} 
+                                    <FaChevronDown
+                                        className={`${styles.forProfitChevron} ${expandedRows.includes(donation.extId) ? styles.forProfitChevronUp : ''}`}
                                     />
                                 </button>
                             </td>
@@ -254,28 +255,23 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                             </td>
                             <td>{donation.exemptOrgName}</td>
                             <td>${parseFloat(donation.totalValue).toFixed(2)}</td>
-                            <td className={styles.verificationCell}>
+                            <td className={styles.forProfitVerificationCell}>
                                 {getVerificationIcon(donation.verificationStatus, true)}
                             </td>
                         </tr>
                         {expandedRows.includes(donation.extId) && (
-                            <tr className={styles.expandedRow}>
+                            <tr className={styles.forProfitExpandedRow}>
                                 <td colSpan={6}>
-                                    <div className={styles.expandedContent}>
-                                        <div className={styles.verificationInfo}>
-                                            <div className={styles.donationMetadata}>
-                                                <div className={styles.einInfo}>
-                                                    <span className={styles.metadataLabel}>EIN:</span>
-                                                    <span className={styles.einValue}>{donation.ein}</span>
+                                    <div className={styles.forProfitExpandedContent}>
+                                        <div className={styles.forProfitVerificationInfo}>
+                                            <div className={styles.forProfitDonationMetadata}>
+                                                <div className={styles.forProfitEinInfo}>
+                                                    <span className={styles.forProfitMetadataLabel}>EIN:</span>
+                                                    <span className={styles.forProfitEinValue}>{donation.ein}</span>
                                                 </div>
-                                                {/* <div className={styles.verificationStatus}>
-                                                    <FaShieldAlt className={styles.verificationIcon}/>
-                                                    <span className={styles.metadataLabel}>Status:</span>
-                                                    <span>{donation.verificationStatus.replace(/_/g, ' ')}</span>
-                                                </div> */}
                                             </div>
                                         </div>
-                                        <table className={styles.nestedTable}>
+                                        <table className={styles.forProfitNestedTable}>
                                             <thead>
                                             <tr>
                                                 <th>Item Name</th>
@@ -307,7 +303,7 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                 ))}
                 </tbody>
             </table>
-            
+
             {showBulkValidationModal && onBulkValidationSuccess && (
                 <BulkValidationModal
                     key={modalKey}
@@ -317,7 +313,7 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                     onSuccess={(ids, status) => handleBulkValidationSuccess(ids, status)}
                 />
             )}
-            
+
             {showBulkDeleteModal && onBulkDeleteSuccess && (
                 <BulkDeleteModal
                     key={deleteModalKey}
