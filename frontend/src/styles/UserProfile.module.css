@@ -1456,10 +1456,15 @@
 .paginationButton {
     padding: 0.5rem 1rem;
     border: 1px solid var(--border-color);
-    background: var(--background);
+    background: var(--card-background);
     color: var(--text-primary);
     border-radius: 4px;
     cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.paginationButton:hover:not(:disabled) {
+    background: rgba(var(--text-primary-rgb), 0.1);
 }
 
 .paginationButton:disabled {
@@ -1469,7 +1474,6 @@
 
 .paginationButton.active {
     background: var(--accent-color);
-    color: white;
     border-color: var(--accent-color);
 }
 
