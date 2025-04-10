@@ -846,7 +846,7 @@
     }
 }
 
-/* Tax Banner Styles - Increase text size and spacing */
+/* Tax Banner Styles */
 .taxBanner {
     background: #1a5d3a; /* Deep forest green that works in both light and dark modes */
     color: white;
@@ -926,10 +926,6 @@
     .taxHighlight {
         font-size: 1.2rem;
     }
-
-    .hero {
-        margin-top: 1rem;
-    }
 }
 
 /* For very small screens */
@@ -945,28 +941,6 @@
 
     .taxHighlight {
         font-size: 1.1rem;
-    }
-
-    .hero {
-        margin-top: 0.75rem;
-    }
-
-    .imageContainer {
-        margin-top: 0.5rem;
-        min-height: 350px;
-    }
-
-    .mapMarkers > div:nth-child(4) {
-        top: 30% !important; /* Move it even further down on very small screens */
-    }
-
-    /* Further reduce spacing on very small screens */
-    .developerSection {
-        padding-bottom: 1rem; /* Even less bottom padding */
-    }
-
-    .ctaSection {
-        padding-top: 1rem; /* Even less top padding */
     }
 }
 
