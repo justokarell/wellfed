@@ -74,37 +74,9 @@ DonationItemRow.displayName = 'DonationItemRow';
 const PostDonation: React.FC = () => {
     // 1. First all the hooks from external libraries/contexts
     const { isDarkMode } = useTheme();
-    const {businessStatus, loading: authLoading} = useAuth();
+    const {businessStatus, loading: authLoading, currentUser} = useAuth();
     const router = useRouter();
     const { ein: einFromUrl, name: nameFromUrl, address: addressFromUrl } = router.query;
-
-    // Handle non-profit redirect without showing any content
-    useEffect(() => {
-        if (!authLoading && businessStatus !== null) {
-            const isNonProfit = businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
-                businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED;
-
-            if (isNonProfit) {
-                router.replace('/');
-            }
-        }
-    }, [authLoading, businessStatus, router]);
-
-    // Show loading state or nothing while we determine if they can access the page
-    // This will prevent any content flash before redirect
-    if (authLoading || businessStatus === null ||
-        businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
-        businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED) {
-        return (
-            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
-                <NavBar/>
-                <div className={styles.content}>
-                    <div className={styles.loading}></div>
-                </div>
-                <Footer/>
-            </div>
-        );
-    }
 
     // 2. Then all useState hooks
     const [toast, setToast] = useState<{
@@ -135,6 +107,26 @@ const PostDonation: React.FC = () => {
         typeof addressFromUrl === 'string' ? decodeURIComponent(addressFromUrl) : ''
     );
     const [ein, setEin] = useState(einFromUrl as string || '');
+
+    // 3. Then all useEffect hooks
+    // Handle authentication redirect
+    useEffect(() => {
+        if (!authLoading && !currentUser) {
+            router.replace('/login');
+        }
+    }, [currentUser, authLoading, router]);
+
+    // Handle non-profit redirect without showing any content
+    useEffect(() => {
+        if (!authLoading && businessStatus !== null) {
+            const isNonProfit = businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
+                businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED;
+
+            if (isNonProfit) {
+                router.replace('/');
+            }
+        }
+    }, [authLoading, businessStatus, router]);
 
     // 4. Then all useCallback hooks
     const handleInputChange = useCallback((id: number, field: keyof DonationItem, value: string | number) => {
@@ -256,6 +248,22 @@ const PostDonation: React.FC = () => {
             );
         }
     };
+
+    // Show loading state or nothing while we determine if they can access the page
+    // This will prevent any content flash before redirect
+    if (authLoading || !currentUser || businessStatus === null ||
+        businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
+        businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED) {
+        return (
+            <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
+                <NavBar/>
+                <div className={styles.content}>
+                    <div className={styles.loading}></div>
+                </div>
+                <Footer/>
+            </div>
+        );
+    }
 
     const postDonationContent = (
         <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
@@ -387,7 +395,6 @@ const PostDonation: React.FC = () => {
             <Footer />
         </div>
     );
-
 
     return (
         <SubscriptionGuard>
