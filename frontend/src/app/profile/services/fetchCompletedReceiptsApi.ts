@@ -1,5 +1,5 @@
-import { auth } from '@/src/config/firebase';
-import { PendingReceipt, PaginatedPendingReceipts } from './fetchPendingReceiptsApi';
+import {auth} from '@/src/config/firebase';
+import {PaginatedPendingReceipts} from './fetchPendingReceiptsApi';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 

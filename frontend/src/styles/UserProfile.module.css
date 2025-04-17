@@ -119,7 +119,7 @@
 
 .navbarSeparator {
     position: fixed;
-    top: var(--navbar-height);
+    margin-top: calc(var(--navbar-height) + 0.5rem);
     left: 0;
     right: 0;
     height: 1px;

@@ -2,9 +2,8 @@ import React, {useEffect, useState} from 'react';
 import {PaginatedPendingReceipts} from '../services/fetchPendingReceiptsApi';
 import styles from '@/src/styles/UserProfile.module.css';
 import Pagination from 'react-bootstrap/Pagination';
-import {downloadDonationHistory} from '@/src/app/profile/services/DonationHistoryApi';
 
-interface CompletedReceiptsProps {
+interface PendingReceiptsProps {
     paginatedData: PaginatedPendingReceipts | null;
     currentPage: number;
     isLoading: boolean;
@@ -12,7 +11,7 @@ interface CompletedReceiptsProps {
     onPageChange: (page: number) => void;
 }
 
-export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
+export const PendingReceiptsTab: React.FC<PendingReceiptsProps> = ({
     paginatedData,
     currentPage,
     isLoading,
@@ -20,10 +19,6 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
     onPageChange
 }) => {
     const [isMobile, setIsMobile] = useState(false);
-    const [startDate, setStartDate] = useState<string>('');
-    const [endDate, setEndDate] = useState<string>('');
-    const [dateError, setDateError] = useState<string>('');
-    const [exporting, setExporting] = useState(false);
 
     // Check if we're on mobile
     useEffect(() => {
@@ -41,107 +36,19 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
         return () => window.removeEventListener('resize', checkIfMobile);
     }, []);
 
-    const validateDates = (start: string, end: string): boolean => {
-        setDateError('');
-
-        if (start && end) {
-            const startDate = new Date(start);
-            const endDate = new Date(end);
-            const today = new Date();
-            today.setHours(23, 59, 59, 999);  // End of today
-
-            if (startDate > endDate) {
-                setDateError('Start date cannot be after end date');
-                return false;
-            }
-
-            if (startDate > today || endDate > today) {
-                setDateError('Dates cannot be in the future');
-                return false;
-            }
-        }
-        return true;
-    };
-
-    const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newStartDate = e.target.value;
-        setStartDate(newStartDate);
-        if (endDate) {
-            validateDates(newStartDate, endDate);
-        }
-    };
-
-    const handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newEndDate = e.target.value;
-        setEndDate(newEndDate);
-        if (startDate) {
-            validateDates(startDate, newEndDate);
-        }
-    };
-
-    const handleExport = async () => {
-        if (startDate || endDate) {
-            if (!validateDates(startDate, endDate)) {
-                return;
-            }
-        }
-
-        try {
-            setExporting(true);
-            const dateRange = {
-                ...(startDate && {startDate}),
-                ...(endDate && {endDate})
-            };
-            await downloadDonationHistory(dateRange);
-        } catch (err) {
-            console.error('Export failed:', err);
-        } finally {
-            setExporting(false);
-        }
-    };
-
-    if (isLoading) return <div className={styles.nonProfitNoDataMessage}>Loading completed receipts...</div>;
+    if (isLoading) return <div className={styles.nonProfitNoDataMessage}>Loading pending receipts...</div>;
     if (error) return <div className="text-danger">{error}</div>;
     if (!paginatedData || paginatedData.receipts.length === 0) {
-        return <div className={styles.nonProfitNoDataMessage}>No completed receipts found.</div>;
+        return <div className={styles.nonProfitNoDataMessage}>No pending receipts found.</div>;
     }
 
     return (
         <div>
             <div className={styles.sectionHeader}>
                 <div className={styles.titleSection}>
-                    <h2 className={styles.sectionTitle}>Completed Receipts</h2>
-                </div>
-                <div className={styles.exportSection}>
-                    <div className={styles.nonProfitDateRangeInputs}>
-                        <input
-                            type="date"
-                            value={startDate}
-                            onChange={handleStartDateChange}
-                            className={`${styles.nonProfitDateInput} ${dateError ? styles.nonProfitDateInputError : ''}`}
-                            placeholder="Start Date"
-                            max={new Date().toISOString().split('T')[0]}
-                        />
-                        <input
-                            type="date"
-                            value={endDate}
-                            onChange={handleEndDateChange}
-                            className={`${styles.nonProfitDateInput} ${dateError ? styles.nonProfitDateInputError : ''}`}
-                            placeholder="End Date"
-                            max={new Date().toISOString().split('T')[0]}
-                        />
-                    </div>
-                    <button
-                        className={styles.exportButton}
-                        onClick={handleExport}
-                        disabled={exporting || !!dateError}
-                    >
-                        {exporting ? 'Exporting...' : 'Export All'}
-                    </button>
+                    <h2 className={styles.sectionTitle}>Pending Receipts</h2>
                 </div>
             </div>
-
-            {dateError && <div className={styles.nonProfitDateErrorMessage}>{dateError}</div>}
 
             {/* Desktop table view */}
             <div className={styles.donationsTableContainer} style={{ display: isMobile ? 'none' : 'block' }}>
@@ -155,23 +62,25 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
                         </tr>
                     </thead>
                     <tbody>
-                        {paginatedData.receipts.map((receipt) => (
-                            <tr key={receipt.extId}>
-                                <td>{receipt.donorName}</td>
-                                <td>{new Date(receipt.donationDate).toLocaleDateString()}</td>
-                                <td>${receipt.totalValue.toFixed(2)}</td>
-                                <td>
-                                    <a
-                                        href={receipt.receiptUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className={styles.forProfitDonateButton}
-                                    >
-                                        View PDF
-                                    </a>
-                                </td>
-                            </tr>
-                        ))}
+                        {paginatedData.receipts.map((receipt) => {
+                            return (
+                                <tr key={receipt.extId}>
+                                    <td>{receipt.donorName}</td>
+                                    <td>{new Date(receipt.donationDate).toLocaleDateString()}</td>
+                                    <td>${receipt.totalValue.toFixed(2)}</td>
+                                    <td>
+                                        <a
+                                            href={receipt.receiptUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={styles.forProfitDonateButton}
+                                        >
+                                            Validate Receipt
+                                        </a>
+                                    </td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
 
@@ -227,7 +136,7 @@ export const CompletedReceipts: React.FC<CompletedReceiptsProps> = ({
                             rel="noopener noreferrer"
                             className={styles.nonProfitReceiptCardAction}
                         >
-                            View PDF
+                            Validate Receipt
                         </a>
                     </div>
                 ))}

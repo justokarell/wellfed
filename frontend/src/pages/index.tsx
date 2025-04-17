@@ -1,28 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import NavBar from '../common/components/layout/NavBar';
 import Footer from '../common/components/layout/Footer';
 import styles from '../styles/Home.module.css';
 import TypewriterText from '../common/components/layout/TypewriterText';
-import { useTheme } from '../context/ThemeContext';
-import { useRouter } from 'next/router';
+import {useTheme} from '../context/ThemeContext';
+import {useRouter} from 'next/router';
 import InteractiveBackground from '../common/components/animations/InteractiveBackground';
-import { useAuth } from '../context/AuthContext';
-import { 
-  FaUserPlus, 
-  FaClipboardList, 
-  FaMapMarkerAlt, 
+import {useAuth} from '../context/AuthContext';
+import {
   FaChartLine,
-  FaUtensils,
-  FaHandHoldingHeart,
-  FaReceipt,
-  FaLeaf,
-  FaStore,
-  FaUsers,
-  FaLayerGroup,
+  FaClipboardList,
   FaComments,
-  FaMapMarker
+  FaHandHoldingHeart,
+  FaLayerGroup,
+  FaLeaf,
+  FaMapMarkerAlt,
+  FaReceipt,
+  FaStore,
+  FaUserPlus,
+  FaUsers,
+  FaUtensils
 } from 'react-icons/fa';
-import { MdLocationOn } from 'react-icons/md';
+import {MdLocationOn} from 'react-icons/md';
 
 const Home: React.FC = () => {
   const { isDarkMode } = useTheme();
@@ -64,8 +63,8 @@ const Home: React.FC = () => {
         <div className={styles.mainContent}>
           <div className={styles.textContent}>
             <h1 className={styles.developerTitle}>
-              Donate Food, <br />
-              <span className={styles.developerHighlight}>Save Money</span>
+              Automated Food Donations. <br/>
+              <span className={styles.developerHighlight}>Real Tax Benefits.</span>
             </h1>
             <div className={styles.whiteTypewriter}>
               <TypewriterText

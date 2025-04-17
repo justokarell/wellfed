@@ -12,15 +12,15 @@ import {fetchDonationHistory} from '../services/DonationHistoryApi';
 import {DonationsTable} from '../utils/profileUtils';
 import InventoryTab from './InventoryTab';
 import DonationsTab from './DonationsTab';
-import {PendingReceipts} from '@/src/app/nonprofit-profile/components/PendingReceipts';
-import {CompletedReceipts} from '@/src/app/nonprofit-profile/components/CompletedReceipts';
-import {fetchPendingReceipts} from '@/src/app/nonprofit-profile/services/fetchPendingReceiptsApi';
-import {fetchCompletedReceipts} from '@/src/app/nonprofit-profile/services/fetchCompletedReceiptsApi';
+import {PendingReceiptsTab} from '@/src/app/profile/components/PendingReceiptsTab';
+import {CompletedReceiptsTab} from '@/src/app/profile/components/CompletedReceiptsTab';
+import {fetchPendingReceipts} from '@/src/app/profile/services/fetchPendingReceiptsApi';
+import {fetchCompletedReceipts} from '@/src/app/profile/services/fetchCompletedReceiptsApi';
 import Toast from '@/src/common/components/layout/Toast';
 import {
     fetchNonprofitOverviewDetails,
     updateNonprofitOverviewDetails
-} from '@/src/app/nonprofit-profile/services/nonprofitOverviewDetailsApi';
+} from '@/src/app/profile/services/nonprofitOverviewDetailsApi';
 
 interface UserProfileProps {
     businessStatus: BusinessStatus;
@@ -280,7 +280,7 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
             switch (activeTab) {
                 case 'pending':
                     return (
-                        <PendingReceipts
+                        <PendingReceiptsTab
                             paginatedData={pendingReceipts}
                             currentPage={pendingPage}
                             isLoading={pendingLoading}
@@ -290,7 +290,7 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                     );
                 case 'completed':
                     return (
-                        <CompletedReceipts
+                        <CompletedReceiptsTab
                             paginatedData={completedReceipts}
                             currentPage={completedPage}
                             isLoading={completedLoading}
