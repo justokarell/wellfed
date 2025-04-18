@@ -1,5 +1,5 @@
-import { auth } from '@/src/config/firebase';
-import { UserAutocompleteLookupDTO } from '../types/UserAutocompleteLookupDTO';
+import {auth} from '@/src/config/firebase';
+import {UserAutocompleteLookupDTO} from '../types/UserAutocompleteLookupDTO';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -27,6 +27,8 @@ export const createBackendUser = async (userData: {
     state: string;
     zip: string;
     ein?: string;
+    phone?: string;
+    nonProfitCcEmails?: string[];
 }) => {
     const response = await fetch(`${API_BASE_URL}/users/create`, {
         method: 'POST',
@@ -90,4 +92,4 @@ export const fetchUserEinSuggestions = async (ein: string): Promise<UserAutocomp
     } catch (error) {
         throw error;
     }
-}; 
+};

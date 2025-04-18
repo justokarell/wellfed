@@ -2,17 +2,17 @@ package com.wellfed.backend.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.wellfed.backend.enums.BusinessStatus;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Table;
 import lombok.Data;
-import org.locationtech.jts.geom.Point;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
-import org.hibernate.type.SqlTypes;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import org.locationtech.jts.geom.Point;
 
 import java.util.Set;
 
@@ -67,4 +67,6 @@ public class UserEntity extends AbstractEntity {
     private String stripePaymentId;
 
     private String stripeCustomerId;
+
+    private String phone;
 }

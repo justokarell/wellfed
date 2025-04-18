@@ -26,5 +26,6 @@
     <include file="db/changelog/3_2025/1741664947_add_stripe_payment_id_to_users.xml"/>
     <include file="db/changelog/3_2025/1741752139_add_stripe_customer_id_to_users.xml"/>
     <include file="db/changelog/4_2025/1743591354_add_post_office_boolean_to_exempt_org_table.xml"/>
+    <include file="db/changelog/4_2025/1744912500_add_phone_number_to_user_table.xml"/>
 
 </databaseChangeLog>

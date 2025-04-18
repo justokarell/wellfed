@@ -4,19 +4,20 @@ import com.wellfed.backend.dtosToFrontend.UserAutocompleteLookupDTO;
 import com.wellfed.backend.entities.UserEntity;
 import com.wellfed.backend.enums.BusinessStatus;
 import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
+import com.wellfed.backend.exceptions.CustomResourceNotFoundException;
+import com.wellfed.backend.exceptions.UserAlreadyExistsException;
 import com.wellfed.backend.projections.UserAutocompleteLookupProjection;
 import com.wellfed.backend.repositories.ExemptOrgRepository;
 import com.wellfed.backend.repositories.UserRepository;
+import org.apache.commons.lang3.StringUtils;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.apache.commons.lang3.StringUtils;
-import com.wellfed.backend.exceptions.UserAlreadyExistsException;
-import com.wellfed.backend.exceptions.CustomResourceNotFoundException;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,11 +32,16 @@ public class UserService {
     @Autowired
     private ExemptOrgRepository exemptOrgRepository;
 
+    @Autowired
+    private EmailService emailService;
+
     public UserEntity createUserEntryPoint(String firebaseUid, String email, String displayName,
                                            boolean emailVerified, String street, String city,
-                                           String state, String zip, String ein) {
+                                           String state, String zip, String ein, String phone,
+                                           Set<String> nonProfitCcEmails) {
 
-        return createUser(firebaseUid, email, displayName, emailVerified, street, city, state, zip, ein);
+        return createUser(firebaseUid, email, displayName, emailVerified, street, city,
+                state, zip, ein, phone, nonProfitCcEmails);
     }
 
     private String capitalize(String str) {
@@ -46,8 +52,9 @@ public class UserService {
     }
 
     private UserEntity createUser(String firebaseUid, String email, String displayName,
-                               boolean emailVerified, String street, String city, 
-                               String state, String zip, String ein) {
+                               boolean emailVerified, String street, String city,
+                                  String state, String zip, String ein, String phone,
+                                  Set<String> nonProfitCcEmails) {
         if (userRepository.existsByFirebaseUid(firebaseUid)) {
             throw new UserAlreadyExistsException("User already exists");
         }
@@ -84,11 +91,32 @@ public class UserService {
         user.setZip(geocodingResult.zip());
         user.setCoordinates(point);
 
-        if (ein != null && !ein.isEmpty()) {
+        // Set new fields if provided
+        if (StringUtils.isNotBlank(phone)) {
+            user.setPhone(phone);
+        }
+
+        if (nonProfitCcEmails != null && !nonProfitCcEmails.isEmpty()) {
+            // Limit to 6 maximum CC emails like in ProfileService
+            if (nonProfitCcEmails.size() > 6) {
+                throw new CustomIllegalArgumentException("Maximum 6 CC emails allowed");
+            }
+
+            // Validate each email
+            for (String ccEmail : nonProfitCcEmails) {
+                if (!emailService.isValidEmail(ccEmail)) {
+                    throw new CustomIllegalArgumentException("Invalid email address: " + ccEmail);
+                }
+            }
+
+            user.setNonProfitCcEmails(nonProfitCcEmails);
+        }
+
+        // Determine business status based on EIN
+        if (StringUtils.isNotBlank(ein)) {
             user.setEin(ein);
 
-            // ToDo: Need to change this back to NON_PROFIT_UNVERIFIED later on
-            user.setBusinessStatus(BusinessStatus.NON_PROFIT_VERIFIED);
+            user.setBusinessStatus(BusinessStatus.NON_PROFIT_UNVERIFIED);
 
             // Update the exempt org table if this user's EIN corresponds to an existing business in the exempt org table
             exemptOrgRepository.findByEin(ein).ifPresent(exemptOrg -> {

@@ -1,4 +1,4 @@
-import {useState, useEffect} from 'react';
+import {useEffect, useState} from 'react';
 import {useRouter} from 'next/router';
 import Link from 'next/link';
 import NavBar from '@/src/common/components/layout/NavBar';
@@ -47,13 +47,14 @@ const PaymentSuccess = () => {
                     <div className={styles.successIcon}>✓</div>
                     <h1 className={styles.title}>Payment Successful!</h1>
                     <p className={styles.message}>
-                        Thank you for your subscription to WellFed. Your account has been upgraded.
-                    </p>
-                    <p className={styles.subscriptionNote}>
                         You can now access all premium features of WellFed. Start reducing food waste today!
                     </p>
+                    <p className={styles.subscriptionNote}>
+                        Make sure to check your inbox and click the verification link that was sent to your email
+                        from <strong>wellfed-cloud</strong> so that you can access your account
+                    </p>
                     <div className={styles.actions}>
-                        <Link href="/profile" className={styles.button}>
+                        <Link href="/login" className={styles.button}>
                             My Profile
                         </Link>
                     </div>

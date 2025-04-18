@@ -14,6 +14,7 @@
     --error-bg: #fee2e2;
     --error-text: #dc2626;
     --form-shadow: rgba(0, 0, 0, 0.1);
+    --external-link-color: #3b6dec;
 }
 
 .darkTheme {
@@ -31,6 +32,7 @@
     --error-bg: #450a0a;
     --error-text: #f87171;
     --form-shadow: rgba(0, 0, 0, 0.3);
+    --external-link-color: #b3e0ff;
 }
 
 .container {
@@ -137,6 +139,16 @@
 .input:focus {
     outline: none;
     border-color: var(--input-focus-border);
+}
+
+.inputError {
+    border-color: var(--error-text);
+    background-color: rgba(254, 226, 226, 0.2);
+}
+
+.inputError:focus {
+    border-color: var(--error-text);
+    box-shadow: 0 0 0 1px var(--error-text);
 }
 
 .button {
@@ -372,4 +384,278 @@
 /* Add a subtle glow effect on hover for better UX */
 .darkTheme .input:hover:not(:focus) {
     border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Multi-step Card-based Signup Styles */
+.stepFormContainer {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.progressContainer {
+    height: 6px;
+    background-color: var(--input-border);
+    border-radius: 3px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.progressBar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--button-bg) 0%, var(--button-hover) 100%);
+    transition: width 0.3s ease;
+}
+
+.stepIndicator {
+    font-size: 0.9rem;
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.cardStep {
+    background-color: var(--form-background);
+    border-radius: 1rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+    border: 1px solid var(--input-border);
+}
+
+.stepTitle {
+    font-size: 1.8rem;
+    color: var(--heading-color);
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.stepSubtitle {
+    font-size: 1.1rem;
+    color: var(--text-color);
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.helpText {
+    font-size: 0.9rem;
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+    text-align: center;
+    opacity: 0.8;
+    font-style: italic;
+}
+
+.userTypeContainer {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin: 2rem 0;
+}
+
+.userTypeCard {
+    flex: 1;
+    max-width: 250px;
+    background-color: var(--input-background);
+    border: 2px solid var(--input-border);
+    border-radius: 1rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.userTypeCard:hover {
+    transform: translateY(-5px);
+    border-color: var(--input-focus-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.userTypeIcon {
+    font-size: 3rem;
+    color: var(--input-focus-border);
+    margin-bottom: 1rem;
+}
+
+.userTypeCard h3 {
+    font-size: 1.3rem;
+    color: var(--heading-color);
+    margin-bottom: 0.75rem;
+}
+
+.userTypeCard p {
+    font-size: 0.9rem;
+    color: var(--text-color);
+}
+
+.choiceContainer {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.choiceButton {
+    padding: 0.75rem 3rem;
+    background-color: var(--input-background);
+    border: 2px solid var(--input-border);
+    border-radius: 0.5rem;
+    font-size: 1.1rem;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.choiceButton:hover {
+    background-color: var(--button-bg);
+    border-color: var(--button-bg);
+    color: white;
+}
+
+.choiceButtonSelected {
+    background-color: var(--button-bg);
+    border-color: var(--button-bg);
+    color: white;
+}
+
+.navigationButtons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+}
+
+.backButton, .nextButton, .submitButton {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.backButton {
+    background-color: transparent;
+    border: 1px solid var(--input-border);
+    color: var(--text-color);
+}
+
+.backButton:hover {
+    background-color: var(--input-border);
+}
+
+.nextButton, .submitButton {
+    background-color: var(--button-bg);
+    border: none;
+    color: white;
+}
+
+.nextButton:hover, .submitButton:hover {
+    background-color: var(--button-hover);
+}
+
+.nextButton:disabled, .submitButton:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.fieldError {
+    color: var(--error-text);
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.errorMessage {
+    font-size: 1rem;
+    background-color: rgba(235, 9, 24, 0.1);
+    border-left: 4px solid #d40d10;
+    color: var(--text-color);
+    padding: 1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    border-radius: 0.25rem;
+}
+
+.externalLink {
+    display: inline-block;
+    margin: 1rem 0;
+    color: var(--external-link-color);
+    text-decoration: underline;
+}
+
+.emailListContainer {
+    margin: 1.5rem 0;
+}
+
+.emailItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--input-background);
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--text-color);
+}
+
+.removeButton {
+    background: none;
+    border: none;
+    color: var(--error-text);
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.addEmailForm {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.addButton {
+    padding: 0.75rem 1.5rem;
+    background-color: var(--button-bg);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .userTypeContainer {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .userTypeCard {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .choiceContainer {
+        flex-direction: column;
+    }
+
+    .cardStep {
+        padding: 1.5rem;
+    }
+
+    .navigationButtons {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .backButton, .nextButton, .submitButton {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .addEmailForm {
+        flex-direction: column;
+    }
 }
