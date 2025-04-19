@@ -1744,6 +1744,27 @@
         border-right: none;
     }
 
+    /* Update forProfitProfileActions to be a 2x2 grid */
+    .forProfitProfileActions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        width: 100%;
+        margin-top: 1rem;
+    }
+
+    /* Make buttons fill their grid cell */
+    .forProfitDonateButton,
+    .forProfitMapButton,
+    .forProfitManageSubscriptionButton {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 2.5rem; /* Consistent height */
+    }
 }
 
 @media (max-width: 480px) {
@@ -1769,6 +1790,10 @@
 
     .nonProfitExportSection {
         padding: 1rem;
+    }
+
+    .forProfitProfileActions {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -1875,4 +1900,191 @@
 
 .buttonSecondary:not(:disabled):hover {
     transform: translateY(-1px);
+}
+
+.forProfitManageSubscriptionButton {
+    background: transparent;
+    padding: 0.5rem 1.5rem;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.darkTheme .forProfitManageSubscriptionButton {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.forProfitManageSubscriptionButton:hover {
+    background: var(--border-color);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.darkTheme .forProfitManageSubscriptionButton:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal {
+    background: var(--card-background);
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.modalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modalHeader h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+}
+
+.modalCloseButton {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.modalContent {
+    padding: 1.5rem;
+    color: var(--text-primary);
+}
+
+.modalFooter {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.modalCancelButton {
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.darkTheme .modalCancelButton {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.modalCancelButton:hover:not(:disabled) {
+    background: var(--border-color);
+    color: var(--text-primary);
+}
+
+.darkTheme .modalCancelButton:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.modalConfirmButton {
+    padding: 0.5rem 1rem;
+    background: #ef4444;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.modalConfirmButton:hover:not(:disabled) {
+    background: #dc2626;
+}
+
+.modalCancelButton:disabled,
+.modalConfirmButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.successMessage, .errorMessage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+}
+
+.successIcon, .errorIcon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    width: 6rem;
+    height: 6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.successIcon {
+    color: white;
+    background-color: #22c55e;
+}
+
+.errorIcon {
+    color: white;
+    background-color: #ef4444;
+}
+
+.modalCloseButtonFull {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--border-color);
+    border: none;
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.darkTheme .modalCloseButtonFull {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+}
+
+.modalCloseButtonFull:hover {
+    background: var(--donate-button-bg);
+    color: white;
+}
+
+.darkTheme .modalCloseButtonFull:hover {
+    background: var(--donate-button-bg);
+    color: white;
+    border-color: rgba(255, 255, 255, 0.5);
 } 

@@ -1,17 +1,5 @@
 package com.wellfed.backend.services;
 
-import java.util.Map;
-
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
@@ -20,14 +8,30 @@ import com.stripe.model.Subscription;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.RequestOptions;
 import com.stripe.net.Webhook;
+import com.stripe.param.SubscriptionUpdateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import com.wellfed.backend.dtosToFrontend.StripeCheckoutResponseDTO;
 import com.wellfed.backend.dtosToFrontend.StripeSubscriptionStatusResponseDTO;
 import com.wellfed.backend.entities.UserEntity;
 import com.wellfed.backend.enums.StripeProducts;
+import com.wellfed.backend.enums.StripeSubscriptionStatus;
 import com.wellfed.backend.exceptions.CustomRuntimeException;
 import com.wellfed.backend.exceptions.UserNotFoundException;
 import com.wellfed.backend.repositories.UserRepository;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Map;
+
 
 @Service
 public class StripeService {
@@ -47,6 +51,7 @@ public class StripeService {
 
     /**
      * Creates RequestOptions with the Stripe API key
+     *
      * @return RequestOptions with API key set
      */
     private RequestOptions createRequestOptions() {
@@ -276,6 +281,7 @@ public class StripeService {
             }
 
             // Save the user and clear cache
+            user.setStripeSubscriptionStatus(StripeSubscriptionStatus.ACTIVE);
             userRepository.save(user);
 //            clearSubscriptionStatusCache(user.getFirebaseUid());
 
@@ -320,10 +326,12 @@ public class StripeService {
             userUpdated = true;
         }
 
-        // Check subscription status
-        String status = subscription.getStatus();
-        if ("canceled".equals(status) || "unpaid".equals(status) || "incomplete_expired".equals(status)) {
-            log.info("Subscription {} status changed to {}, may need to limit access", subscriptionId, status);
+        // Check is subscription was cancelled
+        String reasonForCancellation = subscription.getCancellationDetails().getReason();
+        if (reasonForCancellation != null && reasonForCancellation.equals("cancellation_requested")) {
+            log.info("Stripe: User: {} with subscription ID {} requested to cancel their subscription", user.getEmail(), subscriptionId);
+            user.setStripeSubscriptionStatus(StripeSubscriptionStatus.PENDING_CANCELLATION);
+            userUpdated = true;
         }
 
         // Save user if any updates were made
@@ -372,9 +380,8 @@ public class StripeService {
 
         // Check if this is the active subscription for the user
         if (subscriptionId.equals(user.getStripePaymentId())) {
-            // This is the active subscription being deleted, so mark it as inactive
-            // Don't remove the ID completely so we can still reference it for history
-            log.info("User {} active subscription {} was deleted", user.getEmail(), subscriptionId);
+            user.setStripeSubscriptionStatus(StripeSubscriptionStatus.CANCELED);
+            log.info("Stripe: User {}'s active subscription {} is officially canceled", user.getEmail(), subscriptionId);
 
         }
 
@@ -466,5 +473,89 @@ public class StripeService {
             log.error("Unexpected error checking subscription status", e);
             return subscriptionStatus;
         }
+    }
+
+    /**
+     * Entry point for subscription cancellation, accessible from controller
+     *
+     * @param firebaseUid The Firebase UID of the user
+     * @return A message indicating the subscription was canceled
+     */
+    @CacheEvict(value = "subscriptionStatus", key = "#firebaseUid")
+    public String cancelSubscriptionEntryPoint(String firebaseUid) {
+        return cancelSubscription(firebaseUid);
+    }
+
+    /**
+     * Private implementation of subscription cancellation
+     *
+     * @param firebaseUid The Firebase UID of the user
+     * @return A message indicating the subscription was canceled with the end date
+     */
+    private String cancelSubscription(String firebaseUid) {
+        try {
+            UserEntity user = userRepository.findByFirebaseUid(firebaseUid)
+                    .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+            String subscriptionId = user.getStripePaymentId();
+            if (subscriptionId == null || !subscriptionId.startsWith("sub_")) {
+                log.error("No active subscription found for user: {}", firebaseUid);
+                throw new CustomRuntimeException("No active subscription found");
+            }
+
+            // Use utility method to create RequestOptions
+            RequestOptions requestOptions = createRequestOptions();
+
+            // Retrieve the subscription from Stripe
+            Subscription subscription = Subscription.retrieve(subscriptionId, requestOptions);
+
+            // Cancel the subscription at the end of the billing period
+            SubscriptionUpdateParams params =
+                    SubscriptionUpdateParams.builder()
+                            .setCancelAtPeriodEnd(true)
+                            .build();
+
+            subscription = subscription.update(params, requestOptions);
+
+            user.setStripeSubscriptionStatus(StripeSubscriptionStatus.PENDING_CANCELLATION);
+            userRepository.save(user);
+
+            // Get the cancellation date from current_period_end and format it
+            Long periodEndTimestamp = subscription.getCurrentPeriodEnd();
+            String formattedDate = formatTimestampToDate(periodEndTimestamp);
+
+            log.info("Subscription {} for user {} scheduled for cancellation at period end ({})",
+                    subscriptionId, firebaseUid, formattedDate);
+
+            return "We're sorry to see you go! Your subscription to WellFed will be canceled on " + formattedDate + ". All WellFed features will be available to you until then";
+        } catch (StripeException e) {
+            log.error("Error canceling subscription", e);
+            throw new CustomRuntimeException("Failed to cancel subscription: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected error canceling subscription", e);
+            throw new CustomRuntimeException("An unexpected error occurred: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Formats a Unix timestamp to a human-readable date string using modern Java time API
+     *
+     * @param timestamp Unix timestamp in seconds
+     * @return Formatted date string (Month Day, Year)
+     */
+    private String formatTimestampToDate(Long timestamp) {
+        if (timestamp == null) {
+            return "unknown date";
+        }
+
+        // Convert seconds to an Instant (Java 8+ time API)
+        Instant instant = java.time.Instant.ofEpochSecond(timestamp);
+
+        // Convert to LocalDate in system default timezone
+        LocalDate date = instant.atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+
+        // Format using DateTimeFormatter
+        DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy");
+        return date.format(formatter);
     }
 } 

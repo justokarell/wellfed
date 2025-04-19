@@ -2,6 +2,7 @@ package com.wellfed.backend.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.wellfed.backend.enums.BusinessStatus;
+import com.wellfed.backend.enums.StripeSubscriptionStatus;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -69,4 +70,8 @@ public class UserEntity extends AbstractEntity {
     private String stripeCustomerId;
 
     private String phone;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StripeSubscriptionStatus stripeSubscriptionStatus = StripeSubscriptionStatus.NOT_SUBSCRIBED;
 }

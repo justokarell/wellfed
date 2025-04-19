@@ -1,8 +1,10 @@
 package com.wellfed.backend.controllers;
 
-import java.util.Map;
-
+import com.stripe.model.Event;
+import com.wellfed.backend.dtosToFrontend.StripeCheckoutResponseDTO;
 import com.wellfed.backend.dtosToFrontend.StripeSubscriptionStatusResponseDTO;
+import com.wellfed.backend.exceptions.CustomRuntimeException;
+import com.wellfed.backend.services.StripeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,10 +19,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.stripe.model.Event;
-import com.wellfed.backend.dtosToFrontend.StripeCheckoutResponseDTO;
-import com.wellfed.backend.exceptions.CustomRuntimeException;
-import com.wellfed.backend.services.StripeService;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payment")
@@ -97,6 +96,30 @@ public class StripeController {
         String firebaseUid = authentication.getPrincipal().toString();
         StripeSubscriptionStatusResponseDTO subscriptionStatus = stripeService.getSubscriptionStatus(firebaseUid);
         return ResponseEntity.ok(subscriptionStatus);
+    }
+
+    /**
+     * Cancels the current user's subscription at the end of the billing period
+     *
+     * @param authentication The authentication object containing the user's Firebase UID
+     * @return A message indicating the subscription was canceled
+     */
+    @PostMapping("/cancel-subscription")
+    public ResponseEntity<String> cancelSubscription(Authentication authentication) {
+        try {
+            String firebaseUid = authentication.getPrincipal().toString();
+            log.info("Canceling subscription for user {}", firebaseUid);
+
+            String result = stripeService.cancelSubscriptionEntryPoint(firebaseUid);
+            return ResponseEntity.ok(result);
+        } catch (CustomRuntimeException e) {
+            log.error("Error canceling subscription", e);
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected error canceling subscription", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("An unexpected error occurred while canceling your subscription");
+        }
     }
 
 } 

@@ -21,6 +21,7 @@ import {
     fetchNonprofitOverviewDetails,
     updateNonprofitOverviewDetails
 } from '@/src/app/profile/services/nonprofitOverviewDetailsApi';
+import UserProfileCancelSubscriptionModal from './UserProfileCancelSubscriptionModal';
 
 interface UserProfileProps {
     businessStatus: BusinessStatus;
@@ -76,6 +77,10 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
         donationInstructions: '',
         currentlyAcceptingDonations: false
     });
+
+    // Add these new states
+    const [showCancelModal, setShowCancelModal] = useState(false);
+    const [isCancelling, setIsCancelling] = useState(false);
 
     const isNonProfit = businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
         businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED;
@@ -273,6 +278,12 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
 
         return emailsChanged || instructionsChanged || currentlyAcceptingDonationsChanged;
     }, [ccInputs, donationInstructions, isCurrentlyAcceptingDonations, initialValues]);
+
+    // Add this function to handle a successful cancellation
+    const handleCancellationSuccess = (message: string) => {
+        // Show a toast message or alert
+        showToast(message, 'success');
+    };
 
     // Render main content based on active tab and business status
     const renderMainContent = () => {
@@ -566,6 +577,12 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                                         <Link href="/donation-map" className={styles.forProfitMapButton}>
                                             Donation Map
                                         </Link>
+                                        <button
+                                            onClick={() => setShowCancelModal(true)}
+                                            className={styles.forProfitManageSubscriptionButton}
+                                        >
+                                            Manage Subscription
+                                        </button>
                                     </div>
                                 )}
                             </div>
@@ -575,6 +592,12 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                     {renderMainContent()}
                 </div>
             </div>
+
+            <UserProfileCancelSubscriptionModal
+                isOpen={showCancelModal}
+                onClose={() => setShowCancelModal(false)}
+                onSuccess={handleCancellationSuccess}
+            />
         </>
     );
 };
