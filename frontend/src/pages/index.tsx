@@ -22,6 +22,7 @@ import {
   FaUtensils
 } from 'react-icons/fa';
 import {MdLocationOn} from 'react-icons/md';
+import TaxSavingsCalculatorComponent from '../common/components/tax/TaxSavingsCalculatorComponent';
 
 const Home: React.FC = () => {
   const { isDarkMode } = useTheme();
@@ -101,6 +102,22 @@ const Home: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Tax Savings Section */}
+      <section className={styles.taxSavingsSection}>
+        <div className={styles.taxSavingsSectionBg}></div>
+        <div className={styles.taxSavingsContainer}>
+          <h2 className={styles.taxSavingsTitle}>
+            Tax Savings Estimate
+          </h2>
+          <p className={styles.taxSavingsSubtitle}>
+            Calculate your potential tax savings by donating excess food through our platform.
+            Adjust the sliders to see how much you could save based on your business's taxable income and food waste.
+          </p>
+
+          <TaxSavingsCalculatorComponent/>
+        </div>
+      </section>
       
       {/* How It Works Section */}
       <section className={styles.howItWorksSection}>

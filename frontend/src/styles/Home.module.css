@@ -1622,3 +1622,82 @@
 .lightTheme .dashboardSidebar {
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
+
+/* Tax Savings Section */
+.taxSavingsSection {
+    padding: 6rem 2rem;
+    background: var(--page-background);
+    position: relative;
+    overflow: hidden;
+}
+
+.taxSavingsSectionBg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 80% 10%, rgba(39, 174, 96, 0.05) 0%, transparent 60%),
+    radial-gradient(circle at 20% 90%, rgba(39, 174, 96, 0.05) 0%, transparent 60%);
+    z-index: 1;
+}
+
+.taxSavingsContainer {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.taxSavingsTitle {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--heading-color);
+    text-align: center;
+    margin-bottom: 1rem;
+    position: relative;
+    display: inline-block;
+}
+
+.taxSavingsTitle::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: var(--typewriter-color);
+    border-radius: 2px;
+}
+
+.taxSavingsSubtitle {
+    font-size: 1.25rem;
+    color: var(--text-color);
+    text-align: center;
+    max-width: 800px;
+    margin: 1.5rem auto 4rem;
+    line-height: 1.6;
+}
+
+/* Responsive styles for tax savings section */
+@media (max-width: 768px) {
+    .taxSavingsSection {
+        padding: 4rem 1rem;
+    }
+
+    .taxSavingsTitle {
+        font-size: 2.5rem;
+    }
+
+    .taxSavingsSubtitle {
+        font-size: 1.1rem;
+        margin-bottom: 2.5rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .taxSavingsTitle {
+        font-size: 2rem;
+    }
+}
