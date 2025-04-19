@@ -61,7 +61,7 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
     const [pendingError, setPendingError] = useState<string | null>(null);
     const [completedError, setCompletedError] = useState<string | null>(null);
 
-    // Add these states for non-profit overview
+    // Add these states for non-profit
     const [ccInputs, setCcInputs] = useState<string[]>(Array(6).fill(''));
     const [donationInstructions, setDonationInstructions] = useState('');
     const [isCurrentlyAcceptingDonations, setIsCurrentlyAcceptingDonations] = useState(false);
@@ -279,12 +279,6 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
         return emailsChanged || instructionsChanged || currentlyAcceptingDonationsChanged;
     }, [ccInputs, donationInstructions, isCurrentlyAcceptingDonations, initialValues]);
 
-    // Add this function to handle a successful cancellation
-    const handleCancellationSuccess = (message: string) => {
-        // Show a toast message or alert
-        showToast(message, 'success');
-    };
-
     // Render main content based on active tab and business status
     const renderMainContent = () => {
         if (isNonProfit) {
@@ -476,58 +470,80 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                 </div>
 
                 {businessStatus === BusinessStatus.NON_PROFIT_VERIFIED && (
-                    <div className={styles.nonProfitSettingsGrid}>
-                        <div className={styles.nonProfitSettingsBox}>
-                            <div className={styles.nonProfitCcSection}>
-                                <h3 className={styles.nonProfitCcTitle}>CC Recipients</h3>
-                                <p className={styles.nonProfitCcDescription}>
-                                    Add or modify up to 6 email addresses to be CC'd on all donation verification
-                                    requests.
-                                </p>
+                    <>
+                        <div className={styles.nonProfitSettingsGrid}>
+                            <div className={styles.nonProfitSettingsBox}>
+                                <div className={styles.nonProfitCcSection}>
+                                    <h3 className={styles.nonProfitCcTitle}>CC Recipients</h3>
+                                    <p className={styles.nonProfitCcDescription}>
+                                        Add or modify up to 6 email addresses to be CC'd on all donation verification
+                                        requests.
+                                    </p>
 
-                                {isCcListLoading ? (
-                                    <div className={styles.nonProfitLoadingOverlay}>Loading CC list...</div>
-                                ) : ccListError ? (
-                                    <p className={styles.nonProfitCcError}>{ccListError}</p>
-                                ) : (
-                                    <div className={styles.nonProfitCcGrid}>
-                                        {ccInputs.map((email, index) => (
-                                            <input
-                                                key={index}
-                                                type="email"
-                                                value={email}
-                                                onChange={(e) => handleCcInputChange(index, e.target.value)}
-                                                placeholder={`Email ${index + 1}`}
-                                                className={`${styles.nonProfitCcInput} ${
-                                                    email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-                                                        ? styles.nonProfitCcInputError
-                                                        : ''
-                                                }`}
-                                            />
-                                        ))}
-                                    </div>
-                                )}
+                                    {isCcListLoading ? (
+                                        <div className={styles.nonProfitLoadingOverlay}>Loading CC list...</div>
+                                    ) : ccListError ? (
+                                        <p className={styles.nonProfitCcError}>{ccListError}</p>
+                                    ) : (
+                                        <div className={styles.nonProfitCcGrid}>
+                                            {ccInputs.map((email, index) => (
+                                                <input
+                                                    key={index}
+                                                    type="email"
+                                                    value={email}
+                                                    onChange={(e) => handleCcInputChange(index, e.target.value)}
+                                                    placeholder={`Email ${index + 1}`}
+                                                    className={`${styles.nonProfitCcInput} ${
+                                                        email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+                                                            ? styles.nonProfitCcInputError
+                                                            : ''
+                                                    }`}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <div className={styles.nonProfitSettingsBox}>
+                                <div className={styles.nonProfitDonationInstructionsSection}>
+                                    <h3 className={styles.nonProfitDonationInstructionsTitle}>
+                                        Donation Instructions
+                                    </h3>
+                                    <p className={styles.nonProfitDonationInstructionsDescription}>
+                                        Provide instructions for donors about how to make donations to your
+                                        organization.
+                                        This information will be visible to donors when they select your organization.
+                                    </p>
+                                    <textarea
+                                        className={styles.nonProfitDonationInstructionsInput}
+                                        value={donationInstructions}
+                                        onChange={(e) => setDonationInstructions(e.target.value)}
+                                        placeholder="Enter instructions for donors about how to make donations to your organization..."
+                                        rows={6}
+                                    />
+                                </div>
                             </div>
                         </div>
-                        <div className={styles.nonProfitSettingsBox}>
-                            <div className={styles.nonProfitDonationInstructionsSection}>
-                                <h3 className={styles.nonProfitDonationInstructionsTitle}>
-                                    Donation Instructions
-                                </h3>
-                                <p className={styles.nonProfitDonationInstructionsDescription}>
-                                    Provide instructions for donors about how to make donations to your organization.
-                                    This information will be visible to donors when they select your organization.
-                                </p>
-                                <textarea
-                                    className={styles.nonProfitDonationInstructionsInput}
-                                    value={donationInstructions}
-                                    onChange={(e) => setDonationInstructions(e.target.value)}
-                                    placeholder="Enter instructions for donors about how to make donations to your organization..."
-                                    rows={6}
-                                />
+
+                        <div className={styles.nonProfitSubscriptionContainer}>
+                            <div className={styles.nonProfitSettingsBox}>
+                                <div className={styles.nonProfitSubscriptionSection}>
+                                    <h3 className={styles.nonProfitSubscriptionTitle}>
+                                        Subscription Management
+                                    </h3>
+                                    <p className={styles.nonProfitSubscriptionDescription}>
+                                        Manage your WellFed subscription settings.
+                                    </p>
+                                    <button
+                                        onClick={() => setShowCancelModal(true)}
+                                        className={styles.manageSubscriptionButton}
+                                    >
+                                        Manage Subscription
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </>
                 )}
             </div>
             <Toast
@@ -579,7 +595,7 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                                         </Link>
                                         <button
                                             onClick={() => setShowCancelModal(true)}
-                                            className={styles.forProfitManageSubscriptionButton}
+                                            className={styles.manageSubscriptionButton}
                                         >
                                             Manage Subscription
                                         </button>
@@ -596,7 +612,6 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
             <UserProfileCancelSubscriptionModal
                 isOpen={showCancelModal}
                 onClose={() => setShowCancelModal(false)}
-                onSuccess={handleCancellationSuccess}
             />
         </>
     );

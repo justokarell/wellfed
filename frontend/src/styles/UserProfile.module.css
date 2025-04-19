@@ -1756,7 +1756,7 @@
     /* Make buttons fill their grid cell */
     .forProfitDonateButton,
     .forProfitMapButton,
-    .forProfitManageSubscriptionButton {
+    .manageSubscriptionButton {
         width: 100%;
         margin: 0;
         text-align: center;
@@ -1902,7 +1902,7 @@
     transform: translateY(-1px);
 }
 
-.forProfitManageSubscriptionButton {
+.manageSubscriptionButton {
     background: transparent;
     padding: 0.5rem 1.5rem;
     color: var(--text-secondary);
@@ -1915,18 +1915,18 @@
     cursor: pointer;
 }
 
-.darkTheme .forProfitManageSubscriptionButton {
+.darkTheme .manageSubscriptionButton {
     border-color: rgba(255, 255, 255, 0.3);
 }
 
-.forProfitManageSubscriptionButton:hover {
+.manageSubscriptionButton:hover {
     background: var(--border-color);
     color: var(--text-primary);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 
-.darkTheme .forProfitManageSubscriptionButton:hover {
+.darkTheme .manageSubscriptionButton:hover {
     border-color: rgba(255, 255, 255, 0.5);
 }
 
@@ -2087,4 +2087,37 @@
     background: var(--donate-button-bg);
     color: white;
     border-color: rgba(255, 255, 255, 0.5);
-} 
+}
+
+.nonProfitSubscriptionContainer {
+    margin-top: 1.5rem;
+}
+
+.nonProfitSubscriptionSection {
+    /* Remove the top margin and padding since it's now in its own box */
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.nonProfitSubscriptionTitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+}
+
+.nonProfitSubscriptionDescription {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+/* Add this media query to make it look good on mobile */
+@media (max-width: 768px) {
+    .nonProfitSubscriptionContainer {
+        width: 100%;
+    }
+}

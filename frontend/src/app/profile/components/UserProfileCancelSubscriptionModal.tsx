@@ -5,13 +5,11 @@ import {cancelSubscription} from '@/src/app/stripe/services/cancelSubscriptionAp
 interface UserProfileCancelSubscriptionModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onSuccess?: (message: string) => void;
 }
 
 const UserProfileCancelSubscriptionModal: React.FC<UserProfileCancelSubscriptionModalProps> = ({
                                                                                                    isOpen,
-                                                                                                   onClose,
-                                                                                                   onSuccess
+                                                                                                   onClose
                                                                                                }) => {
     const [isCancelling, setIsCancelling] = useState(false);
     const [cancelResult, setCancelResult] = useState<{ success: boolean; message: string } | null>(null);
@@ -23,9 +21,6 @@ const UserProfileCancelSubscriptionModal: React.FC<UserProfileCancelSubscription
         try {
             const message = await cancelSubscription();
             setCancelResult({success: true, message});
-            if (onSuccess) {
-                onSuccess(message);
-            }
         } catch (error) {
             console.error('Error canceling subscription:', error);
             const errorMessage = error instanceof Error ? error.message : 'Failed to cancel subscription. Please try again later.';
