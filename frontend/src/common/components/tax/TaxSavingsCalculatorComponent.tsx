@@ -155,7 +155,8 @@ const TaxSavingsCalculatorComponent: React.FC<TaxSavingsCalculatorProps> = ({cla
                             {formatCurrency(savingsResult.annualFoodWasteCost)}
                         </div>
                         <div className={styles.resultDetail}>
-                            Based on ${DEFAULT_TAX_CALCULATOR_VALUES.avgCostPerLb.toFixed(2)}/lb
+                            Based on ${DEFAULT_TAX_CALCULATOR_VALUES.avgCostPerLb.toFixed(2)}/lb per 2023 findings from
+                            Feeding America
                         </div>
                     </div>
                 )}
