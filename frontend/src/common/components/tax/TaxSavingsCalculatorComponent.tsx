@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {
-  calculateDonationMatrix,
-  calculateTaxSavingsFromFoodWaste,
-  DEFAULT_TAX_CALCULATOR_VALUES
+    calculateDonationMatrix,
+    calculateTaxSavingsFromFoodWaste,
+    DEFAULT_TAX_CALCULATOR_VALUES
 } from '../../utils/taxCalculator';
 import styles from './TaxSavingsCalculator.module.css';
 
@@ -13,9 +13,9 @@ interface TaxSavingsCalculatorProps {
 type CalculationMethod = 'foodWaste' | 'percentage';
 
 const TaxSavingsCalculatorComponent: React.FC<TaxSavingsCalculatorProps> = ({className}) => {
-    const [taxableIncome, setTaxableIncome] = useState(50000);
+    const [taxableIncome, setTaxableIncome] = useState(100000);
     const [foodWaste, setFoodWaste] = useState(200);
-    const [donationPercentage, setDonationPercentage] = useState(5);
+    const [donationPercentage, setDonationPercentage] = useState(15);
     const [calculationMethod, setCalculationMethod] = useState<CalculationMethod>('foodWaste');
     const [savingsResult, setSavingsResult] = useState({
         savings: 0,
@@ -90,7 +90,7 @@ const TaxSavingsCalculatorComponent: React.FC<TaxSavingsCalculatorProps> = ({cla
                         type="range"
                         min="25000"
                         max="1000000"
-                        step="5000"
+                        step="1000"
                         value={taxableIncome}
                         onChange={(e) => setTaxableIncome(Number(e.target.value))}
                         className={styles.slider}
