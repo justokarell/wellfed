@@ -116,6 +116,14 @@ const Home: React.FC = () => {
           </p>
 
           <TaxSavingsCalculatorComponent/>
+
+          <div className={styles.taxDisclaimer}>
+            <p>
+              <strong>Disclaimer:</strong> This tool provides an estimate of potential tax savings from food donations.
+              Actual savings may vary. It does not constitute tax or legal advice. Please consult a tax
+              professional to understand how deductions apply to your situation.
+            </p>
+          </div>
         </div>
       </section>
       
