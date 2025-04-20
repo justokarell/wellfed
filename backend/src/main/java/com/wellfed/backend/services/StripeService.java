@@ -119,7 +119,8 @@ public class StripeService {
                     .setBillingAddressCollection(SessionCreateParams.BillingAddressCollection.REQUIRED)
                     .setAllowPromotionCodes(true)
                     .addAllPaymentMethodType(java.util.Arrays.asList(
-                            SessionCreateParams.PaymentMethodType.CARD
+                            SessionCreateParams.PaymentMethodType.CARD,
+                            SessionCreateParams.PaymentMethodType.US_BANK_ACCOUNT
                     ));
 
             // Create the checkout session with RequestOptions
