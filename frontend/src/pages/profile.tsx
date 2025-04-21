@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import NavBar from '../common/components/layout/NavBar';
 import Footer from '../common/components/layout/Footer';
 import styles from '../styles/UserProfile.module.css';
@@ -13,7 +13,15 @@ const Profile: React.FC = () => {
     const { currentUser, loading: authLoading, businessStatus } = useAuth();
     const router = useRouter();
 
-    // Show loading state until we have both auth and business status
+    // Handle authentication redirect
+    useEffect(() => {
+        if (!authLoading && !currentUser) {
+            router.replace('/login');
+        }
+    }, [currentUser, authLoading, router]);
+
+    // Show loading state or nothing while we determine if they can access the page
+    // This will prevent any content flash before redirect
     if (authLoading || !currentUser || businessStatus === null) {
         return (
             <div className={`${styles.container} ${isDarkMode ? styles.darkTheme : styles.lightTheme}`}>
@@ -24,12 +32,6 @@ const Profile: React.FC = () => {
                 <Footer />
             </div>  
         );
-    }
-
-    // Redirect to login if not authenticated
-    if (!currentUser) {
-        router.push('/login');
-        return null;
     }
 
     const profileContent = (
