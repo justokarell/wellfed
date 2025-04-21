@@ -56,7 +56,7 @@
 }
 
 .forProfitLabel {
-    font-size: 0.9375rem;
+    font-size: 1.1rem;
     text-align: left;
     white-space: normal;
     line-height: 1.2;
@@ -115,7 +115,7 @@
 }
 
 .nonProfitLabel {
-    font-size: 0.9375rem;
+    font-size: 1.0rem;
     text-align: left;
     white-space: normal;
     line-height: 1.2;
@@ -140,12 +140,12 @@
     }
 
     .nav {
-        flex-direction: row;
+        /* flex-direction: row; */
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         gap: 0.5rem;
-        margin-top: 4rem;
+        margin-top: 5rem;
         justify-content: center;
     }
 

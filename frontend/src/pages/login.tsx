@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
+import {useEffect, useState} from 'react';
+import {useRouter} from 'next/router';
 import dynamic from 'next/dynamic';
 import NavBar from '../common/components/layout/NavBar';
 import Footer from '../common/components/layout/Footer';
-import { useTheme } from '../context/ThemeContext';
-import { useAuth } from '../context/AuthContext';
+import {useTheme} from '../context/ThemeContext';
+import {useAuth} from '../context/AuthContext';
 import styles from '../styles/Signup.module.css';
 
 // Dynamically import only the auth logic
@@ -47,7 +47,7 @@ const Login = () => {
             <NavBar />
             <main className={styles.main}>
                 <div className={styles.loginFormContainer}>
-                    <h1 className={styles.title}>Welcome Back</h1>
+                    <h1 className={styles.title}>Welcome Back!</h1>
                     <p className={styles.subtitle}>Sign in to continue</p>
 
                     <LoginHandler formData={formData} setIsLoggingIn={setIsLoggingIn}>

@@ -1113,17 +1113,17 @@
     font-size: 1.2rem;
     line-height: 1;
     padding: 0;
-    transition: all 0.2s ease;
 }
 
 .forProfitExpandButton:hover {
-    background: rgba(var(--text-primary-rgb), 0.05);
-    border-color: var(--donate-button-bg);
+    background: transparent;
+    border-color: transparent;
     color: var(--donate-button-bg);
 }
 
 .forProfitChevron {
     transition: transform 0.2s ease;
+    font-size: 1.5rem;
 }
 
 .forProfitChevronUp {
@@ -1764,6 +1764,20 @@
         justify-content: center;
         align-items: center;
         height: 2.5rem; /* Consistent height */
+    }
+
+    /* Fix update profile button alignment on mobile */
+    .nonProfitUpdateButtonContainer {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        padding: 1rem;
+        box-sizing: border-box;
+    }
+
+    .nonProfitUpdateProfileButton {
+        width: 100%;
+        max-width: 200px;
     }
 }
 
