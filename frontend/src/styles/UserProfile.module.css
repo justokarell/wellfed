@@ -612,7 +612,7 @@
 
 
 .forProfitProfileTable {
-    width: 100%;
+    width: auto;
     min-width: 600px; /* Minimum width to ensure readability */
     border-collapse: collapse;
     background: var(--card-background);
@@ -622,9 +622,9 @@
 
 .forProfitProfileTable th,
 .forProfitProfileTable td {
-    padding: 0.75rem;
+    padding: 0;
     word-break: break-word;
-    white-space: normal;
+    width: auto;
 }
 
 /* Table header styling */
@@ -1131,23 +1131,25 @@
 }
 
 .forProfitDateColumn {
-    width: 18%;
-    min-width: 120px;
+    width: auto;
+    white-space: nowrap;
 }
 
 .forProfitOrgColumn {
-    width: 40%;
-    min-width: 150px;
+    width: auto;
+    min-width: 850px; /* Ensure a reasonable minimum width */
 }
 
 .forProfitValueColumn {
-    width: 16%;
-    min-width: 80px;
+    width: auto;
+    white-space: nowrap;
+    text-align: right;
 }
 
 .forProfitStatusColumn {
-    width: 20%;
-    min-width: 100px;
+    width: auto;
+    white-space: nowrap;
+    min-width: 200px; /* Ensure enough width for "Verified By Non Profit" */
 }
 
 .forProfitNestedTable {
@@ -1520,7 +1522,10 @@
     }
 
     .donationsTableContainer {
-        table-layout: auto;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+        padding-bottom: 10px; /* Add space for the scrollbar */
     }
 
     .forProfitInventoryContainer {
@@ -1529,6 +1534,7 @@
     }
 
     .forProfitProfileTable {
+        width: auto;
         min-width: 600px; /* Ensure table has minimum width to enable scrolling */
     }
 
@@ -1778,6 +1784,63 @@
     .nonProfitUpdateProfileButton {
         width: 100%;
         max-width: 200px;
+    }
+
+    /* Improve donation table on mobile */
+    .donationsTableContainer {
+        table-layout: auto;
+        overflow-x: auto;
+        width: auto;
+    }
+
+    /* Make the table take full width available on mobile */
+    .forProfitDonationsTable {
+        min-width: 600px; /* Ensure it's scrollable when viewport is smaller */
+        table-layout: auto; /* Allow table to size columns based on content */
+        width: 100%;
+    }
+
+    /* Dynamic column width based on content */
+    .forProfitDateColumn {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .forProfitOrgColumn {
+        width: auto;
+        min-width: 400px; /* Ensure enough space for long organization names */
+    }
+
+    .forProfitValueColumn {
+        width: auto;
+        white-space: nowrap;
+        text-align: right;
+    }
+
+    .forProfitStatusColumn {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    /* Ensure text isn't broken into multiple lines for column headers */
+    .forProfitProfileTable th {
+        white-space: nowrap;
+        padding: 0.75rem 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    /* Improve scrollability for mobile */
+    .donationsTableContainer {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+        padding-bottom: 10px; /* Add space for the scrollbar */
+    }
+    
+    /* Ensure rows have proper spacing */
+    .forProfitProfileTable td,
+    .forProfitProfileTable th {
+        padding: 12px 8px; /* Add some padding back for readability */
     }
 }
 
