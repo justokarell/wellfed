@@ -218,7 +218,6 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                     <th className={styles.forProfitOrgColumn}>Organization</th>
                     <th className={styles.forProfitValueColumn}>Total Value</th>
                     <th className={styles.forProfitStatusColumn}>Status</th>
-                    {/* {showActions && <th className={styles.forProfitDeleteColumn}></th>} */}
                 </tr>
                 </thead>
                 <tbody>
