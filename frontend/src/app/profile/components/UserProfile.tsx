@@ -3,6 +3,7 @@ import {useAuth} from '@/src/context/AuthContext';
 import {useTheme} from '@/src/context/ThemeContext';
 import styles from '@/src/styles/UserProfile.module.css';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import ProfileSidebar from './ProfileSidebar';
 import {BusinessStatus} from '@/src/types/BusinessStatus';
 import {InventoryItem} from '../types/InventoryItemType';
@@ -31,7 +32,16 @@ interface UserProfileProps {
 const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
     const {currentUser} = useAuth();
     const {isDarkMode} = useTheme();
-    const [activeTab, setActiveTab] = useState('overview');
+    const router = useRouter();
+    const { tab, ein, name, address } = router.query;
+    const [activeTab, setActiveTab] = useState(tab as string || 'overview');
+
+    // Set the tab from URL query parameter on initial load
+    useEffect(() => {
+        if (tab) {
+            setActiveTab(tab as string);
+        }
+    }, [tab]);
 
     // For-profit state
     const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
@@ -331,7 +341,11 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                         />
                     );
                 case 'postDonation':
-                    return <PostDonationTab/>;
+                    return <PostDonationTab 
+                              ein={ein as string} 
+                              name={name as string} 
+                              address={address as string} 
+                           />;
                 default:
                     return renderForProfitOverview();
             }

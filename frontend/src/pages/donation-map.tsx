@@ -234,8 +234,8 @@ const DonateMap = () => {
                           <div className={styles.postDonationWrapper}>
                             <Link
                                 href={selectedLocation
-                                    ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
-                                    : '/post-donation'
+                                    ? `/profile?tab=postDonation&ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
+                                    : '/profile?tab=postDonation'
                                 }
                                 className={`${styles.postDonationButton} ${!canPostDonationToLocation(selectedLocation) ? styles.disabled : ''}`}
                                 onClick={(e) => {
@@ -336,8 +336,8 @@ const DonateMap = () => {
                 {isMobile && canPostDonations && (
                     <Link
                         href={selectedLocation
-                            ? `/post-donation?ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
-                            : '/post-donation'
+                            ? `/profile?tab=postDonation&ein=${selectedLocation.ein}&name=${encodeURIComponent(selectedLocation.name)}&address=${encodeURIComponent(selectedLocation.address)}`
+                            : '/profile?tab=postDonation'
                         }
                         className={`${styles.floatingPostDonation} ${selectedLocation && !canPostDonationToLocation(selectedLocation) ? styles.disabled : ''}`}
                         onClick={(e) => {

@@ -25,6 +25,12 @@ interface DonationItemRowProps extends React.PropsWithChildren {
     onInputChange: (id: number, field: keyof DonationItem, value: string | number) => void;
 }
 
+interface PostDonationTabProps {
+    ein?: string;
+    name?: string;
+    address?: string;
+}
+
 const DonationItemRow = memo(({item, onInputChange}: DonationItemRowProps) => (
     <tr>
         <td>
@@ -68,7 +74,7 @@ const DonationItemRow = memo(({item, onInputChange}: DonationItemRowProps) => (
 
 DonationItemRow.displayName = 'DonationItemRow';
 
-const PostDonationTab: React.FC = () => {
+const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: nameProp, address: addressProp }) => {
     // 1. First all the hooks from external libraries/contexts
     const {isDarkMode} = useTheme();
     const {businessStatus, loading: authLoading, currentUser} = useAuth();
@@ -98,12 +104,12 @@ const PostDonationTab: React.FC = () => {
     const [selectedState, setSelectedState] = useState('');
     const [searchOrgName, setSearchOrgName] = useState('');
     const [selectedOrgName, setSelectedOrgName] = useState(
-        typeof nameFromUrl === 'string' ? decodeURIComponent(nameFromUrl) : ''
+        nameProp || (typeof nameFromUrl === 'string' ? decodeURIComponent(nameFromUrl) : '')
     );
     const [address, setAddress] = useState(
-        typeof addressFromUrl === 'string' ? decodeURIComponent(addressFromUrl) : ''
+        addressProp || (typeof addressFromUrl === 'string' ? decodeURIComponent(addressFromUrl) : '')
     );
-    const [ein, setEin] = useState(einFromUrl as string || '');
+    const [ein, setEin] = useState(einProp || einFromUrl as string || '');
 
     // 3. Then all useEffect hooks
     // Handle authentication redirect
