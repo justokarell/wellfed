@@ -1,5 +1,5 @@
 import React from 'react';
-import {FaBoxOpen, FaCheckCircle, FaHistory, FaHome, FaHourglassHalf} from 'react-icons/fa';
+import {FaBoxOpen, FaCheckCircle, FaDonate, FaHistory, FaHome, FaHourglassHalf} from 'react-icons/fa';
 import {BusinessStatus} from '@/src/types/BusinessStatus';
 import styles from '@/src/styles/ProfileSidebar.module.css';
 
@@ -32,7 +32,8 @@ const ProfileSidebar: React.FC<ProfileSidebar2Props> = ({activeTab, onTabChange,
             return [
                 {label: 'Overview', id: 'overview', icon: <FaHome/>},
                 {label: 'Inventory', id: 'inventory', icon: <FaBoxOpen/>},
-                {label: 'Donation History', id: 'donations', icon: <FaHistory/>}
+                {label: 'Donation History', id: 'donations', icon: <FaHistory/>},
+                {label: 'Post Donation', id: 'postDonation', icon: <FaDonate/>}
             ];
         }
     };

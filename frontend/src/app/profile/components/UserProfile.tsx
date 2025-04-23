@@ -14,6 +14,7 @@ import InventoryTab from './InventoryTab';
 import DonationsTab from './DonationsTab';
 import {PendingReceiptsTab} from '@/src/app/profile/components/PendingReceiptsTab';
 import {CompletedReceiptsTab} from '@/src/app/profile/components/CompletedReceiptsTab';
+import PostDonationTab from './PostDonationTab';
 import {fetchPendingReceipts} from '@/src/app/profile/services/fetchPendingReceiptsApi';
 import {fetchCompletedReceipts} from '@/src/app/profile/services/fetchCompletedReceiptsApi';
 import Toast from '@/src/common/components/layout/Toast';
@@ -329,6 +330,8 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                             totalValue={totalValue}
                         />
                     );
+                case 'postDonation':
+                    return <PostDonationTab/>;
                 default:
                     return renderForProfitOverview();
             }
@@ -587,9 +590,12 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
 
                                 {!isNonProfit && (
                                     <div className={styles.forProfitProfileActions}>
-                                        <Link href="/post-donation" className={styles.forProfitDonateButton}>
+                                        <button
+                                            onClick={() => setActiveTab('postDonation')}
+                                            className={styles.forProfitDonateButton}
+                                        >
                                             Post New Donation
-                                        </Link>
+                                        </button>
                                         <Link href="/donation-map" className={styles.forProfitMapButton}>
                                             Donation Map
                                         </Link>

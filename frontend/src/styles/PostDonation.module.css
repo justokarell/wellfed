@@ -79,7 +79,8 @@
     z-index: 2;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 8rem 2rem 2rem;
+    padding: 1rem 1rem 2rem;
+    width: 100%;
 }
 
 .header {
@@ -195,6 +196,7 @@
 }
 
 .submitButton:hover {
+    background: var(--button-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
@@ -275,7 +277,7 @@
     
     /* Adjust content padding */
     .content {
-        padding: 6rem 1rem 2rem;
+        padding: 1rem;
     }
     
     /* Center section titles on mobile */
@@ -477,14 +479,16 @@
     grid-template-columns: 0.8fr 1.2fr;
     gap: 2rem;
     margin-bottom: 2rem;
+    margin-top: 0;
+    margin-left: -20px;
 }
 
 .section {
     background: var(--section-background);
     border-radius: 12px;
     border: 1px solid var(--border-color);
-    padding: 2rem;
-    margin-bottom: 2rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
     transition: all 0.3s ease;
     box-shadow: 0 8px 20px var(--card-shadow);
 }
@@ -500,7 +504,7 @@
     font-size: 1.25rem;
     color: var(--text-primary);
     font-weight: 600;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -524,7 +528,7 @@
 .orDivider {
     position: relative;
     text-align: center;
-    margin: 1.5rem 0;
+    margin: 1.25rem 0;
 }
 
 .orDivider::before,
@@ -546,7 +550,7 @@
 }
 
 .orText {
-    background: var(--input-background);
+    background: var(--section-background);
     color: var(--text-secondary);
     padding: 0 1rem;
     font-size: 0.875rem;
@@ -554,8 +558,8 @@
 }
 
 .selectedOrgSection {
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
     border-top: 1px solid var(--border-color);
 }
 
@@ -563,11 +567,11 @@
     font-size: 1rem;
     color: var(--text-primary);
     font-weight: 500;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
 }
 
 .readOnlyField {
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
 }
 
 .readOnlyField label {
@@ -592,7 +596,7 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
 .sectionTitleWithButton .submitButton {
@@ -602,6 +606,7 @@
 @media (max-width: 1024px) {
     .mainLayout {
         grid-template-columns: 1fr;
+        margin-left: 0;
     }
 }
 
@@ -744,6 +749,35 @@
 
 .darkTheme .table tbody tr:hover {
     background-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Styling for autocomplete components - targeting wrapper div instead */
+.einAutocompleteContainer,
+.orgNameAutocompleteContainer {
+    width: 100%;
+    position: relative;
+}
+
+/* These are the styles for the dropdown which will be applied in component's CSS */
+.autocompleteDropdown {
+    background: var(--input-background);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.autocompleteSuggestion {
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    color: var(--text-primary);
+}
+
+.autocompleteSuggestion:hover {
+    background: rgba(var(--text-primary-rgb), 0.05);
 }
 
 .subscriptionRequired {
