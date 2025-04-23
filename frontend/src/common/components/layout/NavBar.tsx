@@ -20,10 +20,6 @@ const NavBar: React.FC<NavBarProps> = ({ isHomePage = false }) => {
   const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const canPostDonations =
-    (businessStatus !== BusinessStatus.NON_PROFIT_VERIFIED && 
-     businessStatus !== BusinessStatus.NON_PROFIT_UNVERIFIED);
-
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 50) {
@@ -63,9 +59,6 @@ const NavBar: React.FC<NavBarProps> = ({ isHomePage = false }) => {
 
         <div className={styles.navLinks}>
           <Link href="/donation-map" className={styles.link}>Donation Map</Link>
-          {canPostDonations && (
-            <Link href="/post-donation" className={styles.link}>Post Donation</Link>
-          )}
           <Link href="/about-us" className={styles.link}>About Us</Link>
           <Link href="/faq" className={styles.link}>FAQ</Link>
           <div
@@ -147,11 +140,6 @@ const NavBar: React.FC<NavBarProps> = ({ isHomePage = false }) => {
         <Link href="/donation-map" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
           Donation Map
         </Link>
-        {canPostDonations && (
-          <Link href="/post-donation" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
-            Post Donation
-          </Link>
-        )}
         <Link href="/about-us" className={styles.mobileMenuItem} onClick={toggleMobileMenu}>
           About Us
         </Link>
