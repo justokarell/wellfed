@@ -52,7 +52,7 @@ export const PendingReceiptsTab: React.FC<PendingReceiptsProps> = ({
 
             {/* Desktop table view */}
             <div className={styles.donationsTableContainer} style={{ display: isMobile ? 'none' : 'block' }}>
-                <table className={styles.forProfitProfileTable}>
+                <table className={styles.nonProfitReceiptTable}>
                     <thead>
                         <tr>
                             <th>Donor</th>

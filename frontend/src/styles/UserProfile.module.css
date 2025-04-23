@@ -1226,15 +1226,50 @@
 }
 
 /* Non-Profit Specific Table Styles */
-.nonProfitReceiptsTable {
+.nonProfitReceiptTable {
     width: 100%;
     border-collapse: collapse;
-    text-align: left;
+    border-spacing: 0;
+    margin-bottom: 1rem;
+    background: var(--card-background);
+    border-radius: 8px;
+    overflow: hidden;
 }
 
-.nonProfitReceiptRow {
-    cursor: pointer;
-    transition: background-color 0.2s;
+.nonProfitReceiptTable th,
+.nonProfitReceiptTable td {
+    padding: 1rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.nonProfitReceiptTable th {
+    font-weight: 600;
+}
+
+.nonProfitReceiptTable thead tr {
+    background-clip: padding-box;
+}
+
+.nonProfitReceiptTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.nonProfitReceiptTable tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Receipt table column distribution */
+.nonProfitReceiptTable th:nth-child(1),
+.nonProfitReceiptTable td:nth-child(1) {
+    width: 30%; /* Donor name column */
+}
+
+.nonProfitReceiptTable th:nth-child(2),
+.nonProfitReceiptTable td:nth-child(2) {
+    width: 20%; /* Date column */
 }
 
 .nonProfitDonationInstructionsInput {
@@ -1249,6 +1284,18 @@
     resize: vertical;
     min-height: 120px;
     line-height: 1.5;
+}
+
+.nonProfitReceiptTable th:nth-child(3),
+.nonProfitReceiptTable td:nth-child(3) {
+    width: 20%; /* Amount column */
+    text-align: right;
+}
+
+.nonProfitReceiptTable th:nth-child(4),
+.nonProfitReceiptTable td:nth-child(4) {
+    width: 30%; /* Action column */
+    text-align: center;
 }
 
 /* Toggle Switch Styles */
