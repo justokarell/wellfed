@@ -356,7 +356,6 @@
 .spinner {
     width: 40px;
     height: 40px;
-    border: 3px solid var(--background-secondary);
     border-top-color: var(--accent-color);
     border-radius: 50%;
     animation: spin 1s linear infinite;
@@ -460,7 +459,7 @@
 }
 
 .forProfitMapButton {
-    background: var(--map-button-bg, #2c7fb8);
+    background: #2c7fb8;
     padding: 0.5rem 1.5rem;
     color: white;
     border: none;
@@ -472,7 +471,7 @@
 }
 
 .forProfitMapButton:hover {
-    background: var(--map-button-hover, #1b6698);
+    background: #1b6698;
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
@@ -720,7 +719,6 @@
 }
 
 .nonProfitWelcomeBox {
-    background: var(--background-secondary);
     border-radius: 8px;
     margin-bottom: 2rem;
 }
@@ -951,8 +949,6 @@
     overflow-x: auto;
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
-    margin-top: 1rem;
-    width: 100%;
     position: relative;
     background: var(--card-background);
     border-radius: 8px;
@@ -978,12 +974,10 @@
 }
 
 .table th {
-    background: var(--background-secondary);
     font-weight: 600;
 }
 
 .table tr:hover {
-    background: var(--background-secondary);
 }
 
 /* For-Profit Specific Table Styles */
@@ -995,12 +989,11 @@
 }
 
 .forProfitExpandedRow {
-    background-color: var(--background-secondary);
 }
 
 .forProfitExpandedContent {
     padding: 1.5rem;
-    background-color: var(--card-background-lighter, rgba(var(--text-primary-rgb), 0.02));
+    background-color: var(rgba(var(--text-primary-rgb), 0.02));
     border-radius: 8px;
     width: 100%;
 }
@@ -1709,7 +1702,6 @@
     }
 
     .exportSection {
-        display: auto;
         margin-left: 22rem;
         align-items: center;
     }
@@ -1965,7 +1957,6 @@
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.2s, transform 0.1s;
-    background-color: var(--background-secondary);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
 }
@@ -2197,4 +2188,45 @@
     .nonProfitSubscriptionContainer {
         width: 100%;
     }
+}
+
+/* Inventory table layout */
+.forProfitInventoryContainer .forProfitProfileTable {
+    width: 100%;
+    table-layout: auto;
+}
+
+/* When not in edit mode - two equal columns */
+.forProfitInventoryContainer .forProfitProfileTable th:first-child,
+.forProfitInventoryContainer .forProfitProfileTable td:first-child {
+    width: auto;
+}
+
+.forProfitInventoryContainer .forProfitProfileTable th:nth-child(2),
+.forProfitInventoryContainer .forProfitProfileTable td:nth-child(2) {
+    width: auto;
+    text-align: center;
+}
+
+/* When in edit mode - 45/45/10 split */
+.forProfitInventoryContainer .forProfitProfileTable th:first-child:not(:only-of-type):not(:last-of-type),
+.forProfitInventoryContainer .forProfitProfileTable td:first-child:not(:only-of-type):not(:last-of-type) {
+    width: 45%;
+}
+
+.forProfitInventoryContainer .forProfitProfileTable th:nth-child(2):not(:last-child),
+.forProfitInventoryContainer .forProfitProfileTable td:nth-child(2):not(:last-child) {
+    width: 45%;
+    text-align: center;
+}
+
+.forProfitInventoryContainer .forProfitProfileTable th:last-child:nth-child(3),
+.forProfitInventoryContainer .forProfitProfileTable td:last-child:nth-child(3) {
+    width: 10%;
+    text-align: center;
+}
+
+/* Style for delete button column */
+.forProfitInventoryContainer .deleteCell {
+    text-align: center;
 }
