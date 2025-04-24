@@ -789,7 +789,10 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                                 {!isNonProfit && (
                                     <div className={styles.forProfitProfileActions}>
                                         <button
-                                            onClick={() => setActiveTab('postDonation')}
+                                            onClick={() => {
+                                                setSelectedDonationItems(null);
+                                                setActiveTab('postDonation');
+                                            }}
                                             className={styles.forProfitDonateButton}
                                         >
                                             Post New Donation
