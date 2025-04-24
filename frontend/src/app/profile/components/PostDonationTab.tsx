@@ -14,6 +14,7 @@ import {InventoryItemAutocomplete} from '@/src/app/donate/components/InventoryIt
 import {BusinessStatus} from '@/src/types/BusinessStatus';
 import BulkValidationModal from '@/src/common/components/BulkValidationModal';
 import {DonationHistory} from '../types/DonationHistoryType';
+import {DonationItem as DonationHistoryItem} from '../types/DonationItemType';
 import PostDonationConfirmValidationModal from './PostDonationConfirmValidationModal';
 
 interface DonationItem {
@@ -32,6 +33,7 @@ interface PostDonationTabProps {
     ein?: string;
     name?: string;
     address?: string;
+    donationItems?: DonationHistoryItem[];
     onDonationSubmitted?: () => void;
 }
 
@@ -78,7 +80,13 @@ const DonationItemRow = memo(({item, onInputChange}: DonationItemRowProps) => (
 
 DonationItemRow.displayName = 'DonationItemRow';
 
-const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: nameProp, address: addressProp, onDonationSubmitted }) => {
+const PostDonationTab: React.FC<PostDonationTabProps> = ({
+                                                             ein: einProp,
+                                                             name: nameProp,
+                                                             address: addressProp,
+                                                             donationItems,
+                                                             onDonationSubmitted
+                                                         }) => {
     // 1. First all the hooks from external libraries/contexts
     const {isDarkMode} = useTheme();
     const {businessStatus, loading: authLoading, currentUser} = useAuth();
@@ -96,14 +104,40 @@ const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: n
         isVisible: false
     });
 
-    const [items, setItems] = useState<DonationItem[]>([
-        ...Array(10).fill(null).map((_, index) => ({
+    // Initialize items based on donationItems prop if available
+    const [items, setItems] = useState<DonationItem[]>(() => {
+        if (donationItems && donationItems.length > 0) {
+            // Map donation items to the format expected by this component
+            const prepopulatedItems = donationItems.map((item, index) => ({
+                id: index,
+                itemName: item.itemName,
+                quantity: Number(item.quantity),
+                costPerItem: parseFloat(item.unitCostAtDonation)
+            }));
+
+            // If we have fewer than 10 items, add empty rows to reach 10 total
+            if (prepopulatedItems.length < 10) {
+                const emptyRows = Array(10 - prepopulatedItems.length).fill(null).map((_, index) => ({
+                    id: prepopulatedItems.length + index,
+                    itemName: '',
+                    quantity: 0,
+                    costPerItem: 0
+                }));
+
+                return [...prepopulatedItems, ...emptyRows];
+            }
+
+            return prepopulatedItems;
+        }
+
+        // Default empty rows
+        return Array(10).fill(null).map((_, index) => ({
             id: index,
             itemName: '',
             quantity: 0,
             costPerItem: 0
-        }))
-    ]);
+        }));
+    });
 
     const [selectedState, setSelectedState] = useState('');
     const [searchOrgName, setSearchOrgName] = useState('');

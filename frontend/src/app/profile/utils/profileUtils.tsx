@@ -74,6 +74,7 @@ interface DonationsTableProps {
     onViewAll?: () => void;
     onBulkValidationSuccess?: (ids: string[], status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED') => void;
     onBulkDeleteSuccess?: (ids: string[]) => void;
+    onDonateAgain?: (donation: DonationHistory) => void;
 }
 
 /**
@@ -94,7 +95,8 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                                                                   showActions = false,
                                                                   onViewAll,
                                                                   onBulkValidationSuccess,
-                                                                  onBulkDeleteSuccess
+                                                                  onBulkDeleteSuccess,
+                                                                  onDonateAgain
                                                               }) => {
     const displayDonations = limit ? donations.slice(0, limit) : donations;
     const [showBulkValidationModal, setShowBulkValidationModal] = useState(false);
@@ -218,6 +220,7 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                     <th className={styles.forProfitOrgColumn}>Organization</th>
                     <th className={styles.forProfitValueColumn}>Total Value</th>
                     <th className={styles.forProfitStatusColumn}>Status</th>
+                    {limit && onDonateAgain && <th className={styles.forProfitActionColumn}>Actions</th>}
                 </tr>
                 </thead>
                 <tbody>
@@ -257,6 +260,16 @@ export const DonationsTable: React.FC<DonationsTableProps> = ({
                             <td className={styles.forProfitVerificationCell}>
                                 {getVerificationIcon(donation.verificationStatus, true)}
                             </td>
+                            {limit && onDonateAgain && (
+                                <td className={styles.forProfitActionCell}>
+                                    <button
+                                        className={styles.forProfitDonateAgainButton}
+                                        onClick={() => onDonateAgain(donation)}
+                                    >
+                                        Donate Again
+                                    </button>
+                                </td>
+                            )}
                         </tr>
                         {expandedRows.includes(donation.extId) && (
                             <tr className={styles.forProfitExpandedRow}>

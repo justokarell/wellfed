@@ -1272,20 +1272,6 @@
     width: 20%; /* Date column */
 }
 
-.nonProfitDonationInstructionsInput {
-    width: 100%;
-    padding: 0.875rem 1rem;
-    border: 1px solid rgba(var(--text-primary-rgb), 0.12);
-    border-radius: 8px;
-    font-size: 0.9375rem;
-    background: var(--card-background);
-    color: var(--text-primary);
-    transition: all 0.2s ease;
-    resize: vertical;
-    min-height: 120px;
-    line-height: 1.5;
-}
-
 .nonProfitReceiptTable th:nth-child(3),
 .nonProfitReceiptTable td:nth-child(3) {
     width: 20%; /* Amount column */
@@ -2276,4 +2262,46 @@
 /* Style for delete button column */
 .forProfitInventoryContainer .deleteCell {
     text-align: center;
+}
+
+/* Donate Again button styles */
+.forProfitActionColumn {
+    width: 130px;
+    min-width: 130px;
+    text-align: center;
+}
+
+.forProfitActionCell {
+    text-align: center;
+}
+
+.forProfitDonateAgainButton {
+    padding: 0.5rem 0.75rem;
+    background-color: var(--donate-button-bg);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+    display: inline-block;
+    width: auto;
+}
+
+.forProfitDonateAgainButton:hover {
+    background-color: var(--donate-button-hover);
+}
+
+@media (max-width: 768px) {
+    .forProfitActionColumn {
+        width: 120px;
+        min-width: 120px;
+    }
+
+    .forProfitDonateAgainButton {
+        padding: 0.4rem 0.5rem;
+        font-size: 0.75rem;
+    }
 }

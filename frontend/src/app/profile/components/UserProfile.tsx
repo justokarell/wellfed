@@ -3,7 +3,7 @@ import {useAuth} from '@/src/context/AuthContext';
 import {useTheme} from '@/src/context/ThemeContext';
 import styles from '@/src/styles/UserProfile.module.css';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
+import {useRouter} from 'next/router';
 import ProfileSidebar from './ProfileSidebar';
 import {BusinessStatus} from '@/src/types/BusinessStatus';
 import {InventoryItem} from '../types/InventoryItemType';
@@ -116,6 +116,8 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
     // Add these new states
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [isCancelling, setIsCancelling] = useState(false);
+
+    const [selectedDonationItems, setSelectedDonationItems] = useState<DonationHistory | null>(null);
 
     const isNonProfit = businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
         businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED;
@@ -446,6 +448,14 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
         return emailsChanged || instructionsChanged || currentlyAcceptingDonationsChanged;
     }, [ccInputs, donationInstructions, isCurrentlyAcceptingDonations, initialValues]);
 
+    // Add a handler function for the "Donate Again" button before renderMainContent
+    const handleDonateAgain = useCallback((donation: DonationHistory) => {
+        // Store the selected donation for prefill
+        setSelectedDonationItems(donation);
+        // Switch to the post donation tab
+        setActiveTab('postDonation');
+    }, []);
+
     // Render main content based on active tab and business status
     const renderMainContent = () => {
         if (isNonProfit) {
@@ -498,11 +508,16 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                         />
                     );
                 case 'postDonation':
-                    return <PostDonationTab 
-                              ein={ein as string} 
-                              name={name as string} 
-                              address={address as string}
-                              onDonationSubmitted={onDonationChange}
+                    return <PostDonationTab
+                        ein={ein as string || (selectedDonationItems?.ein || '')}
+                        name={name as string || (selectedDonationItems?.exemptOrgName || '')}
+                        address={address as string || ''}
+                        donationItems={selectedDonationItems?.donationItems}
+                        onDonationSubmitted={() => {
+                            // Clear the selected donation items after submission
+                            setSelectedDonationItems(null);
+                            onDonationChange();
+                        }}
                            />;
                 default:
                     return renderForProfitOverview();
@@ -592,6 +607,7 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                             // Invalidate the cache when deletions occur
                             onDonationChange();
                         }}
+                        onDonateAgain={handleDonateAgain}
                     />
                 )}
             </div>
