@@ -128,7 +128,7 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
                             ? 'PENDING_EMAIL' 
                             : 'PENDING_NONPROFIT'
                 );
-                setTimeout(() => onHide(), 1500);
+                // setTimeout(() => onHide(), 1500);
             } else {
                 setStatusMessage({
                     text: response.message || 'Failed to send verification request',

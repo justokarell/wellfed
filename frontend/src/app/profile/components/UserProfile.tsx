@@ -29,6 +29,24 @@ interface UserProfileProps {
     businessStatus: BusinessStatus;
 }
 
+// Simple cache structure to store both overview and page data
+interface DonationCache {
+    overview: {
+        donations: DonationHistory[];
+        totalItems: number;
+        uniqueOrganizations: number;
+        totalValue: string;
+        totalPages: number;
+    } | null;
+    pages: Record<number, {
+        donations: DonationHistory[];
+        totalItems: number;
+        uniqueOrganizations: number;
+        totalValue: string;
+        totalPages: number;
+    }>;
+}
+
 const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
     const {currentUser} = useAuth();
     const {isDarkMode} = useTheme();
@@ -47,7 +65,13 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
     const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
     const [inventoryLoading, setInventoryLoading] = useState(true);
     const [inventoryError, setInventoryError] = useState<string | null>(null);
-    const donationCache = useRef<Record<number, DonationHistory[]>>({});
+    
+    // Cache for donations data - simple structure, no expiration
+    const donationCache = useRef<DonationCache>({
+        overview: null,
+        pages: {}
+    });
+    
     const [donations, setDonations] = useState<DonationHistory[]>([]);
     const [donationHistoryLoading, setDonationHistoryLoading] = useState(true);
     const [donationHistoryError, setDonationHistoryError] = useState<string | null>(null);
@@ -96,6 +120,96 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
     const isNonProfit = businessStatus === BusinessStatus.NON_PROFIT_VERIFIED ||
         businessStatus === BusinessStatus.NON_PROFIT_UNVERIFIED;
 
+    // Replace the entire tab switching effect with a proper caching approach
+    useEffect(() => {
+        // Only handle for-profit tabs
+        if (isNonProfit) return;
+        
+        if (activeTab === 'donations') {
+            
+            // Check if we have cached data for this page
+            if (donationCache.current.pages[currentPage]) {
+                // Use cached data
+                const pageData = donationCache.current.pages[currentPage];
+                setDonations(pageData.donations);
+                setTotalPages(pageData.totalPages);
+                setTotalDonations(pageData.totalItems);
+                setUniqueOrganizations(pageData.uniqueOrganizations);
+                setTotalValue(pageData.totalValue);
+                setDonationHistoryLoading(false);
+            } else {
+                // No cached data, fetch from backend
+                const loadDonationHistory = async () => {
+                    try {
+                        setDonationHistoryLoading(true);
+                        const response = await fetchDonationHistory(currentPage);
+                        
+                        // Update cache
+                        donationCache.current.pages[currentPage] = {
+                            donations: response.donations,
+                            totalItems: response.totalItems,
+                            uniqueOrganizations: response.uniqueOrganizations,
+                            totalValue: response.totalValue,
+                            totalPages: response.totalPages
+                        };
+                        
+                        setDonations(response.donations);
+                        setTotalPages(response.totalPages);
+                        setTotalDonations(response.totalItems);
+                        setUniqueOrganizations(response.uniqueOrganizations);
+                        setTotalValue(response.totalValue);
+                    } catch (err) {
+                        setDonationHistoryError('Failed to load donation history');
+                    } finally {
+                        setDonationHistoryLoading(false);
+                    }
+                };
+                
+                loadDonationHistory();
+            }
+        } else if (activeTab === 'overview') {
+            
+            // Check if we have cached overview data
+            if (donationCache.current.overview) {
+                // Use cached data
+                const overviewData = donationCache.current.overview;
+                setRecentDonations(overviewData.donations);
+                setTotalDonations(overviewData.totalItems);
+                setUniqueOrganizations(overviewData.uniqueOrganizations);
+                setTotalValue(overviewData.totalValue);
+                setRecentDonationsLoading(false);
+            } else {
+                // No cached data, fetch from backend
+                const loadRecentDonations = async () => {
+                    try {
+                        setRecentDonationsLoading(true);
+                        const response = await fetchDonationHistory(0, 3);
+                        
+                        // Update cache
+                        donationCache.current.overview = {
+                            donations: response.donations,
+                            totalItems: response.totalItems,
+                            uniqueOrganizations: response.uniqueOrganizations,
+                            totalValue: response.totalValue,
+                            totalPages: response.totalPages
+                        };
+                        
+                        setRecentDonations(response.donations);
+                        setTotalDonations(response.totalItems);
+                        setUniqueOrganizations(response.uniqueOrganizations);
+                        setTotalValue(response.totalValue);
+                    } catch (err) {
+                        setRecentDonationsError('Failed to load recent donations');
+                    } finally {
+                        setRecentDonationsLoading(false);
+                    }
+                };
+                
+                loadRecentDonations();
+            }
+        }
+    }, [activeTab, currentPage, isNonProfit]);
+
     // Load appropriate data based on business status
     useEffect(() => {
         if (isNonProfit) {
@@ -131,23 +245,6 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                 }
             };
             loadForProfitData();
-
-            // Load recent donations for overview
-            const loadRecentDonations = async () => {
-                try {
-                    setRecentDonationsLoading(true);
-                    const response = await fetchDonationHistory(0, 3);
-                    setRecentDonations(response.donations);
-                    setTotalDonations(response.totalItems);
-                    setUniqueOrganizations(response.uniqueOrganizations);
-                    setTotalValue(response.totalValue);
-                } catch (err) {
-                    setRecentDonationsError('Failed to load recent donations');
-                } finally {
-                    setRecentDonationsLoading(false);
-                }
-            };
-            loadRecentDonations();
         }
     }, [isNonProfit, pendingPage, completedPage]);
 
@@ -180,29 +277,6 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
         }
     }, [isNonProfit, businessStatus]);
 
-    // Add this effect after the existing useEffect blocks
-    useEffect(() => {
-        if (!isNonProfit && activeTab === 'donations') {
-            const loadDonationHistory = async () => {
-                try {
-                    setDonationHistoryLoading(true);
-                    const response = await fetchDonationHistory(currentPage);
-                    setDonations(response.donations);
-                    setTotalPages(response.totalPages);
-                    setTotalDonations(response.totalItems);
-                    setUniqueOrganizations(response.uniqueOrganizations);
-                    setTotalValue(response.totalValue);
-                } catch (err) {
-                    setDonationHistoryError('Failed to load donation history');
-                } finally {
-                    setDonationHistoryLoading(false);
-                }
-            };
-
-            loadDonationHistory();
-        }
-    }, [isNonProfit, activeTab, currentPage]);
-
     const formatMemberSince = (timestamp: number) => {
         return new Date(timestamp).toLocaleDateString('en-US', {
             month: 'long',
@@ -222,6 +296,81 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
     const handleDonationPageChange = useCallback((page: number) => {
         setCurrentPage(page);
     }, []);
+
+    // Add the cache clearing function
+    const clearCache = useCallback(() => {
+        donationCache.current = {
+            overview: null,
+            pages: {}
+        };
+    }, []);
+
+    // Fix the onDonationChange function to use clearCache
+    const onDonationChange = useCallback(() => {
+        
+        // Clear all cached data
+        clearCache();
+        
+        // Always refresh both overview and current donation page data
+        const refreshData = async () => {
+            try {
+                // First, refresh overview data
+                setRecentDonationsLoading(true);
+                const overviewResponse = await fetchDonationHistory(0, 3);
+                
+                donationCache.current.overview = {
+                    donations: overviewResponse.donations,
+                    totalItems: overviewResponse.totalItems,
+                    uniqueOrganizations: overviewResponse.uniqueOrganizations,
+                    totalValue: overviewResponse.totalValue,
+                    totalPages: overviewResponse.totalPages
+                };
+                
+                // Update UI if we're on the overview tab
+                if (activeTab === 'overview') {
+                    setRecentDonations(overviewResponse.donations);
+                    setTotalDonations(overviewResponse.totalItems);
+                    setUniqueOrganizations(overviewResponse.uniqueOrganizations);
+                    setTotalValue(overviewResponse.totalValue);
+                }
+            } catch (err) {
+                setRecentDonationsError('Failed to refresh overview data');
+            } finally {
+                if (activeTab === 'overview') {
+                    setRecentDonationsLoading(false);
+                }
+            }
+            
+            // Next, refresh current page data if on donations tab
+            if (activeTab === 'donations') {
+                try {
+                    setDonationHistoryLoading(true);
+                    const pageResponse = await fetchDonationHistory(currentPage);
+                    
+                    donationCache.current.pages[currentPage] = {
+                        donations: pageResponse.donations,
+                        totalItems: pageResponse.totalItems,
+                        uniqueOrganizations: pageResponse.uniqueOrganizations,
+                        totalValue: pageResponse.totalValue,
+                        totalPages: pageResponse.totalPages
+                    };
+                    
+                    setDonations(pageResponse.donations);
+                    setTotalPages(pageResponse.totalPages);
+                    setTotalDonations(pageResponse.totalItems);
+                    setUniqueOrganizations(pageResponse.uniqueOrganizations);
+                    setTotalValue(pageResponse.totalValue);
+                } catch (err) {
+                    setDonationHistoryError('Failed to refresh donation history');
+                } finally {
+                    setDonationHistoryLoading(false);
+                }
+            }
+        };
+        
+        // Execute the refresh
+        refreshData();
+    }, [activeTab, currentPage, clearCache]);
 
     // Add these handlers for non-profit functionality
     const handleCcInputChange = (index: number, value: string) => {
@@ -338,13 +487,15 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                             totalPages={totalPages}
                             onPageChange={handleDonationPageChange}
                             totalValue={totalValue}
+                            onCacheInvalidated={onDonationChange}
                         />
                     );
                 case 'postDonation':
                     return <PostDonationTab 
                               ein={ein as string} 
                               name={name as string} 
-                              address={address as string} 
+                              address={address as string}
+                              onDonationSubmitted={onDonationChange}
                            />;
                 default:
                     return renderForProfitOverview();
@@ -417,12 +568,18 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                                 )
                             );
                             setSelectedDonations([]);
+                            
+                            // Invalidate the cache when validations occur
+                            onDonationChange();
                         }}
                         onBulkDeleteSuccess={(deletedDonationIds) => {
                             setRecentDonations(prevDonations =>
                                 prevDonations.filter(donation => !deletedDonationIds.includes(donation.extId))
                             );
                             setSelectedDonations([]);
+                            
+                            // Invalidate the cache when deletions occur
+                            onDonationChange();
                         }}
                     />
                 )}

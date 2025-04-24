@@ -18,6 +18,7 @@ interface DonationsTabProps {
     totalPages: number;
     onPageChange: (page: number) => void;
     totalValue: string;
+    onCacheInvalidated?: () => void;
 }
 
 const DonationsTab: React.FC<DonationsTabProps> = ({
@@ -27,7 +28,8 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     currentPage,
     totalPages,
     onPageChange,
-    totalValue = '0'
+    totalValue = '0',
+    onCacheInvalidated
 }) => {
     const [expandedRows, setExpandedRows] = useState<string[]>([]);
     const [exporting, setExporting] = useState(false);
@@ -171,6 +173,15 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         validatedDonationIds: string[], 
         status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED'
     ) => {
+        console.log('Bulk validation success, updating state and invalidating cache');
+        
+        // Notify parent component to invalidate cache first
+        if (onCacheInvalidated) {
+            console.log('Calling onCacheInvalidated to refresh data');
+            onCacheInvalidated();
+        }
+        
+        // Then update the local state
         setLocalDonations(prevDonations =>
             prevDonations.map(donation =>
                 validatedDonationIds.includes(donation.extId)
@@ -178,15 +189,24 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
                     : donation
             )
         );
-        setSelectedDonations([]); // Clear selections after successful validation
-    }, []);
+        setSelectedDonations([]);
+    }, [onCacheInvalidated]);
 
     const handleBulkDeleteSuccess = useCallback((deletedDonationIds: string[]) => {
+        console.log('Bulk delete success, updating state and invalidating cache');
+        
+        // Notify parent component to invalidate cache first
+        if (onCacheInvalidated) {
+            console.log('Calling onCacheInvalidated to refresh data');
+            onCacheInvalidated();
+        }
+        
+        // Then update the local state
         setLocalDonations(prevDonations =>
             prevDonations.filter(donation => !deletedDonationIds.includes(donation.extId))
         );
         setSelectedDonations([]);
-    }, []);
+    }, [onCacheInvalidated]);
 
     const isDeletable = (status: string) => {
         return status === 'UNVERIFIED' ||

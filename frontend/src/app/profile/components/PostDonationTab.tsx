@@ -32,6 +32,7 @@ interface PostDonationTabProps {
     ein?: string;
     name?: string;
     address?: string;
+    onDonationSubmitted?: () => void;
 }
 
 const DonationItemRow = memo(({item, onInputChange}: DonationItemRowProps) => (
@@ -77,7 +78,7 @@ const DonationItemRow = memo(({item, onInputChange}: DonationItemRowProps) => (
 
 DonationItemRow.displayName = 'DonationItemRow';
 
-const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: nameProp, address: addressProp }) => {
+const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: nameProp, address: addressProp, onDonationSubmitted }) => {
     // 1. First all the hooks from external libraries/contexts
     const {isDarkMode} = useTheme();
     const {businessStatus, loading: authLoading, currentUser} = useAuth();
@@ -242,6 +243,11 @@ const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: n
             console.log("donation data", donationData);
             setSubmittedDonation(donationData);
             setShowConfirmationModal(true);
+            
+            // Notify parent component that donation was submitted
+            if (onDonationSubmitted) {
+                onDonationSubmitted();
+            }
         } catch (error) {
             showToast(
                 error instanceof Error ? error.message : 'Failed to submit donation',
@@ -272,9 +278,14 @@ const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: n
     const handleValidationSuccess = (donationIds: string[], status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED') => {
         showToast('Donation validation request sent successfully!', 'success');
         setShowValidationModal(false);
-
+        
         // Clear the form after successful validation
         resetForm();
+        
+        // Notify parent component that donation was validated
+        if (onDonationSubmitted) {
+            onDonationSubmitted();
+        }
     };
 
     // Show loading state or nothing while we determine if they can access the page
