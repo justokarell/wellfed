@@ -1,4 +1,5 @@
-import { auth } from '@/src/config/firebase';
+import {auth} from '@/src/config/firebase';
+import {DonationHistory} from '@/src/app/profile/types/DonationHistoryType';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -31,7 +32,7 @@ const getAuthHeaders = async () => {
 export const postDonation = async (
     ein: string,
     items: { itemName: string; quantity: string; costPerItem: string; }[]
-): Promise<void> => {
+): Promise<DonationHistory> => {
     try {
         const user = auth.currentUser;
         if (!user) {
@@ -73,6 +74,9 @@ export const postDonation = async (
             const errorJson = await response.json();
             throw new Error(errorJson.message);
         }
+
+        // Parse and return the donation data from the response
+        return await response.json();
     } catch (error) {
         if (error instanceof Error) {
             throw error;

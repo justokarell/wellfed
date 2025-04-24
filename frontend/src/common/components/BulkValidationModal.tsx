@@ -1,13 +1,13 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Modal from 'react-bootstrap/Modal';
 import Tab from 'react-bootstrap/Tab';
 import Tabs from 'react-bootstrap/Tabs';
-import { useTheme } from '@/src/context/ThemeContext';
-import { DonationHistory } from '@/src/app/profile/types/DonationHistoryType';
-import { validateDonationReceipts } from '@/src/app/profile/services/ValidateDonationReceiptsApi';
+import {useTheme} from '@/src/context/ThemeContext';
+import {DonationHistory} from '@/src/app/profile/types/DonationHistoryType';
+import {validateDonationReceipts} from '@/src/app/profile/services/ValidateDonationReceiptsApi';
 import styles from '@/src/styles/BulkValidationModal.module.css';
-import { useAuth } from '@/src/context/AuthContext';
-import { UserLookupAutocomplete } from './UserLookupAutocomplete';
+import {useAuth} from '@/src/context/AuthContext';
+import {UserLookupAutocomplete} from './UserLookupAutocomplete';
 
 interface BulkValidationModalProps {
     show: boolean;
@@ -43,6 +43,14 @@ const BulkValidationModal: React.FC<BulkValidationModalProps> = ({
     const [donationInstructions, setDonationInstructions] = useState('');
     const [ccEmails, setCcEmails] = useState('');
     const [isCcValid, setIsCcValid] = useState<boolean | null>(null);
+
+    // Reset state when modal is opened/closed
+    useEffect(() => {
+        if (show) {
+            // Only reset what needs to be reset when opening
+            setStatusMessage(null);
+        }
+    }, [show]);
 
     const validateEmail = (email: string) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -12,6 +12,9 @@ import {OrgNameLookupAutocomplete} from '@/src/app/donate/components/OrgNameLook
 import {postDonation} from '@/src/app/donate/services/postDonationApi';
 import {InventoryItemAutocomplete} from '@/src/app/donate/components/InventoryItemAutocomplete';
 import {BusinessStatus} from '@/src/types/BusinessStatus';
+import BulkValidationModal from '@/src/common/components/BulkValidationModal';
+import {DonationHistory} from '../types/DonationHistoryType';
+import PostDonationConfirmValidationModal from './PostDonationConfirmValidationModal';
 
 interface DonationItem {
     id: number;
@@ -110,6 +113,11 @@ const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: n
         addressProp || (typeof addressFromUrl === 'string' ? decodeURIComponent(addressFromUrl) : '')
     );
     const [ein, setEin] = useState(einProp || einFromUrl as string || '');
+
+    // New states for modals and validation
+    const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+    const [showValidationModal, setShowValidationModal] = useState(false);
+    const [submittedDonation, setSubmittedDonation] = useState<DonationHistory | null>(null);
 
     // 3. Then all useEffect hooks
     // Handle authentication redirect
@@ -225,31 +233,48 @@ const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: n
             }
 
             // Submit donation
-            await postDonation(ein, items.map(item => ({
+            const donationData = await postDonation(ein, items.map(item => ({
                 itemName: item.itemName,
                 quantity: item.quantity.toString(),
                 costPerItem: item.costPerItem.toString()
             })));
 
-            // Show success message
-            showToast('Donation submitted successfully!', 'success');
-
-            // Clear the form
-            setItems([
-                ...Array(10).fill(null).map((_, index) => ({
-                    id: index,
-                    itemName: '',
-                    quantity: 0,
-                    costPerItem: 0
-                }))
-            ]);
-
+            console.log("donation data", donationData);
+            setSubmittedDonation(donationData);
+            setShowConfirmationModal(true);
         } catch (error) {
             showToast(
                 error instanceof Error ? error.message : 'Failed to submit donation',
                 'error'
             );
         }
+    };
+
+    const resetForm = () => {
+        setItems([
+            ...Array(10).fill(null).map((_, index) => ({
+                id: index,
+                itemName: '',
+                quantity: 0,
+                costPerItem: 0
+            }))
+        ]);
+    };
+
+    const handleValidationConfirm = () => {
+        setShowConfirmationModal(false);
+
+        if (submittedDonation) {
+            setShowValidationModal(true);
+        }
+    };
+
+    const handleValidationSuccess = (donationIds: string[], status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED') => {
+        showToast('Donation validation request sent successfully!', 'success');
+        setShowValidationModal(false);
+
+        // Clear the form after successful validation
+        resetForm();
     };
 
     // Show loading state or nothing while we determine if they can access the page
@@ -386,6 +411,31 @@ const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: n
                     </div>
                 </div>
             </div>
+
+            {/* Validation Confirmation Modal */}
+            <PostDonationConfirmValidationModal
+                show={showConfirmationModal}
+                onHide={() => {
+                    setShowConfirmationModal(false);
+                    showToast('Donation submitted successfully!', 'success');
+                    resetForm();
+                }}
+                onConfirm={handleValidationConfirm}
+            />
+
+            {/* Bulk Validation Modal */}
+            {submittedDonation && (
+                <BulkValidationModal
+                    show={showValidationModal}
+                    onHide={() => {
+                        setShowValidationModal(false);
+                        resetForm();
+                    }}
+                    selectedDonations={submittedDonation ? [submittedDonation] : []}
+                    onSuccess={handleValidationSuccess}
+                />
+            )}
+            
             <Toast
                 message={toast.message}
                 type={toast.type}

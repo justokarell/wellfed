@@ -1,29 +1,32 @@
 package com.wellfed.backend.services;
 
-import com.wellfed.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
-import com.wellfed.backend.enums.BusinessStatus;
-import com.wellfed.backend.projections.ExemptOrgAutocompleteLookupProjection;
-import com.wellfed.backend.repositories.UserRepository;
-import com.wellfed.backend.repositories.DonationEventRepository;
-import com.wellfed.backend.repositories.ExemptOrgRepository;
 import com.wellfed.backend.dtosFromFrontend.DonationRequestDTO;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import com.wellfed.backend.dtosToFrontend.DonationHistoryResponseDTO;
+import com.wellfed.backend.dtosToFrontend.DonationItemResponseDTO;
+import com.wellfed.backend.dtosToFrontend.ExemptOrgAutocompleteLookupDTO;
 import com.wellfed.backend.entities.DonationEventEntity;
 import com.wellfed.backend.entities.DonationItemEntity;
-import com.wellfed.backend.entities.UserEntity;
 import com.wellfed.backend.entities.ExemptOrgEntity;
-import jakarta.transaction.Transactional;
-import com.wellfed.backend.exceptions.UserNotFoundException;
-import com.wellfed.backend.exceptions.ExemptOrgNotFoundException;
-import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
+import com.wellfed.backend.entities.UserEntity;
+import com.wellfed.backend.enums.BusinessStatus;
 import com.wellfed.backend.enums.DonationVerificationStatus;
+import com.wellfed.backend.exceptions.CustomIllegalArgumentException;
+import com.wellfed.backend.exceptions.ExemptOrgNotFoundException;
+import com.wellfed.backend.exceptions.UserNotFoundException;
+import com.wellfed.backend.projections.ExemptOrgAutocompleteLookupProjection;
+import com.wellfed.backend.repositories.DonationEventRepository;
+import com.wellfed.backend.repositories.ExemptOrgRepository;
+import com.wellfed.backend.repositories.UserRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.math.BigDecimal;
 
 @Service
 public class DonationService {
@@ -46,8 +49,8 @@ public class DonationService {
     }
 
     @Transactional
-    public void createDonationEntryPoint(DonationRequestDTO donationRequestDTO, String firebaseUid) {
-        createDonation(donationRequestDTO, firebaseUid);
+    public DonationHistoryResponseDTO createDonationEntryPoint(DonationRequestDTO donationRequestDTO, String firebaseUid) {
+        return createDonation(donationRequestDTO, firebaseUid);
     }
 
     private List<ExemptOrgAutocompleteLookupDTO> einLookup(String ein) {
@@ -93,7 +96,7 @@ public class DonationService {
                 .collect(Collectors.toList());
     }
 
-    private void createDonation(DonationRequestDTO donationRequest, String firebaseUid) {
+    private DonationHistoryResponseDTO createDonation(DonationRequestDTO donationRequest, String firebaseUid) {
         // Initialize totalValue as a BigDecimal
         final BigDecimal[] totalValue = {BigDecimal.ZERO};
 
@@ -156,9 +159,31 @@ public class DonationService {
 
         // 6. Save all donation items
         donationEvent.setDonationItems(donationItems);
-        donationEventRepository.save(donationEvent);
+        donationEvent = donationEventRepository.save(donationEvent);
 
+        // 7. Create response with donation data in the format expected by the frontend
+        DonationHistoryResponseDTO donationHistoryResponseDTO = new DonationHistoryResponseDTO();
+
+        // Convert the donation event to match DonationHistory structure
+        donationHistoryResponseDTO.setExtId(donationEvent.getExtId());
+        donationHistoryResponseDTO.setEin(exemptOrg.getEin());
+        donationHistoryResponseDTO.setDonationDate(donationEvent.getDonationDate().toInstant());
+        donationHistoryResponseDTO.setExemptOrgName(exemptOrg.getName());
+        donationHistoryResponseDTO.setTotalValue(donationEvent.getTotalValue());
+        donationHistoryResponseDTO.setVerificationStatus(donationEvent.getVerificationStatus());
+
+        // Convert donation items
+        List<DonationItemResponseDTO> donationItemResponseDTOS = new ArrayList<>();
+        for (DonationItemEntity item : donationItems) {
+            DonationItemResponseDTO donationItemResponseDTO = new DonationItemResponseDTO();
+            donationItemResponseDTO.setItemName(item.getItemName());
+            donationItemResponseDTO.setQuantity(item.getQuantity());
+            donationItemResponseDTO.setUnitCostAtDonation(item.getUnitCostAtDonation());
+
+            donationItemResponseDTOS.add(donationItemResponseDTO);
+        }
+        donationHistoryResponseDTO.setDonationItems(donationItemResponseDTOS);
+
+        return donationHistoryResponseDTO;
     }
-
-
 } 
