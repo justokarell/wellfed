@@ -297,6 +297,13 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
         setCurrentPage(page);
     }, []);
 
+    // Add the isDeletable function that matches the one in DonationsTab
+    const isDeletable = useCallback((status: string) => {
+        return status === 'UNVERIFIED' ||
+            status === 'PENDING_EMAIL' ||
+            status === 'PENDING_NONPROFIT';
+    }, []);
+
     // Add the cache clearing function
     const clearCache = useCallback(() => {
         donationCache.current = {
@@ -551,12 +558,16 @@ const UserProfile: React.FC<UserProfileProps> = ({businessStatus}) => {
                             prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
                         )}
                         onSelectAll={(checked) => setSelectedDonations(
-                            checked ? recentDonations.map(d => d.extId) : []
+                            checked 
+                                ? recentDonations
+                                    .filter(d => isDeletable(d.verificationStatus))
+                                    .map(d => d.extId) 
+                                : []
                         )}
                         onExpandAll={() => setExpandedRows(prev =>
                             prev.length === recentDonations.length ? [] : recentDonations.map(d => d.extId)
                         )}
-                        isDeletable={() => true}
+                        isDeletable={isDeletable}
                         showActions={true}
                         onViewAll={() => setActiveTab('donations')}
                         onBulkValidationSuccess={(ids, status) => {
