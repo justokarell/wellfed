@@ -240,7 +240,6 @@ const PostDonationTab: React.FC<PostDonationTabProps> = ({ ein: einProp, name: n
                 costPerItem: item.costPerItem.toString()
             })));
 
-            console.log("donation data", donationData);
             setSubmittedDonation(donationData);
             setShowConfirmationModal(true);
             

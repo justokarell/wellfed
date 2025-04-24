@@ -173,11 +173,9 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
         validatedDonationIds: string[], 
         status: 'PENDING_EMAIL' | 'PENDING_NONPROFIT' | 'SELF_VERIFIED'
     ) => {
-        console.log('Bulk validation success, updating state and invalidating cache');
         
         // Notify parent component to invalidate cache first
         if (onCacheInvalidated) {
-            console.log('Calling onCacheInvalidated to refresh data');
             onCacheInvalidated();
         }
         
@@ -193,11 +191,9 @@ const DonationsTab: React.FC<DonationsTabProps> = ({
     }, [onCacheInvalidated]);
 
     const handleBulkDeleteSuccess = useCallback((deletedDonationIds: string[]) => {
-        console.log('Bulk delete success, updating state and invalidating cache');
         
         // Notify parent component to invalidate cache first
         if (onCacheInvalidated) {
-            console.log('Calling onCacheInvalidated to refresh data');
             onCacheInvalidated();
         }
         
