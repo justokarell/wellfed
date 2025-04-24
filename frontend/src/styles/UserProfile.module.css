@@ -440,6 +440,10 @@
 }
 
 .forProfitDonateButton {
+    flex: 0 0 auto;
+    min-width: 180px;
+    text-align: center;
+    display: inline-block;
     background: var(--donate-button-bg);
     padding: 0.5rem 1.5rem;
     color: white;
@@ -448,7 +452,7 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     border-radius: 6px;
     font-weight: 500;
-    margin-right: 1rem;
+    margin-right: 0rem;
     transition: all 0.2s ease;
 }
 
@@ -459,6 +463,10 @@
 }
 
 .forProfitMapButton {
+    flex: 0 0 auto;
+    min-width: 180px;
+    text-align: center;
+    display: inline-block;
     background: #2c7fb8;
     padding: 0.5rem 1.5rem;
     color: white;
@@ -690,6 +698,7 @@
     gap: 1rem;
     align-items: center;
     margin-top: 1rem;
+    justify-content: flex-start;
 }
 
 /* Table content alignment */
@@ -1777,24 +1786,19 @@
 
     /* Update forProfitProfileActions to be a 2x2 grid */
     .forProfitProfileActions {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 0.5rem;
+        flex-direction: column;
         width: 100%;
-        margin-top: 1rem;
+        gap: 1rem;
+        margin-top: 1.5rem;
     }
-
-    /* Make buttons fill their grid cell */
-    .forProfitDonateButton,
-    .forProfitMapButton,
+    
+    .forProfitDonateButton, 
+    .forProfitMapButton, 
     .manageSubscriptionButton {
         width: 100%;
-        margin: 0;
-        text-align: center;
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 2.5rem; /* Consistent height */
     }
 
     /* Fix update profile button alignment on mobile */
@@ -2004,6 +2008,10 @@
 }
 
 .manageSubscriptionButton {
+    flex: 0 0 auto;
+    min-width: 180px;
+    text-align: center;
+    display: inline-block;
     background: transparent;
     padding: 0.5rem 1.5rem;
     color: var(--text-secondary);
@@ -2014,9 +2022,6 @@
     font-weight: 500;
     transition: all 0.2s ease;
     cursor: pointer;
-}
-
-.darkTheme .manageSubscriptionButton {
     border-color: rgba(255, 255, 255, 0.3);
 }
 
@@ -2025,6 +2030,7 @@
     color: var(--text-primary);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    border-color: rgba(255, 255, 255, 0.5);
 }
 
 .darkTheme .manageSubscriptionButton:hover {
