@@ -619,19 +619,20 @@
 
 
 .forProfitProfileTable {
-    width: auto;
-    min-width: 600px; /* Minimum width to ensure readability */
+    width: 100%;
     border-collapse: collapse;
     background: var(--card-background);
     margin-top: 0;
     table-layout: fixed;
+    border-spacing: 0;
 }
 
 .forProfitProfileTable th,
 .forProfitProfileTable td {
-    padding: 0;
-    word-break: break-word;
-    width: auto;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Table header styling */
@@ -1021,14 +1022,17 @@
 
 /* Donation table column widths */
 .forProfitCheckboxColumn {
-    width: 3%;
-    min-width: 30px;
+    width: 40px;
+    max-width: 40px;
+    padding: 0 !important;
+    text-align: center;
 }
 
 /* Header Checkbox in Donation Table */
 .forProfitCheckboxCell {
     text-align: center;
-    max-width: none !important;
+    padding: 0 !important;
+    vertical-align: middle;
 }
 
 .forProfitCheckboxCell input[type="checkbox"] {
@@ -1036,6 +1040,8 @@
     height: 16px;
     accent-color: #3b82f6; /* Blue color for checked state */
     cursor: pointer;
+    margin: 0 auto;
+    display: block;
 }
 
 .forProfitCheckboxCell input[type="checkbox"]:disabled {
@@ -1044,15 +1050,26 @@
     opacity: 0.6;
 }
 
+.forProfitProfileTable th.forProfitCheckboxColumn,
+.forProfitProfileTable th.forProfitExpandColumn {
+    padding: 0 !important;
+}
+
 .forProfitExpandColumn {
-    width: 3%;
-    min-width: 30px;
+    width: 40px;
+    max-width: 40px;
+    padding: 0 !important;
+    text-align: center;
+}
+
+.forProfitProfileTable th.forProfitExpandColumn {
+    padding-left: 15px !important;
 }
 
 .forProfitExpandCell {
-    width: 40px;
-    padding: 0;
-    max-width: none !important;
+    text-align: center;
+    padding-right: 2px !important;
+    vertical-align: middle;
 }
 
 .forProfitVerificationCell {
@@ -1108,7 +1125,7 @@
     border: 1px solid var(--border-color);
     background: var(--card-background);
     color: var(--text-primary);
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
@@ -1133,25 +1150,23 @@
 }
 
 .forProfitDateColumn {
-    width: auto;
+    width: 15%;
     white-space: nowrap;
 }
 
 .forProfitOrgColumn {
-    width: auto;
-    min-width: 850px; /* Ensure a reasonable minimum width */
+    width: 40%;
 }
 
 .forProfitValueColumn {
-    width: auto;
+    width: 10%;
     white-space: nowrap;
     text-align: right;
 }
 
 .forProfitStatusColumn {
-    width: auto;
+    width: 20%;
     white-space: nowrap;
-    min-width: 200px; /* Ensure enough width for "Verified By Non Profit" */
 }
 
 .forProfitNestedTable {
@@ -1569,8 +1584,9 @@
     }
 
     .forProfitProfileTable {
-        width: auto;
-        min-width: 600px; /* Ensure table has minimum width to enable scrolling */
+        width: 100%;
+        min-width: 1000px; /* Ensure scrolling on small screens */
+        table-layout: fixed; /* Keep consistent column widths */
     }
 
     .forProfitActionButtons {
@@ -1579,25 +1595,38 @@
         margin-top: 10px;
     }
 
-    .forProfitCheckboxColumn {
-        width: 50px;
-    }
-
+    .forProfitCheckboxColumn,
     .forProfitExpandColumn {
-        width: 50px;
+        width: 40px;
+        max-width: 40px;
     }
 
-    .forProfitCheckboxCell input[type="checkbox"] {
-        transform: scale(1.2);
-        margin-right: 1rem;
+    .forProfitDateColumn {
+        width: 25% !important; /* Increased from 15% to give more space for dates */
+        min-width: 120px;
     }
 
-    .forProfitExpandButton {
-        transform: scale(1.2);
+    .forProfitOrgColumn {
+        width: 40%;
     }
 
-    .forProfitChevron {
-        font-size: 1.2rem;
+    .forProfitValueColumn {
+        width: 10%;
+        text-align: right;
+    }
+
+    .forProfitStatusColumn {
+        width: 20%;
+    }
+    
+    .forProfitActionColumn {
+        width: 15%;
+    }
+    
+    /* Make sure the table container allows horizontal scrolling */
+    .donationsTableContainer {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .mainContent {
@@ -1836,18 +1865,17 @@
     }
 
     .forProfitOrgColumn {
-        width: auto;
-        min-width: 400px; /* Ensure enough space for long organization names */
+        width: 40%;
     }
 
     .forProfitValueColumn {
-        width: auto;
+        width: 15%;
         white-space: nowrap;
         text-align: right;
     }
 
     .forProfitStatusColumn {
-        width: auto;
+        width: 20%;
         white-space: nowrap;
     }
 
@@ -1870,6 +1898,17 @@
     .forProfitProfileTable td,
     .forProfitProfileTable th {
         padding: 12px 8px; /* Add some padding back for readability */
+    }
+
+    /* Fix chevron alignment on mobile */
+    .forProfitProfileTable th.forProfitExpandColumn {
+        padding: 0 !important;
+        text-align: center;
+    }
+    
+    .forProfitExpandCell {
+        text-align: center;
+        padding: 0 !important;
     }
 }
 
@@ -2279,6 +2318,9 @@
 
 .forProfitActionCell {
     text-align: center;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
 }
 
 .forProfitDonateAgainButton {
@@ -2294,6 +2336,15 @@
     white-space: nowrap;
     display: inline-block;
     width: auto;
+    max-width: 100%;
+    overflow: visible;
+    position: relative;
+}
+
+.forProfitDonationRow td:last-child {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
 }
 
 .forProfitDonateAgainButton:hover {
