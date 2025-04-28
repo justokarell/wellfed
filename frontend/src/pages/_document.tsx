@@ -14,7 +14,7 @@ export default function Document() {
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="twitter:title" content="WellFed - Automated Food Donations. Serious Tax Savings" />
                 <meta name="twitter:description" content="Connect with local nonprofits and meaningfully reduce your tax bill while helping eliminate food waste." />
-                <meta name="twitter:image" content="https://wellfed.app/images/donation_map.png" />
+                <meta name="twitter:image" content="https://wellfed.app/images/twitter-card.png" />
                 <meta name="twitter:siteid" content="1910096540154429440" />
             </Head>
             <body>
