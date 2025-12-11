@@ -1003,7 +1003,7 @@
 
 .forProfitExpandedContent {
     padding: 1.5rem;
-    background-color: var(rgba(var(--text-primary-rgb), 0.02));
+    background-color: rgba(var(--text-primary-rgb), 0.02);
     border-radius: 8px;
     width: 100%;
 }
