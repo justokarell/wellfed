@@ -1,5 +1,5 @@
 # Use the official Node.js 18 image.
-FROM node:18-alpine
+FROM node:20-alpine
 
 # Set the working directory.
 WORKDIR /app
@@ -14,7 +14,7 @@ RUN npm install
 COPY . .
 
 # Build the Next.js application.
-RUN npm run build
+RUN npm run build:dev
 
 # Expose the port the app runs on.
 EXPOSE 3000

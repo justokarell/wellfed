@@ -1,22 +1,4 @@
 services:
-  #   postgres:
-  #     image: postgis/postgis:17-3.5
-  #     environment:
-  #       POSTGRES_USER: ${DOCKER_POSTGRES_USER}
-  #       POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD}
-  #       POSTGRES_DB: ${DOCKER_POSTGRES_DB}
-  #     ports:
-  #       - "5433:5432"
-  #     volumes:
-  #       - postgres_data:/var/lib/postgresql/data
-  #       - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
-  #     healthcheck:
-  #       test: [ "CMD-SHELL", "pg_isready -U postgres -h localhost && psql -U postgres -d postgres -c 'SELECT PostGIS_Version();'" ]
-  #       interval: 5s
-  #       timeout: 5s
-  #       retries: 5
-  #     networks:
-  #       - default
 
   frontend:
     build:
@@ -24,6 +6,7 @@ services:
     ports:
       - "3000:3000"
     environment:
+      - GOOGLE_APPLICATION_FIREBASE_CREDENTIALS_BASE_64=${GOOGLE_APPLICATION_FIREBASE_CREDENTIALS_BASE_64}
       - NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=${DOCKER_NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}
       - NEXT_PUBLIC_FIREBASE_API_KEY=${DOCKER_NEXT_PUBLIC_FIREBASE_API_KEY}
       - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${DOCKER_NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
@@ -46,9 +29,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      # - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/postgres
-
-      # Use host.docker.internal to access host machine from Docker
+      # Database
       - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/postgres
       - SPRING_DATASOURCE_USERNAME=${DOCKER_POSTGRES_USER}
       - SPRING_DATASOURCE_PASSWORD=${DOCKER_POSTGRES_PASSWORD}
@@ -57,8 +38,10 @@ services:
 
       # Firebase
       - GOOGLE_APPLICATION_CREDENTIALS_PATH=/run/secrets/google_application_credentials
+      - GOOGLE_APPLICATION_FIREBASE_CREDENTIALS_BASE_64=${GOOGLE_APPLICATION_FIREBASE_CREDENTIALS_BASE_64}
+      - GOOGLE_WORKSPACE_NO_REPLY_SERVICE_ACCOUNT_CREDENTIALS_BASE_64=${GOOGLE_WORKSPACE_NO_REPLY_SERVICE_ACCOUNT_CREDENTIALS_BASE_64}
 
-      # AWS Credentials
+      # AWS
       - AWS_ACCESS_KEY_ID=${DOCKER_AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${DOCKER_AWS_SECRET_ACCESS_KEY}
       - AWS_S3_BUCKET_NAME=${DOCKER_AWS_S3_BUCKET_NAME}
@@ -66,28 +49,30 @@ services:
       - AWS_S3_BUCKET_UNSIGNED_RECEIPTS_PREFIX=${DOCKER_AWS_S3_BUCKET_UNSIGNED_RECEIPTS_PREFIX}
       - AWS_S3_BUCKET_SIGNED_RECEIPTS_PREFIX=${DOCKER_AWS_S3_BUCKET_SIGNED_RECEIPTS_PREFIX}
 
-      #EMAIL
+      # Email
       - WELLFED_EMAIL=${DOCKER_WELLFED_EMAIL}
       - WELLFED_PASSWORD=${DOCKER_WELLFED_PASSWORD}
+      - WELLFED_NO_REPLY_EMAIL=${WELLFED_NO_REPLY_EMAIL}
 
-      # FRONTEND URL
+      # URLs
       - FRONTEND_URL=${DOCKER_FRONTEND_URL}
       - BACKEND_URL=http://backend:8080
+      - PUBLIC_BACKEND_URL=${PUBLIC_BACKEND_URL}
 
-    # depends_on:
-    #   postgres:
-    #     condition: service_healthy
+      # Stripe
+      - STRIPE_PUBLIC_KEY=${STRIPE_PUBLIC_KEY}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+
     volumes:
       - ./backend/Exempt_Org_Docs:/app/Exempt_Org_Docs
+
     secrets:
       - google_application_credentials
-
-# volumes:
-#   postgres_data:
-
 
 secrets:
   google_application_credentials:
     file: ./config/firebase/google_auth_credentials.json
+
   firebase_private_key:
     file: ./config/firebase/firebase_private_key.txt

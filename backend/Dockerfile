@@ -1,5 +1,5 @@
 # Use the official OpenJDK 21 image for Java applications.
-FROM openjdk:21-jdk-slim
+FROM eclipse-temurin:21-jdk
 
 # Set the working directory.
 WORKDIR /app
