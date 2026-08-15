@@ -66,7 +66,6 @@ public class EmailService {
 
     // Initialize Gmail service after Spring has set all the properties
     @PostConstruct
-    @PostConstruct
     private void initializeGmailService() {
         if (googleWorkspaceNoReplyServiceAccountCredentialsBase64 == null ||
             googleWorkspaceNoReplyServiceAccountCredentialsBase64.isBlank()) {
