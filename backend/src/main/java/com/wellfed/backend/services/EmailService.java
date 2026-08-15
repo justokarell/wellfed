@@ -66,20 +66,23 @@ public class EmailService {
 
     // Initialize Gmail service after Spring has set all the properties
     @PostConstruct
+    @PostConstruct
     private void initializeGmailService() {
+        if (googleWorkspaceNoReplyServiceAccountCredentialsBase64 == null ||
+            googleWorkspaceNoReplyServiceAccountCredentialsBase64.isBlank()) {
+            gmailService = null;
+            return;
+        }
+    
         try {
-            // Set up secure HTTP transport for API calls
             final NetHttpTransport httpTransport = GoogleNetHttpTransport.newTrustedTransport();
-
-            // Load credentials and configure them for Gmail API use
+    
             GoogleCredentials credentials = getCredentials()
-                    .createScoped(Collections.singleton(GmailScopes.GMAIL_SEND))  // Set permission scope to send-only
-                    .createDelegated(senderEmail);  // Enable service account to send as this email
-
-            // Create an HTTP request authenticator using our credentials
+                    .createScoped(Collections.singleton(GmailScopes.GMAIL_SEND))
+                    .createDelegated(senderEmail);
+    
             HttpCredentialsAdapter credentialsAdapter = new HttpCredentialsAdapter(credentials);
-
-            // Build the Gmail service client
+    
             gmailService = new Gmail.Builder(httpTransport, JSON_FACTORY, credentialsAdapter)
                     .setApplicationName(APPLICATION_NAME)
                     .build();
@@ -91,6 +94,9 @@ public class EmailService {
     // Main method to send HTML emails
     protected void wellfedEmailTemplateSender(String to, Set<String> cc, String subject, String htmlContent) {
         // Validate primary recipient email format and domain
+        if (gmailService == null) {
+            throw new CustomRuntimeException("Email service is not configured");
+        }
         if (!isValidEmail(to)) {
             throw new CustomRuntimeException("Invalid primary recipient email address format or domain");
         }
